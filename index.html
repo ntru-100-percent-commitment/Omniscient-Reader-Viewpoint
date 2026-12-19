@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Universal Quiz CD Reader v5.29</title>
+<title>Universal Quiz CD Reader v5.30</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -834,6 +834,16 @@ body.retro-ui .case-group { border: 2px solid var(--brutal-border); border-left:
 .hl-bar { display: inline-flex; align-items: center; gap: calc(5px * var(--ui-scale)); background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: calc(3px * var(--ui-scale)) calc(8px * var(--ui-scale)); }
 .hl-bar button { border: none; background: transparent; padding: calc(3px * var(--ui-scale)) calc(6px * var(--ui-scale)); font-size: calc(13px * var(--ui-scale)); border-radius: 999px; display: inline-flex; align-items: center; }
 .hl-bar button:hover { background: var(--border); }
+.float-hl-bar {
+  position: fixed;
+  z-index: 190;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  padding: 4px 10px;
+  gap: 6px;
+}
+.float-hl-bar button { min-height: 28px; cursor: pointer; }
 .swatch { display: inline-block; width: calc(15px * var(--ui-scale)); height: calc(15px * var(--ui-scale)); border-radius: 50%; border: 1px solid rgba(0,0,0,0.2); }
 
 .case-vignette { background: var(--surface-2); border-left: 3px solid var(--primary); padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; font-size: 0.94em; line-height: 1.65; }
@@ -2198,14 +2208,14 @@ body.dark .nb-trust-item { color: #FFFEF0; }
 
 <!-- ==================== PAGE 0: USER PICKER (NEOBRUTALISM) ==================== -->
 <section id="page-users" class="page">
-  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.29 · ĐỒNG BỘ TIẾN ĐỘ &amp; HIGHLIGHT ĐA THIẾT BỊ · BY HOÀNG &amp; THẠCH ANH</div>
+  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.30 · ĐỒNG BỘ TIẾN ĐỘ &amp; HIGHLIGHT ĐA THIẾT BỊ · BY HOÀNG &amp; THẠCH ANH</div>
   <header class="nb-nav">
     <div class="nb-nav-inner">
       <div class="nb-brand">
         <div class="nb-logo-mark">Q</div>
         <div>
           <span class="nb-brand-name">QUIZ CD READER</span>
-          <span class="nb-brand-ver">v5.29</span>
+          <span class="nb-brand-ver">v5.30</span>
         </div>
       </div>
       <div class="nb-nav-actions">
@@ -2281,21 +2291,21 @@ body.dark .nb-trust-item { color: #FFFEF0; }
   <footer class="nb-footer">
     <div class="nb-footer-inner">
       <div class="nb-footer-brand">UNIVERSAL QUIZ CD READER · HOÀNG &amp; THẠCH ANH</div>
-      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.29</div>
+      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.30</div>
     </div>
   </footer>
 </section>
 
 <!-- ==================== PAGE 1: LIBRARY (NEOBRUTALISM) ==================== -->
 <section id="page-library" class="page">
-  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.29 · KHO BỘ ĐỀ ONLINE &amp; THƯ VIỆN OFFLINE · BY HOÀNG &amp; THẠCH ANH</div>
+  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.30 · KHO BỘ ĐỀ ONLINE &amp; THƯ VIỆN OFFLINE · BY HOÀNG &amp; THẠCH ANH</div>
   <header class="nb-nav">
     <div class="nb-nav-inner">
       <div class="nb-brand">
         <div class="nb-logo-mark">Q</div>
         <div>
           <span class="nb-brand-name">QUIZ CD READER</span>
-          <span class="nb-brand-ver">v5.29</span>
+          <span class="nb-brand-ver">v5.30</span>
         </div>
       </div>
       <div class="nb-nav-actions">
@@ -2396,7 +2406,7 @@ body.dark .nb-trust-item { color: #FFFEF0; }
   <footer class="nb-footer">
     <div class="nb-footer-inner">
       <div class="nb-footer-brand">UNIVERSAL QUIZ CD READER · HOÀNG &amp; THẠCH ANH</div>
-      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.29</div>
+      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.30</div>
     </div>
   </footer>
 </section>
@@ -2807,6 +2817,16 @@ body.dark .nb-trust-item { color: #FFFEF0; }
       <button type="submit" id="uc-save-btn" class="uc-btn-confirm">Let`s go →</button>
     </div>
   </form>
+</div>
+
+<!-- Floating Selection Highlight Bar (non-edit mode in question/vignette/notes) -->
+<div id="float-hl-bar" class="hl-bar float-hl-bar hidden" role="toolbar" aria-label="Highlight">
+  <button data-hl="hl-y" title="Vàng (#FFDC74)"><span class="swatch" style="background:#FFDC74"></span></button>
+  <button data-hl="hl-p" title="Hồng (#F3A6C8)"><span class="swatch" style="background:#F3A6C8"></span></button>
+  <button data-hl="hl-b" title="Xanh (#95C8F3)"><span class="swatch" style="background:#95C8F3"></span></button>
+  <button data-hl="hl-cloze" title="Ẩn chữ">Ẩn chữ</button>
+  <button data-hl="clear" title="Xóa định dạng vùng chọn">🧹</button>
+  <button data-hl="close" title="Đóng">✕</button>
 </div>
 
 <!-- Dashboard Sync Progress Popup (Hamster Wheel) -->
@@ -4524,6 +4544,7 @@ async function handleRoute() {
   const h = location.hash || (activeUser ? '#library' : '#users');
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   stopExamClock();
+  hideFloatHighlightBar();
   if (h.startsWith('#users') || !activeUser) {
     clearTimeout(syncTimer);
     updateSyncHamsterPopup(false);
@@ -6458,8 +6479,97 @@ function updateCounters() {
   $('cnt-ok').textContent = ok; $('cnt-err').textContent = err; $('cnt-tag').textContent = tagged;
 }
 
-/* ==================== HIGHLIGHTER (END-OF-TEXT SAFE + 1-TAP SELECT) ==================== */
+/* ==================== HIGHLIGHTER (END-OF-TEXT SAFE + 1-TAP SELECT + FLOAT POPUP) ==================== */
+let floatHlRange = null;
+let floatHlTimer = null;
+
+function hideFloatHighlightBar() {
+  clearTimeout(floatHlTimer);
+  floatHlRange = null;
+  const fb = $('float-hl-bar');
+  if (fb) fb.classList.add('hidden');
+}
+
+function evaluateSelectionForFloatHl(pointerEvent = null) {
+  if (!isOnStudyPage()) { hideFloatHighlightBar(); return; }
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount) { hideFloatHighlightBar(); return; }
+  if (!cleanZws(sel.toString()).trim()) { hideFloatHighlightBar(); return; }
+
+  const range = sel.getRangeAt(0);
+  const startEl = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
+  const endEl = range.endContainer.nodeType === 1 ? range.endContainer : range.endContainer.parentElement;
+  const startField = startEl?.closest('.editable-field');
+  const endField = endEl?.closest('.editable-field');
+  if (!startField || startField !== endField) { hideFloatHighlightBar(); return; }
+
+  // Only trigger in question stem, clinical case/theory block, or explanation/notes (not answer options)
+  const fieldKind = startField.dataset.field || '';
+  if (fieldKind !== 'q' && fieldKind !== 'html' && fieldKind !== 'notes') { hideFloatHighlightBar(); return; }
+
+  const card = startField.closest('.q-card');
+  if (!card || card.dataset.editing === '1') { hideFloatHighlightBar(); return; }
+  if (openHlCardId === Number(card.dataset.qid)) { hideFloatHighlightBar(); return; }
+
+  // Do not pop up across table cell boundaries
+  const startCell = startEl?.closest('td, th');
+  const endCell = endEl?.closest('td, th');
+  if (startCell !== endCell || (!startCell && (startEl?.matches('table, thead, tbody, tfoot, tr') || endEl?.matches('table, thead, tbody, tfoot, tr')))) {
+    hideFloatHighlightBar();
+    return;
+  }
+
+  let rect = range.getBoundingClientRect();
+  if (!rect || (rect.width === 0 && rect.height === 0)) {
+    const rects = range.getClientRects();
+    rect = rects && rects.length ? rects[0] : null;
+  }
+  if (!rect && pointerEvent) {
+    rect = { left: pointerEvent.clientX, right: pointerEvent.clientX, top: pointerEvent.clientY, bottom: pointerEvent.clientY, width: 0, height: 0 };
+  }
+  if (!rect) { hideFloatHighlightBar(); return; }
+
+  floatHlRange = range.cloneRange();
+  const bar = $('float-hl-bar');
+  if (!bar) return;
+  bar.style.visibility = 'hidden';
+  bar.classList.remove('hidden');
+  const barW = bar.offsetWidth || 230;
+  const barH = bar.offsetHeight || 38;
+
+  const railVisible = window.innerWidth > 900 && !document.body.classList.contains('force-top-bar');
+  const railW = railVisible ? ($('right-rail')?.offsetWidth || 0) : 0;
+  const minX = 10;
+  const maxX = Math.max(minX, window.innerWidth - railW - barW - 10);
+  const anchorX = pointerEvent
+    ? Math.min(Math.max(pointerEvent.clientX, rect.left), rect.right)
+    : (rect.left + rect.width / 2);
+  const left = Math.max(minX, Math.min(maxX, anchorX - barW / 2));
+
+  const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  const hasTopBar = window.innerWidth <= 900 || document.body.classList.contains('force-top-bar');
+  const minY = hasTopBar ? 82 : 10;
+  const maxY = Math.max(minY, window.innerHeight - barH - 10);
+
+  let top;
+  if (isTouch) {
+    // Place below selection on touch devices so it doesn't overlap native Copy/Paste popup above
+    top = rect.bottom + 14;
+    if (top > maxY) top = rect.top - barH - 12;
+  } else {
+    // Place above selection on desktop, flipping below if near top edge
+    top = rect.top - barH - 10;
+    if (top < minY) top = rect.bottom + 10;
+  }
+  top = Math.max(minY, Math.min(maxY, top));
+
+  bar.style.left = Math.round(left) + 'px';
+  bar.style.top = Math.round(top) + 'px';
+  bar.style.visibility = '';
+}
+
 function openHighlightBar(cardEl, qId) {
+  hideFloatHighlightBar();
   closeHighlightBar();
   const bar = document.createElement('span');
   bar.className = 'hl-bar'; bar.id = 'active-hl-bar';
@@ -6574,6 +6684,7 @@ function toggleInlineEdit(cardEl, forceOn = false) {
   if (forceOn && isEditing) return;
   const fields = cardEl.querySelectorAll('.editable-field'), editBtn = cardEl.querySelector('[data-act="edit"]');
   if (!isEditing) {
+    hideFloatHighlightBar();
     cardEl.dataset.editing = '1'; editBtn?.classList.add('active');
     fields.forEach(f => { f.contentEditable = 'true'; });
     fields[0]?.focus();
@@ -7930,6 +8041,47 @@ Ngôn ngữ đang xem: ${langLabel}`;
       toast(`Đã lưu SRS: lặp lại sau ${cur.intervalDays} ngày`);
     }
   });
+
+  const floatBar = $('float-hl-bar');
+  if (floatBar) {
+    floatBar.addEventListener('mousedown', e => e.preventDefault());
+    floatBar.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') e.preventDefault(); });
+    floatBar.addEventListener('click', e => {
+      const btn = e.target.closest('[data-hl]');
+      if (!btn) return;
+      const mode = btn.dataset.hl;
+      if (mode === 'close') {
+        window.getSelection()?.removeAllRanges();
+        hideFloatHighlightBar();
+        return;
+      }
+      const sel = window.getSelection();
+      if ((!sel || sel.isCollapsed || !sel.rangeCount) && floatHlRange && floatHlRange.startContainer?.isConnected) {
+        try {
+          sel.removeAllRanges();
+          sel.addRange(floatHlRange);
+        } catch {}
+      }
+      applyHighlightClass(mode);
+      hideFloatHighlightBar();
+    });
+  }
+  $('cards-container').addEventListener('mouseup', e => {
+    if (!isOnStudyPage() || e.target.closest('#float-hl-bar')) return;
+    setTimeout(() => evaluateSelectionForFloatHl(e), 10);
+  });
+  document.addEventListener('selectionchange', () => {
+    if (!isOnStudyPage()) { hideFloatHighlightBar(); return; }
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed) { hideFloatHighlightBar(); return; }
+    clearTimeout(floatHlTimer);
+    floatHlTimer = setTimeout(() => evaluateSelectionForFloatHl(null), 140);
+  });
+  document.addEventListener('pointerdown', e => {
+    if (e.target.closest('#float-hl-bar')) return;
+    if (!e.target.closest('[data-field="q"], [data-field="html"], [data-field="notes"]')) hideFloatHighlightBar();
+  });
+  window.addEventListener('scroll', hideFloatHighlightBar, { passive: true });
 
   $('cards-container').addEventListener('keydown', e => {
     if (e.key !== 'Enter' || e.shiftKey) return;
