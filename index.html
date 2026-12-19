@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Universal Quiz CD Reader v5.30</title>
+<title>Universal Quiz CD Reader v5.31</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -740,18 +740,28 @@ body.retro-ui .srs-start-btn { border: 2px solid var(--brutal-border); box-shado
 .mobile-topbar { display: flex; border-bottom: 1px solid var(--border); padding: calc(8px * var(--ui-scale)) calc(10px * var(--ui-scale)); gap: 6px; align-items: center; }
 .mobile-topbar input { flex: 1; min-width: 0; padding: calc(6px * var(--ui-scale)) calc(9px * var(--ui-scale)); border: 1px solid var(--border); border-radius: 7px; background: var(--bg); font-size: calc(14px * var(--ui-scale)); }
 
-.study-main { margin-right: var(--rail-w); padding: 18px 24px 80px; max-width: calc(100vw - var(--rail-w)); font-size: calc(var(--q-font-size) * var(--q-scale)); }
+#page-study { --buf-w: clamp(0px, calc((100vw - 960px) * 0.5), 12.5vw); background: var(--bg); }
+body.study-no-buffer #page-study { --buf-w: 0px; }
+
+.study-main {
+  margin-left: var(--buf-w);
+  margin-right: calc(var(--rail-w) + var(--buf-w));
+  padding: 18px 24px 80px;
+  max-width: calc(100vw - var(--rail-w) - 2 * var(--buf-w));
+  font-size: calc(var(--q-font-size) * var(--q-scale));
+}
 .study-banner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
 .study-banner h2 { margin: 0; font-size: 19px; }
 .exam-clock { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 15px; padding: 4px 10px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); }
 
 .right-rail {
-  width: var(--rail-w); max-width: 100vw; position: fixed; top: 0; right: 0; bottom: 0; height: 100dvh; max-height: 100dvh;
-  background: var(--surface); border-left: 1px solid var(--border);
+  width: var(--rail-w); max-width: 100vw; position: fixed; top: 0; right: var(--buf-w); bottom: 0; height: 100dvh; max-height: 100dvh;
+  background: var(--surface); border-left: 1px solid var(--border); border-right: 1px solid var(--border);
   padding: 8px 10px max(12px, env(safe-area-inset-bottom));
   font-size: 13px; display: flex; flex-direction: column; gap: 6px;
   overflow-x: hidden; overflow-y: auto; z-index: 50;
 }
+body.study-no-buffer .right-rail { border-right: none; }
 .right-rail > * { flex-shrink: 0; min-width: 0; }
 .right-rail .theme-switch { --toggle-size: 8.5px; }
 .right-rail button, .right-rail input, .right-rail select { font-size: 12.5px; padding: 4px 7px; min-width: 0; }
@@ -798,14 +808,16 @@ body.retro-ui .srs-start-btn { border: 2px solid var(--brutal-border); box-shado
 }
 
 @media (max-width: 900px) {
+  #page-study { --buf-w: 0px; }
   .mobile-header-wrap { display: block; }
-  .study-main { margin-right: 0; max-width: 100%; padding: 84px 12px 70px; }
-  .right-rail { width: min(340px, 92vw); transform: translateX(100%); transition: transform .2s ease; box-shadow: -8px 0 24px rgba(0,0,0,0.2); z-index: 70; }
+  .study-main { margin-left: 0; margin-right: 0; max-width: 100%; padding: 84px 12px 70px; }
+  .right-rail { right: 0; border-right: none; width: min(340px, 92vw); transform: translateX(100%); transition: transform .2s ease; box-shadow: -8px 0 24px rgba(0,0,0,0.2); z-index: 70; }
   .right-rail.open { transform: translateX(0); }
+  #tool-toggle-buf { display: none; }
 }
 body.force-top-bar .mobile-header-wrap { display: block; }
-body.force-top-bar .study-main { margin-right: 0; max-width: 100%; padding: 84px 20px 70px; }
-body.force-top-bar .right-rail { width: min(340px, 92vw); transform: translateX(100%); transition: transform .2s ease; box-shadow: -8px 0 24px rgba(0,0,0,0.2); z-index: 70; }
+body.force-top-bar .study-main { margin-left: var(--buf-w); margin-right: var(--buf-w); max-width: calc(100vw - 2 * var(--buf-w)); padding: 84px 20px 70px; }
+body.force-top-bar .right-rail { right: 0; border-right: none; width: min(340px, 92vw); transform: translateX(100%); transition: transform .2s ease; box-shadow: -8px 0 24px rgba(0,0,0,0.2); z-index: 70; }
 body.force-top-bar .right-rail.open { transform: translateX(0); }
 .rail-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 65; }
 .rail-backdrop.open { display: block; }
@@ -2208,14 +2220,14 @@ body.dark .nb-trust-item { color: #FFFEF0; }
 
 <!-- ==================== PAGE 0: USER PICKER (NEOBRUTALISM) ==================== -->
 <section id="page-users" class="page">
-  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.30 · ĐỒNG BỘ TIẾN ĐỘ &amp; HIGHLIGHT ĐA THIẾT BỊ · BY HOÀNG &amp; THẠCH ANH</div>
+  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.31 · ĐỒNG BỘ TIẾN ĐỘ &amp; HIGHLIGHT ĐA THIẾT BỊ · BY HOÀNG &amp; THẠCH ANH</div>
   <header class="nb-nav">
     <div class="nb-nav-inner">
       <div class="nb-brand">
         <div class="nb-logo-mark">Q</div>
         <div>
           <span class="nb-brand-name">QUIZ CD READER</span>
-          <span class="nb-brand-ver">v5.30</span>
+          <span class="nb-brand-ver">v5.31</span>
         </div>
       </div>
       <div class="nb-nav-actions">
@@ -2291,21 +2303,21 @@ body.dark .nb-trust-item { color: #FFFEF0; }
   <footer class="nb-footer">
     <div class="nb-footer-inner">
       <div class="nb-footer-brand">UNIVERSAL QUIZ CD READER · HOÀNG &amp; THẠCH ANH</div>
-      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.30</div>
+      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.31</div>
     </div>
   </footer>
 </section>
 
 <!-- ==================== PAGE 1: LIBRARY (NEOBRUTALISM) ==================== -->
 <section id="page-library" class="page">
-  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.30 · KHO BỘ ĐỀ ONLINE &amp; THƯ VIỆN OFFLINE · BY HOÀNG &amp; THẠCH ANH</div>
+  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.31 · KHO BỘ ĐỀ ONLINE &amp; THƯ VIỆN OFFLINE · BY HOÀNG &amp; THẠCH ANH</div>
   <header class="nb-nav">
     <div class="nb-nav-inner">
       <div class="nb-brand">
         <div class="nb-logo-mark">Q</div>
         <div>
           <span class="nb-brand-name">QUIZ CD READER</span>
-          <span class="nb-brand-ver">v5.30</span>
+          <span class="nb-brand-ver">v5.31</span>
         </div>
       </div>
       <div class="nb-nav-actions">
@@ -2406,7 +2418,7 @@ body.dark .nb-trust-item { color: #FFFEF0; }
   <footer class="nb-footer">
     <div class="nb-footer-inner">
       <div class="nb-footer-brand">UNIVERSAL QUIZ CD READER · HOÀNG &amp; THẠCH ANH</div>
-      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.30</div>
+      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.31</div>
     </div>
   </footer>
 </section>
@@ -2691,6 +2703,7 @@ body.dark .nb-trust-item { color: #FFFEF0; }
           <button id="tool-jump-farthest" title="Đến câu đã làm xa nhất">Câu xa nhất</button>
           <button id="tool-clear-prog" class="danger">Xóa tiến độ</button>
         </div>
+        <button id="tool-toggle-buf" style="width:100%;" title="Bật / tắt 2 vùng đệm 1/8 hai bên (PC)">↔️ Lề 2 bên: Bật</button>
         <input type="file" id="import-json-input" accept=".html,.htm,.json" class="hidden">
       </div>
     </div>
@@ -6538,9 +6551,9 @@ function evaluateSelectionForFloatHl(pointerEvent = null) {
   const barH = bar.offsetHeight || 38;
 
   const railVisible = window.innerWidth > 900 && !document.body.classList.contains('force-top-bar');
-  const railW = railVisible ? ($('right-rail')?.offsetWidth || 0) : 0;
+  const railLeft = railVisible ? ($('right-rail')?.getBoundingClientRect()?.left || window.innerWidth) : window.innerWidth;
   const minX = 10;
-  const maxX = Math.max(minX, window.innerWidth - railW - barW - 10);
+  const maxX = Math.max(minX, railLeft - barW - 10);
   const anchorX = pointerEvent
     ? Math.min(Math.max(pointerEvent.clientX, rect.left), rect.right)
     : (rect.left + rect.width / 2);
@@ -7433,13 +7446,27 @@ function setDarkTheme(isDark) {
   localStorage.setItem('cdv5_theme', active ? 'dark' : 'light');
   document.querySelectorAll('[data-toggle-theme]').forEach(cb => { cb.checked = active; });
 }
+function setStudyBuffer(enabled) {
+  const on = !!enabled;
+  document.body.classList.toggle('study-no-buffer', !on);
+  localStorage.setItem('cdv5_study_buf', on ? '1' : '0');
+  const btn = $('tool-toggle-buf');
+  if (btn) {
+    btn.textContent = on ? '↔️ Lề 2 bên: Bật' : '↔️ Lề 2 bên: Tắt';
+    btn.classList.toggle('active', on);
+  }
+}
 
 function initEvents() {
   document.querySelectorAll('[data-toggle-theme]').forEach(cb => {
     cb.addEventListener('change', () => setDarkTheme(cb.checked));
   });
   setDarkTheme(localStorage.getItem('cdv5_theme') === 'dark');
+  setStudyBuffer(localStorage.getItem('cdv5_study_buf') !== '0');
   document.body.classList.add('retro-ui');
+  $('tool-toggle-buf')?.addEventListener('click', () => {
+    setStudyBuffer(document.body.classList.contains('study-no-buffer'));
+  });
 
   document.querySelectorAll('[data-sync-btn]').forEach(b => b.addEventListener('click', () => syncAllNow({ silent: false })));
   document.querySelectorAll('[data-switch-user]').forEach(b => b.addEventListener('click', () => navigate('#users')));
