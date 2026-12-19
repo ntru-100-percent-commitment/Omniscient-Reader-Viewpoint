@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Universal Quiz CD Reader v5.26</title>
+<title>Universal Quiz CD Reader v5.27</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -38,7 +38,7 @@
   --retro-accent-soft: rgba(234, 179, 8, 0.18);
   --brutal-shadow: 4px 4px 0px var(--brutal-border);
   --brutal-shadow-sm: 2px 2px 0px var(--brutal-border);
-  --rail-w: clamp(310px, calc(330px * var(--ui-scale)), 390px);
+  --rail-w: clamp(300px, 24vw, 350px);
   --radius: 10px;
   --shadow: 0 1px 3px rgba(0,0,0,0.06);
   --hl-y: #FFDC74;
@@ -605,10 +605,6 @@ body.retro-ui .sub-topic-item { border: 2px solid var(--brutal-border); box-shad
 .hm-detail { margin-top: 8px; padding: 6px 9px; border-radius: 7px; background: var(--bg); font-size: calc(12.5px * var(--ui-scale)); min-height: 30px; }
 
 /* ==================== RETRO + NEO-BRUTALISM OVERRIDES (body.retro-ui) ==================== */
-body.retro-ui #page-library {
-  background-image: radial-gradient(var(--surface-2) 1.5px, transparent 1.5px);
-  background-size: 18px 18px;
-}
 body.retro-ui .lib-header,
 body.retro-ui .paste-box,
 body.retro-ui .panel,
@@ -750,54 +746,66 @@ body.retro-ui .srs-start-btn { border: 2px solid var(--brutal-border); box-shado
 .exam-clock { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 15px; padding: 4px 10px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); }
 
 .right-rail {
-  width: var(--rail-w); position: fixed; top: 0; right: 0; bottom: 0; height: 100vh;
+  width: var(--rail-w); max-width: 100vw; position: fixed; top: 0; right: 0; bottom: 0; height: 100dvh; max-height: 100dvh;
   background: var(--surface); border-left: 1px solid var(--border);
-  padding: calc(10px * var(--ui-scale)) calc(12px * var(--ui-scale));
-  font-size: calc(14px * var(--ui-scale)); display: flex; flex-direction: column; gap: calc(7px * var(--ui-scale));
-  overflow-y: auto; z-index: 50;
+  padding: 8px 10px max(12px, env(safe-area-inset-bottom));
+  font-size: 13px; display: flex; flex-direction: column; gap: 6px;
+  overflow-x: hidden; overflow-y: auto; z-index: 50;
 }
-.right-rail button, .right-rail input, .right-rail select { font-size: calc(13px * var(--ui-scale)); padding: calc(5px * var(--ui-scale)) calc(8px * var(--ui-scale)); }
-.rail-row { display: flex; gap: 5px; align-items: center; }
-.rail-row.between { justify-content: space-between; }
-.rail-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: calc(7px * var(--ui-scale)) calc(10px * var(--ui-scale)); }
-.rail-counters { display: flex; flex-direction: column; gap: 3px; }
-.rail-counters .main-cnt { font-weight: 700; font-size: calc(14px * var(--ui-scale)); }
-.rail-counters .sub-cnt { display: flex; flex-wrap: wrap; gap: 10px; color: var(--text-muted); font-size: calc(13px * var(--ui-scale)); }
+.right-rail > * { flex-shrink: 0; min-width: 0; }
+.right-rail .theme-switch { --toggle-size: 8.5px; }
+.right-rail button, .right-rail input, .right-rail select { font-size: 12.5px; padding: 4px 7px; min-width: 0; }
+.rail-row { display: flex; gap: 5px; align-items: center; min-width: 0; }
+.rail-row.between { justify-content: space-between; flex-wrap: wrap; row-gap: 4px; }
+.rail-filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.rail-filter-grid .dropdown-wrap { min-width: 0; }
+.rail-filter-grid .dropdown-wrap > button { width: 100%; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#filter-drop-menu { left: 0; right: auto; min-width: 215px; max-width: calc(var(--rail-w) - 20px); max-height: min(300px, 45dvh); overflow-y: auto; }
+#topic-filter-drop-menu { right: 0; left: auto; min-width: 240px; max-width: calc(var(--rail-w) - 20px); max-height: min(300px, 45dvh); overflow-y: auto; }
+.rail-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; }
+.rail-counters { display: flex; flex-direction: column; gap: 2px; }
+.rail-counters .main-cnt { font-weight: 700; font-size: 13.5px; }
+.rail-counters .sub-cnt { display: flex; flex-wrap: wrap; gap: 10px; color: var(--text-muted); font-size: 12.5px; }
 .c-ok { color: var(--ok); font-weight: 600; } .c-err { color: var(--err); font-weight: 600; } .c-tag { color: var(--purple); font-weight: 600; }
 
-.switch-group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.pill-switch { display: flex; justify-content: space-between; align-items: center; padding: calc(6px * var(--ui-scale)) calc(9px * var(--ui-scale)); border-radius: 999px; font-weight: 600; border: 1px solid var(--border); background: var(--surface); }
+.switch-group { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.pill-switch { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; border-radius: 999px; font-weight: 600; border: 1px solid var(--border); background: var(--surface); }
 .pill-switch.on { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-.search-wrap { position: relative; display: flex; flex-direction: column; gap: 6px; }
+.search-wrap { position: relative; display: flex; flex-direction: column; gap: 5px; }
 .search-input-row { display: flex; gap: 4px; }
 .search-input-row input { flex: 1; min-width: 0; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
-.search-dropdown { position: absolute; top: 100%; left: 0; right: 0; z-index: 80; max-height: 240px; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.16); margin-top: 4px; }
-.search-item { padding: 8px 10px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: calc(13px * var(--ui-scale)); }
+.search-dropdown { position: absolute; top: 100%; left: 0; right: 0; z-index: 80; max-height: min(220px, 40dvh); overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.16); margin-top: 4px; }
+.search-item { padding: 7px 9px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 12.5px; }
 .search-item:hover { background: var(--primary-soft); }
-.search-item .si-meta { font-size: calc(11.5px * var(--ui-scale)); color: var(--text-muted); }
+.search-item .si-meta { font-size: 11px; color: var(--text-muted); }
 
 .dropdown-wrap { position: relative; }
-.dropdown-menu { position: absolute; top: 100%; left: 0; right: 0; z-index: 75; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 7px; box-shadow: 0 8px 20px rgba(0,0,0,0.15); margin-top: 4px; display: flex; flex-direction: column; gap: 4px; font-size: calc(13.5px * var(--ui-scale)); }
+.dropdown-menu { position: absolute; top: 100%; left: 0; right: 0; z-index: 75; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 7px; box-shadow: 0 8px 20px rgba(0,0,0,0.15); margin-top: 4px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
 .dropdown-menu label { display: flex; align-items: center; gap: 7px; padding: 3px 5px; border-radius: 5px; cursor: pointer; }
 .dropdown-menu label:hover { background: var(--surface-2); }
 
 .tools-drawer { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); display: flex; flex-direction: column; overflow: hidden; }
-.tools-toggle { width: 100%; text-align: left; border: none; background: transparent; padding: calc(7px * var(--ui-scale)) calc(10px * var(--ui-scale)); font-weight: 600; display: flex; justify-content: space-between; }
-.tools-body { padding: 7px 10px 9px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 7px; }
+.tools-toggle { width: 100%; text-align: left; border: none; background: transparent; padding: 6px 9px; font-weight: 600; display: flex; justify-content: space-between; }
+.tools-body { padding: 6px 8px 8px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 5px; }
 .tools-body .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-.scale-pills { display: flex; gap: 5px; }
-.scale-pills button { flex: 1; }
+.tools-body .btn-grid button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-height: 640px) {
+  .right-rail { padding: 6px 8px; gap: 4px; font-size: 12px; }
+  .right-rail button, .right-rail input, .right-rail select { font-size: 11.5px; padding: 3px 6px; }
+  .rail-box { padding: 5px 7px; }
+  .tools-body { padding: 5px 7px 6px; gap: 4px; }
+}
 
 @media (max-width: 900px) {
   .mobile-header-wrap { display: block; }
-  .study-main { margin-right: 0; max-width: 100%; padding: calc(86px * var(--ui-scale)) 12px 70px; }
-  .right-rail { transform: translateX(100%); transition: transform .2s ease; box-shadow: -8px 0 24px rgba(0,0,0,0.2); z-index: 70; }
+  .study-main { margin-right: 0; max-width: 100%; padding: 84px 12px 70px; }
+  .right-rail { width: min(340px, 92vw); transform: translateX(100%); transition: transform .2s ease; box-shadow: -8px 0 24px rgba(0,0,0,0.2); z-index: 70; }
   .right-rail.open { transform: translateX(0); }
 }
 body.force-top-bar .mobile-header-wrap { display: block; }
-body.force-top-bar .study-main { margin-right: 0; max-width: 100%; padding: calc(86px * var(--ui-scale)) 20px 70px; }
-body.force-top-bar .right-rail { transform: translateX(100%); transition: transform .2s ease; box-shadow: -8px 0 24px rgba(0,0,0,0.2); z-index: 70; }
+body.force-top-bar .study-main { margin-right: 0; max-width: 100%; padding: 84px 20px 70px; }
+body.force-top-bar .right-rail { width: min(340px, 92vw); transform: translateX(100%); transition: transform .2s ease; box-shadow: -8px 0 24px rgba(0,0,0,0.2); z-index: 70; }
 body.force-top-bar .right-rail.open { transform: translateX(0); }
 .rail-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 65; }
 .rail-backdrop.open { display: block; }
@@ -1287,10 +1295,9 @@ body.dark #page-library {
   border-bottom: 3px solid #0A0A0A;
 }
 
-/* Sticky Navbar */
+/* Static Navbar (does not float on scroll) */
 .nb-nav {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 40;
   background: #FFFFFF;
   border-bottom: 3px solid #0A0A0A;
@@ -1980,14 +1987,14 @@ body.dark .nb-trust-item { color: #FFFEF0; }
 
 <!-- ==================== PAGE 0: USER PICKER (NEOBRUTALISM) ==================== -->
 <section id="page-users" class="page">
-  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.26 · ĐỒNG BỘ TIẾN ĐỘ &amp; HIGHLIGHT ĐA THIẾT BỊ · BY HOÀNG &amp; THẠCH ANH</div>
+  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.27 · ĐỒNG BỘ TIẾN ĐỘ &amp; HIGHLIGHT ĐA THIẾT BỊ · BY HOÀNG &amp; THẠCH ANH</div>
   <header class="nb-nav">
     <div class="nb-nav-inner">
       <div class="nb-brand">
         <div class="nb-logo-mark">Q</div>
         <div>
           <span class="nb-brand-name">QUIZ CD READER</span>
-          <span class="nb-brand-ver">v5.26</span>
+          <span class="nb-brand-ver">v5.27</span>
         </div>
       </div>
       <div class="nb-nav-actions">
@@ -2063,33 +2070,26 @@ body.dark .nb-trust-item { color: #FFFEF0; }
   <footer class="nb-footer">
     <div class="nb-footer-inner">
       <div class="nb-footer-brand">UNIVERSAL QUIZ CD READER · HOÀNG &amp; THẠCH ANH</div>
-      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.26</div>
+      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.27</div>
     </div>
   </footer>
 </section>
 
 <!-- ==================== PAGE 1: LIBRARY (NEOBRUTALISM) ==================== -->
 <section id="page-library" class="page">
-  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.26 · KHO BỘ ĐỀ ONLINE &amp; THƯ VIỆN OFFLINE · BY HOÀNG &amp; THẠCH ANH</div>
+  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.27 · KHO BỘ ĐỀ ONLINE &amp; THƯ VIỆN OFFLINE · BY HOÀNG &amp; THẠCH ANH</div>
   <header class="nb-nav">
     <div class="nb-nav-inner">
       <div class="nb-brand">
         <div class="nb-logo-mark">Q</div>
         <div>
           <span class="nb-brand-name">QUIZ CD READER</span>
-          <span class="nb-brand-ver">v5.26</span>
+          <span class="nb-brand-ver">v5.27</span>
         </div>
       </div>
       <div class="nb-nav-actions">
         <button class="nb-btn nb-btn-sm user-pill" data-switch-user title="Đổi người dùng">👤 Người dùng</button>
         <button class="nb-btn nb-btn-sm sync-btn" data-sync-btn title="Đồng bộ dữ liệu với Supabase">🔄 Đồng bộ</button>
-        <label class="console-switch" aria-label="Toggle Console UI Style">
-          <input class="cs-cb" type="checkbox" data-toggle-retro>
-          <span class="cs-toggle">
-            <span class="cs-left">off</span>
-            <span class="cs-right">on</span>
-          </span>
-        </label>
         <label class="theme-switch" title="Sáng / Tối" aria-label="Toggle Day/Night Theme">
           <input type="checkbox" class="theme-switch__checkbox" data-toggle-theme>
           <div class="theme-switch__container">
@@ -2185,7 +2185,7 @@ body.dark .nb-trust-item { color: #FFFEF0; }
   <footer class="nb-footer">
     <div class="nb-footer-inner">
       <div class="nb-footer-brand">UNIVERSAL QUIZ CD READER · HOÀNG &amp; THẠCH ANH</div>
-      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.26</div>
+      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.27</div>
     </div>
   </footer>
 </section>
@@ -2205,13 +2205,6 @@ body.dark .nb-trust-item { color: #FFFEF0; }
         <button data-uiscale="1">Vừa</button>
         <button data-uiscale="1.15">Lớn</button>
       </div>
-      <label class="console-switch" aria-label="Toggle Console UI Style">
-        <input class="cs-cb" type="checkbox" data-toggle-retro>
-        <span class="cs-toggle">
-          <span class="cs-left">off</span>
-          <span class="cs-right">on</span>
-        </span>
-      </label>
       <label class="theme-switch" title="Sáng / Tối" aria-label="Toggle Day/Night Theme">
         <input type="checkbox" class="theme-switch__checkbox" data-toggle-theme>
         <div class="theme-switch__container">
@@ -2393,7 +2386,7 @@ body.dark .nb-trust-item { color: #FFFEF0; }
           </div>
         </div>
       </label>
-        <button id="rail-collapse-btn" title="Thu thanh lên trên">◫ Thu lên trên</button>
+        <button id="rail-collapse-btn" title="Thu thanh lên trên">◫ Thu</button>
       </div>
     </div>
 
@@ -2418,7 +2411,7 @@ body.dark .nb-trust-item { color: #FFFEF0; }
           <option value="deck">Trong bộ đề</option>
           <option value="library">Toàn bộ thư viện</option>
         </select>
-        <span id="search-count" style="font-size:calc(12px * var(--ui-scale));color:var(--text-muted);white-space:nowrap;">0/0</span>
+        <span id="search-count" style="font-size:12px;color:var(--text-muted);white-space:nowrap;">0/0</span>
       </div>
       <div class="search-input-row">
         <input type="text" id="search-input" placeholder="Tìm kiếm">
@@ -2429,9 +2422,9 @@ body.dark .nb-trust-item { color: #FFFEF0; }
       <div id="search-dropdown" class="search-dropdown hidden"></div>
     </div>
 
-    <div class="rail-row" style="gap:4px;">
-      <div class="dropdown-wrap" style="flex:1;">
-        <button id="filter-drop-btn" style="width:100%;text-align:left;">Trạng thái ▾</button>
+    <div class="rail-filter-grid">
+      <div class="dropdown-wrap">
+        <button id="filter-drop-btn">Trạng thái ▾</button>
         <div id="filter-drop-menu" class="dropdown-menu hidden">
           <label><input type="checkbox" value="unanswered"> Chưa làm</label>
           <label><input type="checkbox" value="wrong"> Câu sai</label>
@@ -2443,11 +2436,8 @@ body.dark .nb-trust-item { color: #FFFEF0; }
           <button id="filter-clear-btn" style="margin-top:4px;">Xóa bộ lọc</button>
         </div>
       </div>
-    </div>
-
-    <div class="rail-row" style="gap:4px;">
-      <div class="dropdown-wrap" style="flex:1;">
-        <button id="topic-filter-drop-btn" style="width:100%;text-align:left;">Theo chủ đề ▾</button>
+      <div class="dropdown-wrap">
+        <button id="topic-filter-drop-btn">Theo chủ đề ▾</button>
         <div id="topic-filter-drop-menu" class="dropdown-menu topic-filter-menu hidden">
           <input type="text" id="topic-filter-search" class="tf-filter-search hidden" placeholder="Lọc nhanh chủ đề / tag...">
           <div id="topic-filter-list"></div>
@@ -2458,7 +2448,7 @@ body.dark .nb-trust-item { color: #FFFEF0; }
 
     <div class="rail-row">
       <button id="jump-last-btn" style="flex:1;">Đến câu đang làm</button>
-      <input type="number" id="jump-num-input" placeholder="Câu #" style="width:68px;border:1px solid var(--border);border-radius:6px;background:var(--bg);">
+      <input type="number" id="jump-num-input" placeholder="Câu #" style="width:64px;border:1px solid var(--border);border-radius:6px;background:var(--bg);">
       <button id="jump-num-btn">Đi</button>
     </div>
 
@@ -2467,13 +2457,7 @@ body.dark .nb-trust-item { color: #FFFEF0; }
         <span>Công cụ</span><span id="tools-arrow">▾</span>
       </button>
       <div id="tools-body" class="tools-body hidden">
-        <div style="font-size:calc(12px * var(--ui-scale));color:var(--text-muted);">Cỡ giao diện Menu:</div>
-        <div class="scale-pills">
-          <button data-uiscale="0.9">Nhỏ</button>
-          <button data-uiscale="1">Vừa</button>
-          <button data-uiscale="1.15">Lớn</button>
-        </div>
-        <div class="rail-row" style="font-size:calc(12.5px * var(--ui-scale));">
+        <div class="rail-row" style="font-size:12px;">
           <span>Cỡ chữ câu hỏi:</span>
           <input type="range" id="rng-fontsize" min="13" max="22" value="16" style="flex:1;padding:0;">
           <span id="fontsize-val">16px</span>
@@ -2483,10 +2467,10 @@ body.dark .nb-trust-item { color: #FFFEF0; }
           <button id="tool-reset-wrong">Reset câu sai</button>
           <button id="tool-export">Xuất dữ liệu ▾</button>
           <button id="tool-import">Nhập dữ liệu</button>
+          <button id="tool-jump-farthest" title="Đến câu đã làm xa nhất">Câu xa nhất</button>
+          <button id="tool-clear-prog" class="danger">Xóa tiến độ</button>
         </div>
-        <button id="tool-jump-farthest" style="width:100%;">Đến câu đã làm xa nhất</button>
         <input type="file" id="import-json-input" accept=".html,.htm,.json" class="hidden">
-        <button id="tool-clear-prog" class="danger" style="width:100%;">Xóa tiến độ bộ đề</button>
       </div>
     </div>
   </aside>
@@ -6640,11 +6624,7 @@ function initEvents() {
     cb.addEventListener('change', () => setDarkTheme(cb.checked));
   });
   setDarkTheme(localStorage.getItem('cdv5_theme') === 'dark');
-  if (localStorage.getItem('cdv5_retro_ui') === '1') setRetroMode(true);
-
-  document.querySelectorAll('[data-toggle-retro]').forEach(cb => {
-    cb.addEventListener('change', () => setRetroMode(cb.checked));
-  });
+  document.body.classList.add('retro-ui');
 
   document.querySelectorAll('[data-sync-btn]').forEach(b => b.addEventListener('click', () => syncAllNow({ silent: false })));
   document.querySelectorAll('[data-switch-user]').forEach(b => b.addEventListener('click', () => navigate('#users')));

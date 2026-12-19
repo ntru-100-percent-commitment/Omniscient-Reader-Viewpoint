@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cd-reader-v5.26';
+const CACHE_NAME = 'cd-reader-v5.27';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', e => {
