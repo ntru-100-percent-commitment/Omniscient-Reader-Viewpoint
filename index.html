@@ -1411,12 +1411,12 @@ body.retro-ui .cloud-card { border: 2px solid var(--brutal-border); box-shadow: 
 
   <div id="lib-error" class="error-banner hidden"></div>
 
-  <div id="cloud-sec" class="cloud-sec hidden">
+  <div id="cloud-sec" class="cloud-sec">
     <div class="lib-sec-head">
       <h3>☁️ Kho bộ đề Online (Vercel)</h3>
       <button id="cloud-refresh-btn" class="brutal-btn">Tải lại kho</button>
     </div>
-    <div id="cloud-grid" class="cloud-grid"></div>
+    <div id="cloud-grid" class="cloud-grid"><div style="color:var(--text-muted);font-size:13.5px;">Đang tải kho bộ đề online...</div></div>
   </div>
 
   <div class="lib-sec-head">
@@ -3399,23 +3399,30 @@ async function syncAllNow({ silent = false } = {}) {
   if (!silent) toast(`Đã đồng bộ ${okCount}/${allDecksMeta.length} bộ đề cho ${activeUser.name}`);
 }
 
+let cloudCatalogLoaded = false;
 async function loadCloudCatalog() {
   try {
-    const res = await fetch('./decks/catalog.json', { cache: 'no-cache' });
-    if (!res.ok) { cloudCatalog = []; renderCloudCatalog(); return; }
+    const res = await fetch('./decks/catalog.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) { cloudCatalog = []; cloudCatalogLoaded = true; renderCloudCatalog(); return; }
     const data = await res.json();
     cloudCatalog = Array.isArray(data) ? data : [];
   } catch {
     cloudCatalog = [];
   }
+  cloudCatalogLoaded = true;
   renderCloudCatalog();
 }
 
 function renderCloudCatalog() {
   const sec = $('cloud-sec'), grid = $('cloud-grid');
   if (!sec || !grid) return;
-  if (!cloudCatalog.length) { sec.classList.add('hidden'); return; }
   sec.classList.remove('hidden');
+  if (!cloudCatalog.length) {
+    grid.innerHTML = `<div style="color:var(--text-muted);font-size:13.5px;">${
+      !cloudCatalogLoaded ? 'Đang tải kho bộ đề online...' : (navigator.onLine ? 'Chưa có bộ đề nào trong kho online (hoặc chưa đẩy thư mục decks/).' : 'Đang offline — không thể tải danh sách kho online.')
+    }</div>`;
+    return;
+  }
   const localIds = new Set(allDecksMeta.map(d => d.id));
   grid.innerHTML = cloudCatalog.map(item => {
     const hasLocal = localIds.has(item.id);
