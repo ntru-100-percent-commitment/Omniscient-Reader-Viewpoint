@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Universal Quiz CD Reader v5.28</title>
+<title>Universal Quiz CD Reader v5.29</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -909,7 +909,10 @@ body.retro-ui .case-group { border: 2px solid var(--brutal-border); border-left:
 .short-reveal-btn { margin-top: 6px; }
 
 .q-notes { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--surface-2); border-left: 3px solid var(--ok); font-size: 0.93em; line-height: 1.65; white-space: pre-wrap; }
-.q-card.answered .q-notes { display: block; }
+.q-card.answered .q-notes,
+.q-card[data-editing="1"] .q-notes { display: block; }
+.tag-btn.add-note-btn { border-style: dashed; border-color: var(--primary); color: var(--primary); font-weight: 600; }
+.tag-btn.add-note-btn:hover { background: var(--primary-soft); }
 
 body.mode-skim .q-notes { display: block !important; }
 body.mode-skim .opt-row[data-is-correct="1"] { border-color: var(--ok) !important; background: var(--ok-soft) !important; font-weight: 600; }
@@ -1975,6 +1978,211 @@ body.dark .nb-trust-item { color: #FFFEF0; }
 @media (prefers-reduced-motion: reduce) {
   .nb-btn, .nb-card, .nb-upload-zone, .uc-btn-confirm, .uc-btn-cancel { transition: none !important; }
 }
+/* ==================== SYNC HAMSTER WHEEL POPUP ==================== */
+.sh-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 10px 6px 4px;
+  text-align: center;
+}
+.sh-label {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #000000;
+}
+.sh-wheel-and-hamster {
+  --dur: 1s;
+  position: relative;
+  width: 12em;
+  height: 12em;
+  font-size: 13px;
+}
+.sh-wheel,
+.sh-hamster,
+.sh-hamster div,
+.sh-spoke {
+  position: absolute;
+}
+.sh-wheel,
+.sh-spoke {
+  border-radius: 50%;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.sh-wheel {
+  background: radial-gradient(100% 100% at center, hsla(0,0%,60%,0) 47.8%, hsl(0,0%,60%) 48%);
+  z-index: 2;
+}
+.sh-hamster {
+  animation: sh-hamster var(--dur) ease-in-out infinite;
+  top: 50%;
+  left: calc(50% - 3.5em);
+  width: 7em;
+  height: 3.75em;
+  transform: rotate(4deg) translate(-0.8em, 1.85em);
+  transform-origin: 50% 0;
+  z-index: 1;
+}
+.sh-hamster__head {
+  animation: sh-hamsterHead var(--dur) ease-in-out infinite;
+  background: hsl(30,90%,55%);
+  border-radius: 70% 30% 0 100% / 40% 25% 25% 60%;
+  box-shadow: 0 -0.25em 0 hsl(30,90%,80%) inset,
+    0.75em -1.55em 0 hsl(30,90%,90%) inset;
+  top: 0;
+  left: -2em;
+  width: 2.75em;
+  height: 2.5em;
+  transform-origin: 100% 50%;
+}
+.sh-hamster__ear {
+  animation: sh-hamsterEar var(--dur) ease-in-out infinite;
+  background: hsl(0,90%,85%);
+  border-radius: 50%;
+  box-shadow: -0.25em 0 hsl(30,90%,55%) inset;
+  top: -0.25em;
+  right: -0.25em;
+  width: 0.75em;
+  height: 0.75em;
+  transform-origin: 50% 75%;
+}
+.sh-hamster__eye {
+  animation: sh-hamsterEye var(--dur) linear infinite;
+  background-color: hsl(0,0%,0%);
+  border-radius: 50%;
+  top: 0.375em;
+  left: 1.25em;
+  width: 0.5em;
+  height: 0.5em;
+}
+.sh-hamster__nose {
+  background: hsl(0,90%,75%);
+  border-radius: 35% 65% 85% 15% / 70% 50% 50% 30%;
+  top: 0.75em;
+  left: 0;
+  width: 0.2em;
+  height: 0.25em;
+}
+.sh-hamster__body {
+  animation: sh-hamsterBody var(--dur) ease-in-out infinite;
+  background: hsl(30,90%,90%);
+  border-radius: 50% 30% 50% 30% / 15% 60% 40% 40%;
+  box-shadow: 0.1em 0.75em 0 hsl(30,90%,55%) inset,
+    0.15em -0.5em 0 hsl(30,90%,80%) inset;
+  top: 0.25em;
+  left: 2em;
+  width: 4.5em;
+  height: 3em;
+  transform-origin: 17% 50%;
+  transform-style: preserve-3d;
+}
+.sh-hamster__limb--fr,
+.sh-hamster__limb--fl {
+  clip-path: polygon(0 0, 100% 0, 70% 80%, 60% 100%, 0% 100%, 40% 80%);
+  top: 2em;
+  left: 0.5em;
+  width: 1em;
+  height: 1.5em;
+  transform-origin: 50% 0;
+}
+.sh-hamster__limb--fr {
+  animation: sh-hamsterFRLimb var(--dur) linear infinite;
+  background: linear-gradient(hsl(30,90%,80%) 80%, hsl(0,90%,75%) 80%);
+  transform: rotate(15deg) translateZ(-1px);
+}
+.sh-hamster__limb--fl {
+  animation: sh-hamsterFLLimb var(--dur) linear infinite;
+  background: linear-gradient(hsl(30,90%,90%) 80%, hsl(0,90%,85%) 80%);
+  transform: rotate(15deg);
+}
+.sh-hamster__limb--br,
+.sh-hamster__limb--bl {
+  border-radius: 0.75em 0.75em 0 0;
+  clip-path: polygon(0 0, 100% 0, 100% 30%, 70% 90%, 70% 100%, 30% 100%, 40% 90%, 0% 30%);
+  top: 1em;
+  left: 2.8em;
+  width: 1.5em;
+  height: 2.5em;
+  transform-origin: 50% 30%;
+}
+.sh-hamster__limb--br {
+  animation: sh-hamsterBRLimb var(--dur) linear infinite;
+  background: linear-gradient(hsl(30,90%,80%) 90%, hsl(0,90%,75%) 90%);
+  transform: rotate(-25deg) translateZ(-1px);
+}
+.sh-hamster__limb--bl {
+  animation: sh-hamsterBLLimb var(--dur) linear infinite;
+  background: linear-gradient(hsl(30,90%,90%) 90%, hsl(0,90%,85%) 90%);
+  transform: rotate(-25deg);
+}
+.sh-hamster__tail {
+  animation: sh-hamsterTail var(--dur) linear infinite;
+  background: hsl(0,90%,85%);
+  border-radius: 0.25em 50% 50% 0.25em;
+  box-shadow: 0 -0.2em 0 hsl(0,90%,75%) inset;
+  top: 1.5em;
+  right: -0.5em;
+  width: 1em;
+  height: 0.5em;
+  transform: rotate(30deg) translateZ(-1px);
+  transform-origin: 0.25em 0.25em;
+}
+.sh-spoke {
+  animation: sh-spoke var(--dur) linear infinite;
+  background: radial-gradient(100% 100% at center, hsl(0,0%,60%) 4.8%, hsla(0,0%,60%,0) 5%),
+    linear-gradient(hsla(0,0%,55%,0) 46.9%, hsl(0,0%,65%) 47% 52.9%, hsla(0,0%,65%,0) 53%) 50% 50% / 99% 99% no-repeat;
+}
+@keyframes sh-hamster {
+  from, to { transform: rotate(4deg) translate(-0.8em, 1.85em); }
+  50% { transform: rotate(0) translate(-0.8em, 1.85em); }
+}
+@keyframes sh-hamsterHead {
+  from, 25%, 50%, 75%, to { transform: rotate(0); }
+  12.5%, 37.5%, 62.5%, 87.5% { transform: rotate(8deg); }
+}
+@keyframes sh-hamsterEye {
+  from, 90%, to { transform: scaleY(1); }
+  95% { transform: scaleY(0); }
+}
+@keyframes sh-hamsterEar {
+  from, 25%, 50%, 75%, to { transform: rotate(0); }
+  12.5%, 37.5%, 62.5%, 87.5% { transform: rotate(12deg); }
+}
+@keyframes sh-hamsterBody {
+  from, 25%, 50%, 75%, to { transform: rotate(0); }
+  12.5%, 37.5%, 62.5%, 87.5% { transform: rotate(-2deg); }
+}
+@keyframes sh-hamsterFRLimb {
+  from, 25%, 50%, 75%, to { transform: rotate(50deg) translateZ(-1px); }
+  12.5%, 37.5%, 62.5%, 87.5% { transform: rotate(-30deg) translateZ(-1px); }
+}
+@keyframes sh-hamsterFLLimb {
+  from, 25%, 50%, 75%, to { transform: rotate(-30deg); }
+  12.5%, 37.5%, 62.5%, 87.5% { transform: rotate(50deg); }
+}
+@keyframes sh-hamsterBRLimb {
+  from, 25%, 50%, 75%, to { transform: rotate(-60deg) translateZ(-1px); }
+  12.5%, 37.5%, 62.5%, 87.5% { transform: rotate(20deg) translateZ(-1px); }
+}
+@keyframes sh-hamsterBLLimb {
+  from, 25%, 50%, 75%, to { transform: rotate(20deg); }
+  12.5%, 37.5%, 62.5%, 87.5% { transform: rotate(-60deg); }
+}
+@keyframes sh-hamsterTail {
+  from, 25%, 50%, 75%, to { transform: rotate(30deg) translateZ(-1px); }
+  12.5%, 37.5%, 62.5%, 87.5% { transform: rotate(10deg) translateZ(-1px); }
+}
+@keyframes sh-spoke {
+  from { transform: rotate(0); }
+  to { transform: rotate(-1turn); }
+}
+
 </style>
 </head>
 <body>
@@ -1990,14 +2198,14 @@ body.dark .nb-trust-item { color: #FFFEF0; }
 
 <!-- ==================== PAGE 0: USER PICKER (NEOBRUTALISM) ==================== -->
 <section id="page-users" class="page">
-  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.28 · ĐỒNG BỘ TIẾN ĐỘ &amp; HIGHLIGHT ĐA THIẾT BỊ · BY HOÀNG &amp; THẠCH ANH</div>
+  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.29 · ĐỒNG BỘ TIẾN ĐỘ &amp; HIGHLIGHT ĐA THIẾT BỊ · BY HOÀNG &amp; THẠCH ANH</div>
   <header class="nb-nav">
     <div class="nb-nav-inner">
       <div class="nb-brand">
         <div class="nb-logo-mark">Q</div>
         <div>
           <span class="nb-brand-name">QUIZ CD READER</span>
-          <span class="nb-brand-ver">v5.28</span>
+          <span class="nb-brand-ver">v5.29</span>
         </div>
       </div>
       <div class="nb-nav-actions">
@@ -2073,21 +2281,21 @@ body.dark .nb-trust-item { color: #FFFEF0; }
   <footer class="nb-footer">
     <div class="nb-footer-inner">
       <div class="nb-footer-brand">UNIVERSAL QUIZ CD READER · HOÀNG &amp; THẠCH ANH</div>
-      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.28</div>
+      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.29</div>
     </div>
   </footer>
 </section>
 
 <!-- ==================== PAGE 1: LIBRARY (NEOBRUTALISM) ==================== -->
 <section id="page-library" class="page">
-  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.28 · KHO BỘ ĐỀ ONLINE &amp; THƯ VIỆN OFFLINE · BY HOÀNG &amp; THẠCH ANH</div>
+  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.29 · KHO BỘ ĐỀ ONLINE &amp; THƯ VIỆN OFFLINE · BY HOÀNG &amp; THẠCH ANH</div>
   <header class="nb-nav">
     <div class="nb-nav-inner">
       <div class="nb-brand">
         <div class="nb-logo-mark">Q</div>
         <div>
           <span class="nb-brand-name">QUIZ CD READER</span>
-          <span class="nb-brand-ver">v5.28</span>
+          <span class="nb-brand-ver">v5.29</span>
         </div>
       </div>
       <div class="nb-nav-actions">
@@ -2188,7 +2396,7 @@ body.dark .nb-trust-item { color: #FFFEF0; }
   <footer class="nb-footer">
     <div class="nb-footer-inner">
       <div class="nb-footer-brand">UNIVERSAL QUIZ CD READER · HOÀNG &amp; THẠCH ANH</div>
-      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.28</div>
+      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.29</div>
     </div>
   </footer>
 </section>
@@ -2599,6 +2807,36 @@ body.dark .nb-trust-item { color: #FFFEF0; }
       <button type="submit" id="uc-save-btn" class="uc-btn-confirm">Let`s go →</button>
     </div>
   </form>
+</div>
+
+<!-- Dashboard Sync Progress Popup (Hamster Wheel) -->
+<div id="sync-hamster-modal" class="modal-overlay hidden" style="z-index:230;">
+  <div class="nb-win-card" style="max-width:340px;">
+    <div class="nb-win-head"><span>Supabase Sync</span></div>
+    <div class="nb-win-content">
+      <div class="sh-wrap">
+        <div aria-label="Orange and tan hamster running in a metal wheel" role="img" class="sh-wheel-and-hamster">
+          <div class="sh-wheel"></div>
+          <div class="sh-hamster">
+            <div class="sh-hamster__body">
+              <div class="sh-hamster__head">
+                <div class="sh-hamster__ear"></div>
+                <div class="sh-hamster__eye"></div>
+                <div class="sh-hamster__nose"></div>
+              </div>
+              <div class="sh-hamster__limb sh-hamster__limb--fr"></div>
+              <div class="sh-hamster__limb sh-hamster__limb--fl"></div>
+              <div class="sh-hamster__limb sh-hamster__limb--br"></div>
+              <div class="sh-hamster__limb sh-hamster__limb--bl"></div>
+              <div class="sh-hamster__tail"></div>
+            </div>
+          </div>
+          <div class="sh-spoke"></div>
+        </div>
+        <p class="sh-label">Đang đồng bộ tiến trình...</p>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- Generic Confirm / Prompt Dialog Modal -->
@@ -3780,11 +4018,35 @@ function markSyncDirty() {
   if (!syncInFlight) setSyncStatus('dirty');
 }
 
+function isOnStudyPage() {
+  return !!$('page-study')?.classList.contains('active');
+}
+function isOnDashboardPage() {
+  return !!$('page-dashboard')?.classList.contains('active');
+}
+function updateSyncHamsterPopup(show) {
+  const modal = $('sync-hamster-modal');
+  if (!modal) return;
+  modal.classList.toggle('hidden', !(show && isOnDashboardPage()));
+}
+function getUserPrefix2() {
+  const raw = String(activeUser?.name || 'US')
+    .trim()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/gi, 'D')
+    .replace(/[^a-zA-Z0-9]/g, '');
+  return (raw.slice(0, 2) || 'US').toUpperCase();
+}
 function scheduleBackgroundSync() {
   if (!activeUser || !currentDeck || !navigator.onLine) return;
+  if (isOnStudyPage()) {
+    clearTimeout(syncTimer);
+    return;
+  }
   clearTimeout(syncTimer);
   syncTimer = setTimeout(() => {
-    if (activeUser && currentDeck && navigator.onLine && !syncInFlight) {
+    if (activeUser && currentDeck && navigator.onLine && !syncInFlight && !isOnStudyPage()) {
       syncDeckWithSupabase(currentDeck.meta.id, { silent: true });
     }
   }, 3200);
@@ -3998,6 +4260,7 @@ async function syncDeckWithSupabase(deckId, { silent = false } = {}) {
   if (syncInFlight) return { ok: false, busy: true };
   syncInFlight = true;
   setSyncStatus('busy');
+  updateSyncHamsterPopup(true);
   try {
     flushPendingProgSave();
     await flushPendingDeckSave();
@@ -4140,6 +4403,7 @@ async function syncDeckWithSupabase(deckId, { silent = false } = {}) {
     return { ok: false, error: err };
   } finally {
     syncInFlight = false;
+    updateSyncHamsterPopup(false);
   }
 }
 
@@ -4261,6 +4525,8 @@ async function handleRoute() {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   stopExamClock();
   if (h.startsWith('#users') || !activeUser) {
+    clearTimeout(syncTimer);
+    updateSyncHamsterPopup(false);
     document.body.classList.add('nb-surface');
     $('page-users').classList.add('active');
     renderUsersPage();
@@ -4273,13 +4539,23 @@ async function handleRoute() {
     if (!currentDeck && allDecksMeta.length) await selectDeck(allDecksMeta[0].id);
     if (!currentDeck) { navigate('#library'); return; }
     $('page-dashboard').classList.add('active'); renderDashboard();
+    if (syncInFlight) updateSyncHamsterPopup(true);
+    else if (syncDirty && activeUser && currentDeck && navigator.onLine) {
+      syncDeckWithSupabase(currentDeck.meta.id, { silent: true });
+    }
   } else if (h.startsWith('#study') || h.startsWith('#exam')) {
+    clearTimeout(syncTimer);
+    updateSyncHamsterPopup(false);
     document.body.classList.remove('nb-surface');
     if (!currentDeck) { navigate('#library'); return; }
     $('page-study').classList.add('active'); renderStudyPage();
   } else {
+    updateSyncHamsterPopup(false);
     document.body.classList.add('nb-surface');
     $('page-library').classList.add('active'); renderLibrary(); renderCloudCatalog();
+    if (syncDirty && activeUser && currentDeck && navigator.onLine && !syncInFlight) {
+      syncDeckWithSupabase(currentDeck.meta.id, { silent: true });
+    }
   }
 }
 
@@ -6144,13 +6420,14 @@ function buildCardElement(rawQ, listIdx, opts = {}) {
       </div>`;
     })() : ''}
     <div class="card-footer">
-      ${activeMode === 'srs' ? '<div></div>' : `
       <div class="diag-tags">
+        ${activeMode === 'srs' ? '' : `
         <button class="tag-btn ${tag === 'kg' ? 'active-kg' : ''}" data-tag="kg">Knowledge gap</button>
         <button class="tag-btn ${tag === 'mf' ? 'active-mf' : ''}" data-tag="mf">Memory failure${repBadge}</button>
         <button class="tag-btn ${tag === 're' ? 'active-re' : ''}" data-tag="re">Reasoning error</button>
+        `}
+        <button class="tag-btn add-note-btn" data-act="add-note" title="Thêm ghi chú vào phần giải thích">✏️ Thêm ghi chú</button>
       </div>
-      `}
       <button class="ai-btn" data-act="copy-ai">AI</button>
     </div>
   `;
@@ -6304,6 +6581,7 @@ function toggleInlineEdit(cardEl, forceOn = false) {
     toast(isAns ? 'Đang sửa — tích ô vuông để đổi đáp án đúng, hoặc dán ảnh (Ctrl+V)' : 'Đang sửa — có thể dán ảnh (Ctrl+V) hoặc bấm 🖼️');
   } else {
     cardEl.dataset.editing = '0'; editBtn?.classList.remove('active');
+    delete cardEl.dataset.ansLogAdded;
     fields.forEach(f => { f.contentEditable = 'false'; });
     saveCardEditsFromDOM(cardEl);
     flushPendingDeckSave();
@@ -6311,6 +6589,113 @@ function toggleInlineEdit(cardEl, forceOn = false) {
       refreshSingleCard(Number(cardEl.dataset.qid));
     }
   }
+}
+
+function placeCaretAtEnd(el) {
+  el.focus();
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  range.collapse(false);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
+function startAddUserNote(cardEl) {
+  if (!cardEl) return;
+  toggleInlineEdit(cardEl, true);
+  const nEl = cardEl.querySelector('[data-field="notes"]');
+  if (!nEl) return;
+  const prefix = getUserPrefix2();
+  const plain = (nEl.textContent || '').trim();
+  if (plain === 'Không có giải thích' && !nEl.querySelector('img')) {
+    nEl.innerHTML = '';
+  }
+  const curText = nEl.textContent || '';
+  const trailingRe = new RegExp(`(?:^|\\n)${prefix}:\\s*$`);
+  if (!trailingRe.test(curText)) {
+    const needNl = curText.trim().length > 0 && !curText.endsWith('\n');
+    nEl.appendChild(document.createTextNode(`${needNl ? '\n' : ''}${prefix}: `));
+  }
+  placeCaretAtEnd(nEl);
+  nEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function upsertAnswerChangeLog(cardEl, orig, logLine) {
+  const nEl = cardEl.querySelector('[data-field="notes"]');
+  if (!nEl) return;
+  const plain = (nEl.textContent || '').trim();
+  if (plain === 'Không có giải thích' && !nEl.querySelector('img')) {
+    nEl.innerHTML = '';
+  }
+  const existingLog = cardEl.dataset.ansLogAdded === '1' ? nEl.querySelector('.ans-key-log:last-of-type') : null;
+  if (existingLog) {
+    existingLog.textContent = logLine;
+  } else {
+    const curText = nEl.textContent || '';
+    if (curText.trim().length > 0 && !curText.endsWith('\n')) {
+      nEl.appendChild(document.createTextNode('\n'));
+    }
+    const span = document.createElement('span');
+    span.className = 'ans-key-log';
+    span.textContent = logLine;
+    nEl.appendChild(span);
+    cardEl.dataset.ansLogAdded = '1';
+  }
+  const cleanHtml = stripHighlightSpans(stripBlobSrcs(nEl.innerHTML));
+  orig.notes = [cleanHtml];
+  if (currentDeck) {
+    if (!currentDeck._sharedEdits || typeof currentDeck._sharedEdits !== 'object') currentDeck._sharedEdits = {};
+    const qId = orig.id;
+    currentDeck._sharedEdits[qId] = Object.assign({}, currentDeck._sharedEdits[qId] || {}, { notes: [cleanHtml] });
+  }
+}
+
+function normalizeUserNoteParagraphs(rawHtml, prevNotesArr) {
+  const prefix = getUserPrefix2();
+  const prevPlain = (prevNotesArr || []).filter(Boolean).join('\n').replace(/<[^>]+>/g, '');
+  const prevLines = new Set(prevPlain.split('\n').map(l => l.trim()).filter(Boolean));
+  const figParts = [];
+  const bodyHtml = (rawHtml || '').replace(/<div[^>]+class="q-figures"[^>]*>[\s\S]*?<\/div>/gi, m => {
+    figParts.push(m);
+    return '';
+  });
+  const tmp = document.createElement('div');
+  tmp.innerHTML = bodyHtml;
+  if (tmp.textContent.trim() === 'Không có giải thích' && !tmp.querySelector('img')) return rawHtml;
+  // Convert block divs/p inserted by contentEditable into newline-delimited lines while keeping inline HTML
+  const normalized = bodyHtml
+    .replace(/<div><br\s*\/?><\/div>/gi, '\n')
+    .replace(/<\/div>\s*<div[^>]*>/gi, '\n')
+    .replace(/<\/p>\s*<p[^>]*>/gi, '\n')
+    .replace(/<div[^>]*>/gi, '\n')
+    .replace(/<\/div>/gi, '')
+    .replace(/<p[^>]*>/gi, '')
+    .replace(/<\/p>/gi, '\n')
+    .replace(/<br\s*\/?>/gi, '\n');
+  const lines = normalized.split('\n');
+  const out = [];
+  const emptyPrefixRe = new RegExp(`^${prefix}:\\s*$`);
+  const anyPrefixRe = /^[A-Z0-9]{2}:\s/;
+  for (let i = 0; i < lines.length; i++) {
+    const rawLine = lines[i];
+    const d = document.createElement('div');
+    d.innerHTML = rawLine;
+    const txt = (d.textContent || '').trim();
+    const hasImg = !!d.querySelector('img');
+    if (!txt && !hasImg) {
+      if (out.length && out[out.length - 1] !== '') out.push('');
+      continue;
+    }
+    if (emptyPrefixRe.test(txt) && !hasImg) continue; // drop empty "HO: " if user left it blank
+    if (!hasImg && txt && !anyPrefixRe.test(txt) && !prevLines.has(txt) && txt !== 'Không có giải thích') {
+      out.push(`${prefix}: ${rawLine.trim()}`);
+    } else {
+      out.push(rawLine);
+    }
+  }
+  while (out.length && out[out.length - 1] === '') out.pop();
+  return out.join('\n') + figParts.join('');
 }
 
 function saveAnswerKeyFromDOM(cardEl, changedCb) {
@@ -6322,6 +6707,7 @@ function saveAnswerKeyFromDOM(cardEl, changedCb) {
   const ans = getActiveAnswer(qId);
   const isMultiTF = orig.type === 'tf' && Array.isArray(eff.tfAnswers) && eff.tfAnswers.length > 0;
 
+  let answerLogLabel = '';
   if (isMultiTF) {
     const cbs = [...cardEl.querySelectorAll('.opt-cor-cb[data-cor-tf]')];
     const nextTf = new Array(eff.tfAnswers.length).fill(false);
@@ -6334,6 +6720,8 @@ function saveAnswerKeyFromDOM(cardEl, changedCb) {
     });
     orig.tfAnswers = nextTf;
     ed.tfAnswers = [...nextTf];
+    const trueLetters = nextTf.map((v, i) => v ? String.fromCharCode(65 + i) : '').filter(Boolean);
+    answerLogLabel = trueLetters.length ? trueLetters.join(' ') : '(không có ý đúng)';
     if (ans) {
       const picks = Array.isArray(ans.chosen) ? ans.chosen : [];
       ans.ok = nextTf.length === picks.length && nextTf.every((v, i) => Boolean(v) === Boolean(picks[i]));
@@ -6351,6 +6739,7 @@ function saveAnswerKeyFromDOM(cardEl, changedCb) {
     const cor = picked.length ? [picked[0]] : [0];
     orig.correct = cor;
     ed.correct = [...cor];
+    answerLogLabel = cor[0] === 0 ? 'ĐÚNG' : 'SAI';
     if (ans) {
       const chosen = Array.isArray(ans.chosen) ? ans.chosen : [];
       ans.ok = cor.length === chosen.length && cor.every(c => chosen.includes(c));
@@ -6375,6 +6764,7 @@ function saveAnswerKeyFromDOM(cardEl, changedCb) {
     orig.multiSelect = isMulti;
     ed.correct = [...cor];
     ed.multiSelect = isMulti;
+    answerLogLabel = cor.map(i => String.fromCharCode(65 + i)).join(' ');
     if (ans) {
       const chosen = Array.isArray(ans.chosen) ? ans.chosen : [];
       ans.ok = cor.length === chosen.length && cor.every(c => chosen.includes(c));
@@ -6386,6 +6776,10 @@ function saveAnswerKeyFromDOM(cardEl, changedCb) {
       row.classList.toggle('correct', isCor);
       row.classList.toggle('wrong', !isCor && chosenSet.has(oIdx));
     });
+  }
+
+  if (answerLogLabel) {
+    upsertAnswerChangeLog(cardEl, orig, `${getUserPrefix2()}: đổi đáp án đúng thành ${answerLogLabel}`);
   }
 
   const now = Date.now();
@@ -6441,7 +6835,15 @@ function saveCardEditsFromDOM(cardEl, isHighlightOnly = false) {
     if (domSnap.html !== undefined) { cleanPatch.html = stripHighlightSpans(domSnap.html); orig.html = cleanPatch.html; }
   } else {
     if (domSnap.q !== undefined) { cleanPatch.q = stripHighlightSpans(domSnap.q); orig.q = cleanPatch.q; }
-    if (domSnap.notes !== undefined) { cleanPatch.notes = domSnap.notes.map(stripHighlightSpans); orig.notes = cleanPatch.notes; }
+    if (domSnap.notes !== undefined) {
+      const formattedNote = normalizeUserNoteParagraphs(stripHighlightSpans(domSnap.notes[0] || ''), orig.notes);
+      cleanPatch.notes = [formattedNote];
+      orig.notes = cleanPatch.notes;
+      const nEl = cardEl.querySelector('[data-field="notes"]');
+      if (nEl && cardEl.dataset.editing !== '1') {
+        nEl.innerHTML = formattedNote || '<em>Không có giải thích</em>';
+      }
+    }
     if (domSnap.opts !== undefined) { cleanPatch.opts = domSnap.opts.map(o => ({ t: stripHighlightSpans(o.t) })); orig.opts = cleanPatch.opts; }
   }
   if (currentDeck) {
@@ -6612,7 +7014,212 @@ async function exportAllDecksHTML() {
 
   const chunks = [
     `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Universal Quiz CD Reader — Full Backup (${entries.length} bộ đề)</title>` +
-    `<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:32px auto;padding:0 16px;color:#1c2026;line-height:1.5}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #dfe3e8;padding:8px 10px;text-align:left;font-size:14px}th{background:#f0f2f5}.note{background:#eef4ff;border:1px solid #bfdbfe;padding:12px 14px;border-radius:8px;font-size:14px}</style>` +
+    `<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:32px auto;padding:0 16px;color:#1c2026;line-height:1.5}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #dfe3e8;padding:8px 10px;text-align:left;font-size:14px}th{background:#f0f2f5}.note{background:#eef4ff;border:1px solid #bfdbfe;padding:12px 14px;border-radius:8px;font-size:14px}/* ==================== SYNC HAMSTER WHEEL POPUP ==================== */
+.sh-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 10px 6px 4px;
+  text-align: center;
+}
+.sh-label {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #000000;
+}
+.sh-wheel-and-hamster {
+  --dur: 1s;
+  position: relative;
+  width: 12em;
+  height: 12em;
+  font-size: 13px;
+}
+.sh-wheel,
+.sh-hamster,
+.sh-hamster div,
+.sh-spoke {
+  position: absolute;
+}
+.sh-wheel,
+.sh-spoke {
+  border-radius: 50%;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.sh-wheel {
+  background: radial-gradient(100% 100% at center, hsla(0,0%,60%,0) 47.8%, hsl(0,0%,60%) 48%);
+  z-index: 2;
+}
+.sh-hamster {
+  animation: sh-hamster var(--dur) ease-in-out infinite;
+  top: 50%;
+  left: calc(50% - 3.5em);
+  width: 7em;
+  height: 3.75em;
+  transform: rotate(4deg) translate(-0.8em, 1.85em);
+  transform-origin: 50% 0;
+  z-index: 1;
+}
+.sh-hamster__head {
+  animation: sh-hamsterHead var(--dur) ease-in-out infinite;
+  background: hsl(30,90%,55%);
+  border-radius: 70% 30% 0 100% / 40% 25% 25% 60%;
+  box-shadow: 0 -0.25em 0 hsl(30,90%,80%) inset,
+    0.75em -1.55em 0 hsl(30,90%,90%) inset;
+  top: 0;
+  left: -2em;
+  width: 2.75em;
+  height: 2.5em;
+  transform-origin: 100% 50%;
+}
+.sh-hamster__ear {
+  animation: sh-hamsterEar var(--dur) ease-in-out infinite;
+  background: hsl(0,90%,85%);
+  border-radius: 50%;
+  box-shadow: -0.25em 0 hsl(30,90%,55%) inset;
+  top: -0.25em;
+  right: -0.25em;
+  width: 0.75em;
+  height: 0.75em;
+  transform-origin: 50% 75%;
+}
+.sh-hamster__eye {
+  animation: sh-hamsterEye var(--dur) linear infinite;
+  background-color: hsl(0,0%,0%);
+  border-radius: 50%;
+  top: 0.375em;
+  left: 1.25em;
+  width: 0.5em;
+  height: 0.5em;
+}
+.sh-hamster__nose {
+  background: hsl(0,90%,75%);
+  border-radius: 35% 65% 85% 15% / 70% 50% 50% 30%;
+  top: 0.75em;
+  left: 0;
+  width: 0.2em;
+  height: 0.25em;
+}
+.sh-hamster__body {
+  animation: sh-hamsterBody var(--dur) ease-in-out infinite;
+  background: hsl(30,90%,90%);
+  border-radius: 50% 30% 50% 30% / 15% 60% 40% 40%;
+  box-shadow: 0.1em 0.75em 0 hsl(30,90%,55%) inset,
+    0.15em -0.5em 0 hsl(30,90%,80%) inset;
+  top: 0.25em;
+  left: 2em;
+  width: 4.5em;
+  height: 3em;
+  transform-origin: 17% 50%;
+  transform-style: preserve-3d;
+}
+.sh-hamster__limb--fr,
+.sh-hamster__limb--fl {
+  clip-path: polygon(0 0, 100% 0, 70% 80%, 60% 100%, 0% 100%, 40% 80%);
+  top: 2em;
+  left: 0.5em;
+  width: 1em;
+  height: 1.5em;
+  transform-origin: 50% 0;
+}
+.sh-hamster__limb--fr {
+  animation: sh-hamsterFRLimb var(--dur) linear infinite;
+  background: linear-gradient(hsl(30,90%,80%) 80%, hsl(0,90%,75%) 80%);
+  transform: rotate(15deg) translateZ(-1px);
+}
+.sh-hamster__limb--fl {
+  animation: sh-hamsterFLLimb var(--dur) linear infinite;
+  background: linear-gradient(hsl(30,90%,90%) 80%, hsl(0,90%,85%) 80%);
+  transform: rotate(15deg);
+}
+.sh-hamster__limb--br,
+.sh-hamster__limb--bl {
+  border-radius: 0.75em 0.75em 0 0;
+  clip-path: polygon(0 0, 100% 0, 100% 30%, 70% 90%, 70% 100%, 30% 100%, 40% 90%, 0% 30%);
+  top: 1em;
+  left: 2.8em;
+  width: 1.5em;
+  height: 2.5em;
+  transform-origin: 50% 30%;
+}
+.sh-hamster__limb--br {
+  animation: sh-hamsterBRLimb var(--dur) linear infinite;
+  background: linear-gradient(hsl(30,90%,80%) 90%, hsl(0,90%,75%) 90%);
+  transform: rotate(-25deg) translateZ(-1px);
+}
+.sh-hamster__limb--bl {
+  animation: sh-hamsterBLLimb var(--dur) linear infinite;
+  background: linear-gradient(hsl(30,90%,90%) 90%, hsl(0,90%,85%) 90%);
+  transform: rotate(-25deg);
+}
+.sh-hamster__tail {
+  animation: sh-hamsterTail var(--dur) linear infinite;
+  background: hsl(0,90%,85%);
+  border-radius: 0.25em 50% 50% 0.25em;
+  box-shadow: 0 -0.2em 0 hsl(0,90%,75%) inset;
+  top: 1.5em;
+  right: -0.5em;
+  width: 1em;
+  height: 0.5em;
+  transform: rotate(30deg) translateZ(-1px);
+  transform-origin: 0.25em 0.25em;
+}
+.sh-spoke {
+  animation: sh-spoke var(--dur) linear infinite;
+  background: radial-gradient(100% 100% at center, hsl(0,0%,60%) 4.8%, hsla(0,0%,60%,0) 5%),
+    linear-gradient(hsla(0,0%,55%,0) 46.9%, hsl(0,0%,65%) 47% 52.9%, hsla(0,0%,65%,0) 53%) 50% 50% / 99% 99% no-repeat;
+}
+@keyframes sh-hamster {
+  from, to { transform: rotate(4deg) translate(-0.8em, 1.85em); }
+  50% { transform: rotate(0) translate(-0.8em, 1.85em); }
+}
+@keyframes sh-hamsterHead {
+  from, 25%, 50%, 75%, to { transform: rotate(0); }
+  12.5%, 37.5%, 62.5%, 87.5% { transform: rotate(8deg); }
+}
+@keyframes sh-hamsterEye {
+  from, 90%, to { transform: scaleY(1); }
+  95% { transform: scaleY(0); }
+}
+@keyframes sh-hamsterEar {
+  from, 25%, 50%, 75%, to { transform: rotate(0); }
+  12.5%, 37.5%, 62.5%, 87.5% { transform: rotate(12deg); }
+}
+@keyframes sh-hamsterBody {
+  from, 25%, 50%, 75%, to { transform: rotate(0); }
+  12.5%, 37.5%, 62.5%, 87.5% { transform: rotate(-2deg); }
+}
+@keyframes sh-hamsterFRLimb {
+  from, 25%, 50%, 75%, to { transform: rotate(50deg) translateZ(-1px); }
+  12.5%, 37.5%, 62.5%, 87.5% { transform: rotate(-30deg) translateZ(-1px); }
+}
+@keyframes sh-hamsterFLLimb {
+  from, 25%, 50%, 75%, to { transform: rotate(-30deg); }
+  12.5%, 37.5%, 62.5%, 87.5% { transform: rotate(50deg); }
+}
+@keyframes sh-hamsterBRLimb {
+  from, 25%, 50%, 75%, to { transform: rotate(-60deg) translateZ(-1px); }
+  12.5%, 37.5%, 62.5%, 87.5% { transform: rotate(20deg) translateZ(-1px); }
+}
+@keyframes sh-hamsterBLLimb {
+  from, 25%, 50%, 75%, to { transform: rotate(20deg); }
+  12.5%, 37.5%, 62.5%, 87.5% { transform: rotate(-60deg); }
+}
+@keyframes sh-hamsterTail {
+  from, 25%, 50%, 75%, to { transform: rotate(30deg) translateZ(-1px); }
+  12.5%, 37.5%, 62.5%, 87.5% { transform: rotate(10deg) translateZ(-1px); }
+}
+@keyframes sh-spoke {
+  from { transform: rotate(0); }
+  to { transform: rotate(-1turn); }
+}
+
+</style>` +
     `</head><body><h2>Universal Quiz CD Reader v5 — Full Backup</h2>` +
     `<div class="note">File sao lưu gồm <strong>${entries.length} bộ đề</strong>, toàn bộ tiến độ và <strong>${mediaEntries.length} ảnh đính kèm</strong> (xuất lúc ${escHtml(exportedAt)}). Khi nạp lại vào ứng dụng (Trang Thư viện hoặc nút Nhập dữ liệu), mỗi bộ đề sẽ được khôi phục tách riêng như ban đầu.</div>` +
     `<table><thead><tr><th>#</th><th>Tên bộ đề</th><th>Chủ đề</th><th>Số câu</th><th>Đã làm</th></tr></thead><tbody>${rowsHtml}</tbody></table>\n`,
@@ -7150,6 +7757,7 @@ function initEvents() {
       const act = actBtn.dataset.act;
       if (act === 'hl') { if (openHlCardId === qId) closeHighlightBar(); else openHighlightBar(card, qId); }
       else if (act === 'edit') { toggleInlineEdit(card); }
+      else if (act === 'add-note') { startAddUserNote(card); }
       else if (act === 'delete-card') { deleteCardPermanently(card, qId); }
       else if (act === 'add-img') { toggleInlineEdit(card, true); pendingImgCard = card; $('inline-img-input').click(); }
       else if (act === 'elim-toggle') { card.classList.toggle('elim-mode'); actBtn.classList.toggle('active'); }
@@ -7321,6 +7929,24 @@ Ngôn ngữ đang xem: ${langLabel}`;
       scheduleSaveProg();
       toast(`Đã lưu SRS: lặp lại sau ${cur.intervalDays} ngày`);
     }
+  });
+
+  $('cards-container').addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.shiftKey) return;
+    const nEl = e.target.closest('[data-field="notes"]');
+    const card = nEl?.closest('.q-card');
+    if (!nEl || !card || card.dataset.editing !== '1') return;
+    e.preventDefault();
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount) return;
+    const range = sel.getRangeAt(0);
+    range.deleteContents();
+    const node = document.createTextNode(`\n${getUserPrefix2()}: `);
+    range.insertNode(node);
+    range.setStartAfter(node);
+    range.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(range);
   });
 
   $('cards-container').addEventListener('focusout', e => {
