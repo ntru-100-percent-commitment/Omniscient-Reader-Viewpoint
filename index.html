@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Universal Quiz CD Reader v5.25</title>
+<title>Universal Quiz CD Reader v5.26</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#2563eb">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800;900&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800;900&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
 <style>
 :root {
   --ui-scale: 1;
@@ -1223,488 +1223,971 @@ body.dark .srs-radio-inputs .srs-radio:hover input:checked + .srs-name {
 #toast.show { opacity: 1; }
 #chunk-sentinel { height: 24px; }
 
-/* ==================== PAGE 0: USER PICKER (ANIMATED WAVE PROFILE CARDS) ==================== */
-#page-users { max-width: 980px; margin: 0 auto; padding: 28px 18px 60px; }
-.users-hero { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
-.users-hero h1 { margin: 0; font-size: 22px; font-weight: 800; }
-.users-sub { color: var(--text-muted); font-size: 13.5px; margin-top: 4px; }
-.users-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; margin-top: 18px; }
-.u-ecard {
-  margin: 0;
-  background: transparent;
-  box-shadow: 0px 8px 28px -9px rgba(0, 0, 0, 0.45);
-  position: relative;
-  width: 240px;
-  height: 330px;
-  border-radius: 16px;
-  overflow: hidden;
-  cursor: pointer;
-  user-select: none;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+/* ==================== NEOBRUTALISM DESIGN SYSTEM (PAGE 0 & PAGE 1) ==================== */
+body.nb-surface {
+  background: #FFFEF0;
+  color: #0A0A0A;
 }
-.u-ecard:hover {
-  transform: translateY(-5px);
-  box-shadow: 0px 14px 34px -8px rgba(91, 66, 243, 0.55);
-}
-.u-ecard.u-ecard-active {
-  outline: 3px solid #4ade80;
-  outline-offset: 2px;
-}
-.u-ecard-wave {
-  position: absolute;
-  width: 540px;
-  height: 700px;
-  opacity: 0.6;
-  left: 0;
-  top: 0;
-  margin-left: -50%;
-  margin-top: -70%;
-  background: linear-gradient(744deg, #af40ff, #5b42f3 60%, #00ddeb);
-  border-radius: 40%;
-  animation: u-ecard-wave 55s infinite linear;
-  pointer-events: none;
-}
-.u-ecard-wave:nth-child(2),
-.u-ecard-wave:nth-child(3) {
-  top: 210px;
-}
-.u-ecard-playing .u-ecard-wave {
-  border-radius: 40%;
-  animation: u-ecard-wave 3000ms infinite linear;
-}
-.u-ecard-wave:nth-child(2) {
-  animation-duration: 50s;
-}
-.u-ecard-playing .u-ecard-wave:nth-child(2) {
-  animation-duration: 4000ms;
-}
-.u-ecard-wave:nth-child(3) {
-  animation-duration: 45s;
-}
-.u-ecard-playing .u-ecard-wave:nth-child(3) {
-  animation-duration: 5000ms;
-}
-@keyframes u-ecard-wave {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-.u-ecard-infotop {
-  text-align: center;
-  font-size: 20px;
-  position: absolute;
-  top: 5.6em;
-  left: 0;
-  right: 0;
-  padding: 0 14px;
-  color: rgb(255, 255, 255);
-  font-weight: 600;
-  z-index: 2;
-}
-.u-ecard-icon {
-  width: 3em;
-  height: 3em;
-  margin-top: -1em;
-  padding-bottom: 1em;
-  display: inline-block;
-  box-sizing: content-box;
-}
-.u-ecard-title {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.u-ecard-name {
-  font-size: 14px;
-  font-weight: 100;
-  position: relative;
-  top: 1em;
-  text-transform: lowercase;
-  opacity: 0.92;
-}
-.u-prof-pin-badge {
-  position: absolute; top: 12px; right: 12px; z-index: 3;
-  background: rgba(0,0,0,0.45); color: #facc15;
-  font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+body.dark.nb-surface {
+  background: #161613;
+  color: #FFFEF0;
 }
 
-/* ==================== CREATE ACCOUNT FORM MODAL ==================== */
-.uc-form {
-  --input-focus: #2d8cf0;
-  --font-color: #323232;
-  --font-color-sub: #666;
-  --bg-color: beige;
-  --main-color: black;
+.nb-cloud-ico {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+  width: auto;
+  height: 1.35em;
+}
+.nb-cloud-ico-lg {
+  height: 64px;
+  width: auto;
+}
+.nb-cloud-ico-md {
+  height: 36px;
+  width: auto;
+}
+.nb-cloud-ico-sm {
+  height: 20px;
+  width: auto;
+}
+
+#page-users,
+#page-library {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: #FFFEF0;
+  color: #0A0A0A;
+  font-family: 'Space Grotesk', 'Be Vietnam Pro', sans-serif;
+}
+#page-users.active,
+#page-library.active {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+body.dark #page-users,
+body.dark #page-library {
+  background: #161613;
+  color: #FFFEF0;
+}
+
+/* Announcement Bar */
+.nb-announce {
+  background: #0A0A0A;
+  color: #FFE600;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 8px 24px;
+  text-align: center;
+  border-bottom: 3px solid #0A0A0A;
+}
+
+/* Sticky Navbar */
+.nb-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: #FFFFFF;
+  border-bottom: 3px solid #0A0A0A;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+}
+body.dark .nb-nav {
+  background: #20201C;
+  border-bottom-color: #0A0A0A;
+}
+.nb-nav-inner {
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 8px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.nb-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.nb-logo-mark {
+  width: 40px;
+  height: 40px;
+  background: #FFE600;
+  color: #0A0A0A;
+  border: 3px solid #0A0A0A;
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 #0A0A0A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.nb-brand-name {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #0A0A0A;
+  line-height: 1.1;
+}
+body.dark .nb-brand-name { color: #FFFEF0; }
+.nb-brand-ver {
+  display: inline-block;
+  margin-left: 8px;
+  background: #0A0A0A;
+  color: #FFE600;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+.nb-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Layout Containers & Sections */
+.nb-main {
+  flex: 1;
+  width: 100%;
+}
+.nb-container {
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.nb-section {
+  padding: 40px 0;
+  border-bottom: 3px solid #0A0A0A;
+}
+.nb-section:last-child {
+  border-bottom: none;
+}
+
+/* Section Tag & Typography */
+.nb-sec-tag {
+  display: inline-block;
+  background: #0A0A0A;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 2px;
+  margin-bottom: 12px;
+}
+.nb-hero-badge {
+  display: inline-block;
+  background: #FFE600;
+  color: #0A0A0A;
+  border: 3px solid #0A0A0A;
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 #0A0A0A;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.nb-h1 {
+  margin: 0 0 12px;
+  font-size: clamp(36px, 5.5vw, 60px);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  line-height: 0.96;
+  color: #0A0A0A;
+}
+body.dark .nb-h1 { color: #FFFEF0; }
+.nb-h2 {
+  margin: 0;
+  font-size: clamp(24px, 3.2vw, 36px);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  line-height: 1.05;
+  color: #0A0A0A;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+body.dark .nb-h2 { color: #FFFEF0; }
+.nb-sub {
+  margin: 0 0 20px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #333333;
+}
+body.dark .nb-sub { color: #D4D4CE; }
+.nb-sec-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+/* NeoBrutalist Button System — Physical Press Effect */
+.nb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 3px solid #0A0A0A;
+  border-radius: 4px;
+  box-shadow: 5px 5px 0 #0A0A0A;
+  background: #FFFFFF;
+  color: #0A0A0A;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 8px 16px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.nb-btn-primary {
+  background: #FFE600;
+  color: #0A0A0A;
+}
+.nb-btn-dark {
+  background: #0A0A0A;
+  color: #FFE600;
+}
+.nb-btn-cyan {
+  background: #00C2CB;
+  color: #0A0A0A;
+}
+.nb-btn-danger {
+  background: #FF3EA5;
+  color: #0A0A0A;
+}
+.nb-btn-sm {
+  padding: 8px 12px;
+  font-size: 13px;
+  box-shadow: 4px 4px 0 #0A0A0A;
+}
+@media (hover: hover) {
+  .nb-btn:hover {
+    transform: translate(2px, 2px);
+    box-shadow: 3px 3px 0 #0A0A0A;
+  }
+  .nb-btn-sm:hover {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 #0A0A0A;
+  }
+}
+.nb-btn:active {
+  transform: translate(5px, 5px);
+  box-shadow: 0 0 0 #0A0A0A;
+}
+.nb-btn.sync-dirty { background: #FFE600; color: #0A0A0A; }
+.nb-btn.sync-ok { background: #00C853; color: #0A0A0A; }
+.nb-btn.sync-busy { opacity: 0.72; pointer-events: none; }
+
+/* Page 0 Asymmetric Hero */
+.nb-hero-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 24px;
+  align-items: center;
+}
+.nb-trust-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-top: 16px;
+}
+.nb-trust-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #0A0A0A;
+}
+body.dark .nb-trust-item { color: #FFFEF0; }
+.nb-trust-check {
+  width: 20px;
+  height: 20px;
+  background: #00C853;
+  color: #0A0A0A;
+  border: 2px solid #0A0A0A;
+  border-radius: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+.nb-hero-panel {
+  background: #00C2CB;
+  color: #0A0A0A;
+  border: 3px solid #0A0A0A;
+  border-radius: 4px;
+  box-shadow: 5px 5px 0 #0A0A0A;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.nb-hero-stat-num {
+  font-size: clamp(36px, 4vw, 52px);
+  font-weight: 900;
+  line-height: 1;
+  color: #0A0A0A;
+}
+.nb-hero-stat-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #0A0A0A;
+}
+
+/* Bento Grids & NeoBrutalist Cards */
+.nb-bento {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.nb-card {
+  background: #FFFFFF;
+  color: #0A0A0A;
+  border: 3px solid #0A0A0A;
+  border-radius: 4px;
+  box-shadow: 5px 5px 0 #0A0A0A;
   padding: 20px;
-  background: lightblue;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+  min-width: 0;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+@media (hover: hover) {
+  .nb-card:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 8px 8px 0 #0A0A0A;
+  }
+}
+.nb-card-p0 { background: #FFDB58; }
+.nb-card-p1 { background: #87CEEB; }
+.nb-card-p2 { background: #BAFCA2; }
+.nb-card-p3 { background: #FFC0CB; }
+.nb-card-p4 { background: #C4A1FF; }
+.nb-card-p5 { background: #FFA07A; }
+.nb-card-white { background: #FFFFFF; }
+.nb-card-clickable { cursor: pointer; user-select: none; }
+.nb-card-active {
+  outline: 3px solid #00C853;
+  outline-offset: 3px;
+}
+.nb-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.nb-avatar-box {
+  width: 48px;
+  height: 48px;
+  background: #FFFFFF;
+  color: #0A0A0A;
+  border: 3px solid #0A0A0A;
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 #0A0A0A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 900;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.nb-avatar-box-add {
+  background: #FFE600;
+  font-size: 28px;
+}
+.nb-pill-tag {
+  display: inline-block;
+  background: #0A0A0A;
+  color: #FFE600;
+  border: 2px solid #0A0A0A;
+  border-radius: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+}
+.nb-pill-active {
+  background: #00C853;
+  color: #0A0A0A;
+}
+.nb-card-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #0A0A0A;
+  line-height: 1.2;
+  word-break: break-word;
+}
+.nb-card-meta {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #333333;
+}
+.nb-card-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 2px solid #0A0A0A;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.nb-card-go {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #0A0A0A;
+}
+
+/* Personal Upload Dropzone (NeoBrutalist) */
+.nb-upload-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  padding: 32px 24px;
+  background: #FFFFFF;
+  color: #0A0A0A;
+  border: 3px dashed #0A0A0A;
+  border-radius: 4px;
+  box-shadow: 5px 5px 0 #0A0A0A;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+.nb-upload-zone input { display: none; }
+.nb-upload-zone.dragover {
+  background: #FFE600;
+  border-style: solid;
+}
+@media (hover: hover) {
+  .nb-upload-zone:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 #0A0A0A;
+  }
+}
+.nb-upload-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #0A0A0A;
+}
+
+/* Compact NeoBrutalist Fused Paste Bar */
+.nb-paste-bar {
+  margin-top: 16px;
+  width: 100%;
+  height: 52px;
+  display: flex;
+  align-items: stretch;
+  background: #FFFFFF;
+  border: 3px solid #0A0A0A;
+  border-radius: 4px;
+  box-shadow: 5px 5px 0 #0A0A0A;
+  overflow: hidden;
+}
+.nb-paste-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  padding: 12px 16px;
+  background: #FFFFFF;
+  color: #0A0A0A;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+  resize: none;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.nb-paste-input::placeholder {
+  color: #666666;
+  font-weight: 500;
+}
+.nb-paste-input:focus {
+  background: #FFFEF0;
+}
+.nb-paste-btn {
+  flex-shrink: 0;
+  border: none;
+  border-left: 3px solid #0A0A0A;
+  border-radius: 0;
+  background: #FFE600;
+  color: #0A0A0A;
+  padding: 0 20px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.1s ease;
+}
+@media (hover: hover) {
+  .nb-paste-btn:hover {
+    background: #00C2CB;
+  }
+}
+.nb-paste-btn:active {
+  background: #0A0A0A;
+  color: #FFE600;
+}
+
+#page-library .error-banner {
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: #FF3EA5;
+  color: #0A0A0A;
+  border: 3px solid #0A0A0A;
+  border-radius: 4px;
+  box-shadow: 5px 5px 0 #0A0A0A;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+/* NeoBrutalist Footer */
+.nb-footer {
+  background: #0A0A0A;
+  color: #FFFFFF;
+  padding: 28px 24px;
+  border-top: 3px solid #0A0A0A;
+  margin-top: auto;
+}
+.nb-footer-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.nb-footer-brand {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #FFE600;
+}
+.nb-footer-meta {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.7);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Create Account Form Modal (NeoBrutalism compliant) */
+.uc-form {
+  --input-focus: #00C2CB;
+  --font-color: #0A0A0A;
+  --font-color-sub: #333333;
+  --bg-color: #FFFEF0;
+  --main-color: #0A0A0A;
+  padding: 24px;
+  background: #87CEEB;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 20px;
-  border-radius: 5px;
-  border: 2px solid var(--main-color);
-  box-shadow: 4px 4px var(--main-color);
+  gap: 16px;
+  border-radius: 4px;
+  border: 3px solid #0A0A0A;
+  box-shadow: 5px 5px 0 #0A0A0A;
+  width: 340px;
   max-width: calc(100vw - 32px);
+  font-family: 'Space Grotesk', 'Be Vietnam Pro', sans-serif;
 }
 .uc-title {
-  color: var(--font-color);
+  color: #0A0A0A;
   font-weight: 900;
-  font-size: 20px;
-  margin-bottom: 10px;
-  line-height: 1.3;
+  font-size: 22px;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+  line-height: 1.2;
 }
 .uc-title span {
-  color: var(--font-color-sub);
+  color: #0A0A0A;
   font-weight: 600;
-  font-size: 17px;
+  font-size: 14px;
+  text-transform: none;
+  display: block;
+  margin-top: 4px;
 }
 .uc-input {
-  width: 250px;
-  max-width: 100%;
-  height: 40px;
-  border-radius: 5px;
-  border: 2px solid var(--main-color);
-  background-color: var(--bg-color);
-  box-shadow: 4px 4px var(--main-color);
+  width: 100%;
+  height: 48px;
+  border-radius: 4px;
+  border: 3px solid #0A0A0A;
+  background-color: #FFFFFF;
+  box-shadow: 4px 4px 0 #0A0A0A;
+  font-family: inherit;
   font-size: 15px;
   font-weight: 600;
-  color: var(--font-color);
-  padding: 5px 10px;
+  color: #0A0A0A;
+  padding: 8px 12px;
   outline: none;
 }
 .uc-input::placeholder {
-  color: var(--font-color-sub);
-  opacity: 0.8;
+  color: #666666;
 }
 .uc-input:focus {
-  border: 2px solid var(--input-focus);
+  background-color: #FFFEF0;
+  outline: 3px solid #0A0A0A;
+  outline-offset: 2px;
 }
 .uc-actions {
   width: 100%;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   gap: 12px;
-  margin-top: 24px;
+  margin-top: 8px;
 }
 .uc-btn-confirm {
   margin: 0;
-  min-width: 120px;
-  height: 40px;
-  padding: 0 14px;
-  border-radius: 5px;
-  border: 2px solid var(--main-color);
-  background-color: var(--bg-color);
-  box-shadow: 4px 4px var(--main-color);
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--font-color);
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 4px;
+  border: 3px solid #0A0A0A;
+  background-color: #FFE600;
+  box-shadow: 4px 4px 0 #0A0A0A;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #0A0A0A;
   cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
 }
 .uc-btn-cancel {
   margin: 0;
-  height: 40px;
-  padding: 0 14px;
-  border-radius: 5px;
-  border: 2px solid var(--main-color);
-  background-color: #ffffff;
-  box-shadow: 4px 4px var(--main-color);
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--font-color);
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 4px;
+  border: 3px solid #0A0A0A;
+  background-color: #FFFFFF;
+  box-shadow: 4px 4px 0 #0A0A0A;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #0A0A0A;
   cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+@media (hover: hover) {
+  .uc-btn-confirm:hover,
+  .uc-btn-cancel:hover {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 #0A0A0A;
+  }
 }
 .uc-btn-confirm:active,
 .uc-btn-cancel:active {
-  box-shadow: 0px 0px var(--main-color);
-  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 #0A0A0A;
+  transform: translate(4px, 4px);
 }
 
-/* ==================== PERSONAL DECK UPLOAD DROPZONE ==================== */
-.fu-form {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.fu-label {
-  width: 100%;
-  cursor: pointer;
-  background-color: #ddd;
-  padding: 28px 24px;
-  border-radius: 40px;
-  border: 2px dashed rgb(82, 82, 82);
-  box-shadow: 0px 0px 200px -50px rgba(0, 0, 0, 0.719);
-  transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
-  color: #222;
-}
-.fu-label.dragover {
-  border-color: var(--primary);
-  background-color: #dbeafe;
-}
-.fu-label input {
-  display: none;
-}
-.fu-label svg {
-  height: 50px;
-  fill: rgb(82, 82, 82);
-  margin-bottom: 14px;
-}
-.fu-design {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  text-align: center;
-}
-.fu-design p {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  color: #222;
-}
-.fu-browse-btn {
-  margin-top: 6px;
-  background-color: rgb(82, 82, 82);
-  padding: 6px 16px;
-  border-radius: 10px;
-  color: white;
-  font-size: 14px;
-  font-weight: 600;
-  transition: all 0.3s;
-}
-.fu-browse-btn:hover {
-  background-color: rgb(14, 14, 14);
-}
-
-/* ==================== COMPACT PASTE BAR ==================== */
-.pb-wrapper {
-  width: 100%;
-  height: 55px;
-  margin-top: 14px;
-  border-radius: 20px;
-  padding: 5px;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  background-color: #292524;
-}
-.pb-icon {
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-  fill: rgb(255, 255, 255);
-  margin-left: 8px;
-  transition: all 0.3s;
-}
-.pb-wrapper:active .pb-icon {
-  transform: scale(1.3);
-}
-.pb-input {
-  flex: 1;
-  min-width: 0;
-  height: 45px;
-  border: none;
-  outline: none;
-  padding: 12px 12px 12px 15px;
-  background-color: #292524;
-  color: white;
-  font-size: 0.95em;
-  line-height: 21px;
-  resize: none;
-  overflow: hidden;
-  white-space: nowrap;
-  font-family: inherit;
-}
-.pb-input::placeholder {
-  color: #9ca3af;
-}
-.pb-input:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0px 1000px #292524 inset;
-  -webkit-text-fill-color: #ffffff;
-}
-.pb-btn {
-  height: 45px;
-  width: 98px;
-  flex-shrink: 0;
-  border: none;
-  border-radius: 15px;
-  color: rgb(0, 0, 0);
-  cursor: pointer;
-  background-color: #ffffff;
-  font-weight: 600;
-  font-size: 14px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  transition: all 0.3s;
-}
-.pb-arrow {
-  position: absolute;
-  margin-right: 150px;
-  fill: #000000;
-  transition: all 0.3s;
-}
-.pb-btn:hover {
-  color: white;
-}
-.pb-btn:hover .pb-arrow {
-  margin-right: 0;
-  animation: pb-jello-vertical 0.9s both;
-  transform-origin: right;
-}
-@keyframes pb-jello-vertical {
-  0% { transform: scale3d(1, 1, 1); }
-  30% { transform: scale3d(0.75, 1.25, 1); }
-  40% { transform: scale3d(1.25, 0.75, 1); }
-  50% { transform: scale3d(0.85, 1.15, 1); }
-  65% { transform: scale3d(1.05, 0.95, 1); }
-  75% { transform: scale3d(0.95, 1.05, 1); }
-  100% { transform: scale3d(1, 1, 1); }
-}
-.pb-btn:active {
-  transform: scale(0.9);
-}
-
-.user-pill { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; max-width: 145px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sync-btn { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; white-space: nowrap; }
+.user-pill { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; max-width: 165px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sync-btn { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; white-space: nowrap; }
 .sync-btn.sync-dirty { border-color: var(--warn); color: var(--warn); }
 .sync-btn.sync-ok { border-color: var(--ok); color: var(--ok); }
 .sync-btn.sync-busy { opacity: 0.72; pointer-events: none; }
 
-.cloud-sec { margin-bottom: 16px; }
-.cloud-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
-.cloud-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 13px 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow); }
-.cloud-card h4 { margin: 0; font-size: 14.5px; }
-.cloud-card .meta { font-size: 12.5px; color: var(--text-muted); }
-body.retro-ui .cloud-card { border: 2px solid var(--brutal-border); box-shadow: var(--brutal-shadow-sm); border-radius: 8px; }
+@media (max-width: 860px) {
+  .nb-bento { grid-template-columns: repeat(2, 1fr); }
+  .nb-hero-grid { grid-template-columns: 1fr; }
+  .nb-hero-panel { display: none; }
+}
+@media (max-width: 560px) {
+  .nb-bento { grid-template-columns: 1fr; }
+  .nb-container, .nb-nav-inner { padding-left: 16px; padding-right: 16px; }
+  .nb-section { padding: 28px 0; }
+  .nb-btn { padding: 8px 12px; font-size: 13px; }
+  .nb-paste-btn { padding: 0 14px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nb-btn, .nb-card, .nb-upload-zone, .uc-btn-confirm, .uc-btn-cancel { transition: none !important; }
+}
 </style>
 </head>
 <body>
+<!-- Shared Custom Cloud SVG Defs (never display:none so clipPath works in all browsers) -->
+<svg style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;" aria-hidden="true">
+  <defs>
+    <path id="nb-cloud-shape" d="M 82 174 A 44 44 0 0 1 77.01 86.28 A 59 59 0 0 1 190.81 63.17 A 38 38 0 0 1 243.54 92.08 A 41 41 0 0 1 241 174 Z" />
+    <clipPath id="nb-cloud-clip">
+      <use href="#nb-cloud-shape" />
+    </clipPath>
+  </defs>
+</svg>
 
-<!-- ==================== PAGE 0: USER PICKER ==================== -->
+<!-- ==================== PAGE 0: USER PICKER (NEOBRUTALISM) ==================== -->
 <section id="page-users" class="page">
-  <div class="users-hero">
-    <div>
-      <h1>Chọn người dùng</h1>
-      <div id="users-status" class="users-sub">Đồng bộ tiến độ & highlight riêng từng hồ sơ qua Supabase</div>
-    </div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <button id="users-refresh-btn" class="brutal-btn">🔄 Tải lại hồ sơ</button>
-      <label class="theme-switch" title="Sáng / Tối" aria-label="Toggle Day/Night Theme">
-        <input type="checkbox" class="theme-switch__checkbox" data-toggle-theme>
-        <div class="theme-switch__container">
-          <div class="theme-switch__clouds"></div>
-          <div class="theme-switch__stars-container">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 55" fill="none">
-              <path fill-rule="evenodd" clip-rule="evenodd" d="M135.831 3.00688C135.055 3.85027 134.111 4.29946 133 4.35447C134.111 4.40947 135.055 4.85867 135.831 5.71123C136.607 6.55462 136.996 7.56303 136.996 8.72727C136.996 7.95722 137.172 7.25134 137.525 6.59129C137.886 5.93124 138.372 5.39954 138.98 5.00535C139.598 4.60199 140.268 4.39114 141 4.35447C139.88 4.2903 138.936 3.85027 138.16 3.00688C137.384 2.16348 136.996 1.16425 136.996 0C136.996 1.16425 136.607 2.16348 135.831 3.00688Z" fill="currentColor"></path>
-            </svg>
-          </div>
-          <div class="theme-switch__circle-container">
-            <div class="theme-switch__sun-moon-container">
-              <div class="theme-switch__moon">
-                <div class="theme-switch__spot"></div>
-                <div class="theme-switch__spot"></div>
-                <div class="theme-switch__spot"></div>
+  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.26 · ĐỒNG BỘ TIẾN ĐỘ &amp; HIGHLIGHT ĐA THIẾT BỊ · BY HOÀNG &amp; THẠCH ANH</div>
+  <header class="nb-nav">
+    <div class="nb-nav-inner">
+      <div class="nb-brand">
+        <div class="nb-logo-mark">Q</div>
+        <div>
+          <span class="nb-brand-name">QUIZ CD READER</span>
+          <span class="nb-brand-ver">v5.26</span>
+        </div>
+      </div>
+      <div class="nb-nav-actions">
+        <button id="users-refresh-btn" class="nb-btn nb-btn-sm">TẢI LẠI HỒ SƠ ↻</button>
+        <label class="theme-switch" title="Sáng / Tối" aria-label="Toggle Day/Night Theme">
+          <input type="checkbox" class="theme-switch__checkbox" data-toggle-theme>
+          <div class="theme-switch__container">
+            <div class="theme-switch__clouds"></div>
+            <div class="theme-switch__stars-container">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 55" fill="none">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M135.831 3.00688C135.055 3.85027 134.111 4.29946 133 4.35447C134.111 4.40947 135.055 4.85867 135.831 5.71123C136.607 6.55462 136.996 7.56303 136.996 8.72727C136.996 7.95722 137.172 7.25134 137.525 6.59129C137.886 5.93124 138.372 5.39954 138.98 5.00535C139.598 4.60199 140.268 4.39114 141 4.35447C139.88 4.2903 138.936 3.85027 138.16 3.00688C137.384 2.16348 136.996 1.16425 136.996 0C136.996 1.16425 136.607 2.16348 135.831 3.00688Z" fill="currentColor"></path>
+              </svg>
+            </div>
+            <div class="theme-switch__circle-container">
+              <div class="theme-switch__sun-moon-container">
+                <div class="theme-switch__moon">
+                  <div class="theme-switch__spot"></div>
+                  <div class="theme-switch__spot"></div>
+                  <div class="theme-switch__spot"></div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </label>
+        </label>
+      </div>
     </div>
-  </div>
-  <div id="users-grid" class="users-grid"></div>
+  </header>
+
+  <main class="nb-main">
+    <div class="nb-section">
+      <div class="nb-container">
+        <div class="nb-hero-grid">
+          <div>
+            <div class="nb-hero-badge">MULTI-DEVICE CLOUD SYNC</div>
+            <h1 class="nb-h1">CHỌN NGƯỜI DÙNG</h1>
+            <p id="users-status" class="nb-sub">Đồng bộ tiến độ &amp; highlight riêng từng hồ sơ qua Supabase</p>
+            <div class="nb-trust-row">
+              <span class="nb-trust-item"><span class="nb-trust-check">✓</span> Tiến độ &amp; highlight riêng</span>
+              <span class="nb-trust-item"><span class="nb-trust-check">✓</span> Sửa đề dùng chung</span>
+              <span class="nb-trust-item"><span class="nb-trust-check">✓</span> Dùng offline mọi lúc</span>
+            </div>
+          </div>
+          <div class="nb-hero-panel">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <span class="nb-sec-tag" style="margin:0;">SUPABASE LIVE</span>
+              <svg class="nb-cloud-ico nb-cloud-ico-md" viewBox="0 0 320 215" aria-hidden="true">
+                <use href="#nb-cloud-shape" transform="translate(3, 12)" fill="#000000" stroke="#000000" stroke-width="6" stroke-linejoin="round"></use>
+                <g clip-path="url(#nb-cloud-clip)">
+                  <use href="#nb-cloud-shape" fill="#FFFFFF"></use>
+                  <use href="#nb-cloud-shape" fill="none" stroke="#000000" stroke-width="35" stroke-linejoin="round"></use>
+                  <use href="#nb-cloud-shape" fill="none" stroke="#A2D9F7" stroke-width="25" stroke-linejoin="round"></use>
+                </g>
+                <use href="#nb-cloud-shape" fill="none" stroke="#000000" stroke-width="6" stroke-linejoin="round"></use>
+              </svg>
+            </div>
+            <div>
+              <div id="users-count-num" class="nb-hero-stat-num">0</div>
+              <div class="nb-hero-stat-lbl">Hồ sơ đã sẵn sàng đồng bộ</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nb-section">
+      <div class="nb-container">
+        <div class="nb-sec-tag">USER PROFILES</div>
+        <div id="users-grid" class="nb-bento"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="nb-footer">
+    <div class="nb-footer-inner">
+      <div class="nb-footer-brand">UNIVERSAL QUIZ CD READER · HOÀNG &amp; THẠCH ANH</div>
+      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.26</div>
+    </div>
+  </footer>
 </section>
 
-<!-- ==================== PAGE 1: LIBRARY ==================== -->
+<!-- ==================== PAGE 1: LIBRARY (NEOBRUTALISM) ==================== -->
 <section id="page-library" class="page">
-  <div class="lib-header">
-    <div class="lib-brand">
-      <span class="retro-badge mono-tag">POCKET-CD // v5.25</span>
-      <h1>Universal Quiz CD Reader</h1>
-    </div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <button class="brutal-btn user-pill" data-switch-user title="Đổi người dùng">👤 Người dùng</button>
-      <button class="brutal-btn sync-btn" data-sync-btn title="Đồng bộ dữ liệu với Supabase">🔄 Đồng bộ</button>
-      <label class="console-switch" aria-label="Toggle Console UI Style">
-        <input class="cs-cb" type="checkbox" data-toggle-retro>
-        <span class="cs-toggle">
-          <span class="cs-left">off</span>
-          <span class="cs-right">on</span>
-        </span>
-      </label>
-      <label class="theme-switch" title="Sáng / Tối" aria-label="Toggle Day/Night Theme">
-        <input type="checkbox" class="theme-switch__checkbox" data-toggle-theme>
-        <div class="theme-switch__container">
-          <div class="theme-switch__clouds"></div>
-          <div class="theme-switch__stars-container">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 55" fill="none">
-              <path fill-rule="evenodd" clip-rule="evenodd" d="M135.831 3.00688C135.055 3.85027 134.111 4.29946 133 4.35447C134.111 4.40947 135.055 4.85867 135.831 5.71123C136.607 6.55462 136.996 7.56303 136.996 8.72727C136.996 7.95722 137.172 7.25134 137.525 6.59129C137.886 5.93124 138.372 5.39954 138.98 5.00535C139.598 4.60199 140.268 4.39114 141 4.35447C139.88 4.2903 138.936 3.85027 138.16 3.00688C137.384 2.16348 136.996 1.16425 136.996 0C136.996 1.16425 136.607 2.16348 135.831 3.00688ZM31 23.3545C32.1114 23.2995 33.0551 22.8503 33.8313 22.0069C34.6075 21.1635 34.9956 20.1642 34.9956 19C34.9956 20.1642 35.3837 21.1635 36.1599 22.0069C36.9361 22.8503 37.8798 23.2903 39 23.3545C38.2679 23.3911 37.5976 23.602 36.9802 24.0053C36.3716 24.3995 35.8864 24.9312 35.5248 25.5913C35.172 26.2513 34.9956 26.9572 34.9956 27.7273C34.9956 26.563 34.6075 25.5546 33.8313 24.7112C33.0551 23.8587 32.1114 23.4095 31 23.3545ZM0 36.3545C1.11136 36.2995 2.05513 35.8503 2.83131 35.0069C3.6075 34.1635 3.99559 33.1642 3.99559 32C3.99559 33.1642 4.38368 34.1635 5.15987 35.0069C5.93605 35.8503 6.87982 36.2903 8 36.3545C7.26792 36.3911 6.59757 36.602 5.98015 37.0053C5.37155 37.3995 4.88644 37.9312 4.52481 38.5913C4.172 39.2513 3.99559 39.9572 3.99559 40.7273C3.99559 39.563 3.6075 38.5546 2.83131 37.7112C2.05513 36.8587 1.11136 36.4095 0 36.3545ZM56.8313 24.0069C56.0551 24.8503 55.1114 25.2995 54 25.3545C55.1114 25.4095 56.0551 25.8587 56.8313 26.7112C57.6075 27.5546 57.9956 28.563 57.9956 29.7273C57.9956 28.9572 58.172 28.2513 58.5248 27.5913C58.8864 26.9312 59.3716 26.3995 59.9802 26.0053C60.5976 25.602 61.2679 25.3911 62 25.3545C60.8798 25.2903 59.9361 24.8503 59.1599 24.0069C58.3837 23.1635 57.9956 22.1642 57.9956 21C57.9956 22.1642 57.6075 23.1635 56.8313 24.0069ZM81 25.3545C82.1114 25.2995 83.0551 24.8503 83.8313 24.0069C84.6075 23.1635 84.9956 22.1642 84.9956 21C84.9956 22.1642 85.3837 23.1635 86.1599 24.0069C86.9361 24.8503 87.8798 25.2903 89 25.3545C88.2679 25.3911 87.5976 25.602 86.9802 26.0053C86.3716 26.3995 85.8864 26.9312 85.5248 27.5913C85.172 28.2513 84.9956 28.9572 84.9956 29.7273C84.9956 28.563 84.6075 27.5546 83.8313 26.7112C83.0551 25.8587 82.1114 25.4095 81 25.3545ZM136 36.3545C137.111 36.2995 138.055 35.8503 138.831 35.0069C139.607 34.1635 139.996 33.1642 139.996 32C139.996 33.1642 140.384 34.1635 141.16 35.0069C141.936 35.8503 142.88 36.2903 144 36.3545C143.268 36.3911 142.598 36.602 141.98 37.0053C141.372 37.3995 140.886 37.9312 140.525 38.5913C140.172 39.2513 139.996 39.9572 139.996 40.7273C139.996 39.563 139.607 38.5546 138.831 37.7112C138.055 36.8587 137.111 36.4095 136 36.3545ZM101.831 49.0069C101.055 49.8503 100.111 50.2995 99 50.3545C100.111 50.4095 101.055 50.8587 101.831 51.7112C102.607 52.5546 102.996 53.563 102.996 54.7273C102.996 53.9572 103.172 53.2513 103.525 52.5913C103.886 51.9312 104.372 51.3995 104.98 51.0053C105.598 50.602 106.268 50.3911 107 50.3545C105.88 50.2903 104.936 49.8503 104.16 49.0069C103.384 48.1635 102.996 47.1642 102.996 46C102.996 47.1642 102.607 48.1635 101.831 49.0069Z" fill="currentColor"></path>
-            </svg>
-          </div>
-          <div class="theme-switch__circle-container">
-            <div class="theme-switch__sun-moon-container">
-              <div class="theme-switch__moon">
-                <div class="theme-switch__spot"></div>
-                <div class="theme-switch__spot"></div>
-                <div class="theme-switch__spot"></div>
+  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.26 · KHO BỘ ĐỀ ONLINE &amp; THƯ VIỆN OFFLINE · BY HOÀNG &amp; THẠCH ANH</div>
+  <header class="nb-nav">
+    <div class="nb-nav-inner">
+      <div class="nb-brand">
+        <div class="nb-logo-mark">Q</div>
+        <div>
+          <span class="nb-brand-name">QUIZ CD READER</span>
+          <span class="nb-brand-ver">v5.26</span>
+        </div>
+      </div>
+      <div class="nb-nav-actions">
+        <button class="nb-btn nb-btn-sm user-pill" data-switch-user title="Đổi người dùng">👤 Người dùng</button>
+        <button class="nb-btn nb-btn-sm sync-btn" data-sync-btn title="Đồng bộ dữ liệu với Supabase">🔄 Đồng bộ</button>
+        <label class="console-switch" aria-label="Toggle Console UI Style">
+          <input class="cs-cb" type="checkbox" data-toggle-retro>
+          <span class="cs-toggle">
+            <span class="cs-left">off</span>
+            <span class="cs-right">on</span>
+          </span>
+        </label>
+        <label class="theme-switch" title="Sáng / Tối" aria-label="Toggle Day/Night Theme">
+          <input type="checkbox" class="theme-switch__checkbox" data-toggle-theme>
+          <div class="theme-switch__container">
+            <div class="theme-switch__clouds"></div>
+            <div class="theme-switch__stars-container">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 55" fill="none">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M135.831 3.00688C135.055 3.85027 134.111 4.29946 133 4.35447C134.111 4.40947 135.055 4.85867 135.831 5.71123C136.607 6.55462 136.996 7.56303 136.996 8.72727C136.996 7.95722 137.172 7.25134 137.525 6.59129C137.886 5.93124 138.372 5.39954 138.98 5.00535C139.598 4.60199 140.268 4.39114 141 4.35447C139.88 4.2903 138.936 3.85027 138.16 3.00688C137.384 2.16348 136.996 1.16425 136.996 0C136.996 1.16425 136.607 2.16348 135.831 3.00688ZM31 23.3545C32.1114 23.2995 33.0551 22.8503 33.8313 22.0069C34.6075 21.1635 34.9956 20.1642 34.9956 19C34.9956 20.1642 35.3837 21.1635 36.1599 22.0069C36.9361 22.8503 37.8798 23.2903 39 23.3545C38.2679 23.3911 37.5976 23.602 36.9802 24.0053C36.3716 24.3995 35.8864 24.9312 35.5248 25.5913C35.172 26.2513 34.9956 26.9572 34.9956 27.7273C34.9956 26.563 34.6075 25.5546 33.8313 24.7112C33.0551 23.8587 32.1114 23.4095 31 23.3545ZM0 36.3545C1.11136 36.2995 2.05513 35.8503 2.83131 35.0069C3.6075 34.1635 3.99559 33.1642 3.99559 32C3.99559 33.1642 4.38368 34.1635 5.15987 35.0069C5.93605 35.8503 6.87982 36.2903 8 36.3545C7.26792 36.3911 6.59757 36.602 5.98015 37.0053C5.37155 37.3995 4.88644 37.9312 4.52481 38.5913C4.172 39.2513 3.99559 39.9572 3.99559 40.7273C3.99559 39.563 3.6075 38.5546 2.83131 37.7112C2.05513 36.8587 1.11136 36.4095 0 36.3545ZM56.8313 24.0069C56.0551 24.8503 55.1114 25.2995 54 25.3545C55.1114 25.4095 56.0551 25.8587 56.8313 26.7112C57.6075 27.5546 57.9956 28.563 57.9956 29.7273C57.9956 28.9572 58.172 28.2513 58.5248 27.5913C58.8864 26.9312 59.3716 26.3995 59.9802 26.0053C60.5976 25.602 61.2679 25.3911 62 25.3545C60.8798 25.2903 59.9361 24.8503 59.1599 24.0069C58.3837 23.1635 57.9956 22.1642 57.9956 21C57.9956 22.1642 57.6075 23.1635 56.8313 24.0069ZM81 25.3545C82.1114 25.2995 83.0551 24.8503 83.8313 24.0069C84.6075 23.1635 84.9956 22.1642 84.9956 21C84.9956 22.1642 85.3837 23.1635 86.1599 24.0069C86.9361 24.8503 87.8798 25.2903 89 25.3545C88.2679 25.3911 87.5976 25.602 86.9802 26.0053C86.3716 26.3995 85.8864 26.9312 85.5248 27.5913C85.172 28.2513 84.9956 28.9572 84.9956 29.7273C84.9956 28.563 84.6075 27.5546 83.8313 26.7112C83.0551 25.8587 82.1114 25.4095 81 25.3545ZM136 36.3545C137.111 36.2995 138.055 35.8503 138.831 35.0069C139.607 34.1635 139.996 33.1642 139.996 32C139.996 33.1642 140.384 34.1635 141.16 35.0069C141.936 35.8503 142.88 36.2903 144 36.3545C143.268 36.3911 142.598 36.602 141.98 37.0053C141.372 37.3995 140.886 37.9312 140.525 38.5913C140.172 39.2513 139.996 39.9572 139.996 40.7273C139.996 39.563 139.607 38.5546 138.831 37.7112C138.055 36.8587 137.111 36.4095 136 36.3545ZM101.831 49.0069C101.055 49.8503 100.111 50.2995 99 50.3545C100.111 50.4095 101.055 50.8587 101.831 51.7112C102.607 52.5546 102.996 53.563 102.996 54.7273C102.996 53.9572 103.172 53.2513 103.525 52.5913C103.886 51.9312 104.372 51.3995 104.98 51.0053C105.598 50.602 106.268 50.3911 107 50.3545C105.88 50.2903 104.936 49.8503 104.16 49.0069C103.384 48.1635 102.996 47.1642 102.996 46C102.996 47.1642 102.607 48.1635 101.831 49.0069Z" fill="currentColor"></path>
+              </svg>
+            </div>
+            <div class="theme-switch__circle-container">
+              <div class="theme-switch__sun-moon-container">
+                <div class="theme-switch__moon">
+                  <div class="theme-switch__spot"></div>
+                  <div class="theme-switch__spot"></div>
+                  <div class="theme-switch__spot"></div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </label>
-      <button id="lib-goto-dash" class="brutal-btn primary hidden">Mở Dashboard →</button>
-    </div>
-  </div>
-
-  <div id="cloud-sec" class="cloud-sec">
-    <div class="lib-sec-head" style="margin-top:4px;">
-      <h3>☁️ Kho bộ đề Online (Vercel)</h3>
-      <button id="cloud-refresh-btn" class="brutal-btn">Tải lại kho</button>
-    </div>
-    <div id="cloud-grid" class="cloud-grid"><div style="color:var(--text-muted);font-size:13.5px;">Đang tải kho bộ đề online...</div></div>
-  </div>
-
-  <div class="fu-form">
-    <label id="drop-zone" class="fu-label" for="file-input">
-      <div class="fu-design">
-        <svg height="1em" viewBox="0 0 640 512">
-          <path d="M144 480C64.5 480 0 415.5 0 336c0-62.8 40.2-116.2 96.2-135.9c-.1-2.7-.2-5.4-.2-8.1c0-88.4 71.6-160 160-160c59.3 0 111 32.2 138.7 80.2C409.9 102 428.3 96 448 96c53 0 96 43 96 96c0 12.2-2.3 23.8-6.4 34.6C596 238.4 640 290.1 640 352c0 70.7-57.3 128-128 128H144zm79-217c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l39-39V392c0 13.3 10.7 24 24 24s24-10.7 24-24V257.9l39 39c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-80-80c-9.4-9.4-24.6-9.4-33.9 0l-80 80z"></path>
-        </svg>
-        <p>Upload bộ đề cá nhân để xem trên thiết bị này</p>
-        <span class="fu-browse-btn">Browse file</span>
+        </label>
+        <button id="lib-goto-dash" class="nb-btn nb-btn-primary nb-btn-sm hidden">MỞ DASHBOARD →</button>
       </div>
-      <input type="file" id="file-input" accept=".html,.htm,.json,.txt" multiple />
-    </label>
-  </div>
+    </div>
+  </header>
 
-  <div class="pb-wrapper">
-    <svg class="pb-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-      <g data-name="Layer 2">
-        <g data-name="inbox">
-          <rect width="24" height="24" transform="rotate(180 12 12)" opacity="0"></rect>
-          <path d="M20.79 11.34l-3.34-6.68A3 3 0 0 0 14.76 3H9.24a3 3 0 0 0-2.69 1.66l-3.34 6.68a2 2 0 0 0-.21.9V18a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-5.76a2 2 0 0 0-.21-.9zM8.34 5.55a1 1 0 0 1 .9-.55h5.52a1 1 0 0 1 .9.55L18.38 11H16a1 1 0 0 0-1 1v2a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-2a1 1 0 0 0-1-1H5.62z"></path>
-        </g>
-      </g>
-    </svg>
-    <textarea id="paste-input" rows="1" class="pb-input" placeholder="Hoặc dán trực tiếp nội dung (HTML / JSON / TXT)"></textarea>
-    <button id="paste-load-btn" class="pb-btn">
-      <svg xmlns="http://www.w3.org/2000/svg" width="30" height="10" viewBox="0 0 38 15" class="pb-arrow">
-        <path d="M10 7.519l-.939-.344h0l.939.344zm14.386-1.205l-.981-.192.981.192zm1.276 5.509l.537.843.148-.094.107-.139-.792-.611zm4.819-4.304l-.385-.923h0l.385.923zm7.227.707a1 1 0 0 0 0-1.414L31.343.448a1 1 0 0 0-1.414 0 1 1 0 0 0 0 1.414l5.657 5.657-5.657 5.657a1 1 0 0 0 1.414 1.414l6.364-6.364zM1 7.519l.554.833.029-.019.094-.061.361-.23 1.277-.77c1.054-.609 2.397-1.32 3.629-1.787.617-.234 1.17-.392 1.623-.455.477-.066.707-.008.788.034.025.013.031.021.039.034a.56.56 0 0 1 .058.235c.029.327-.047.906-.39 1.842l1.878.689c.383-1.044.571-1.949.505-2.705-.072-.815-.45-1.493-1.16-1.865-.627-.329-1.358-.332-1.993-.244-.659.092-1.367.305-2.056.566-1.381.523-2.833 1.297-3.921 1.925l-1.341.808-.385.245-.104.068-.028.018c-.011.007-.011.007.543.84zm8.061-.344c-.198.54-.328 1.038-.36 1.484-.032.441.024.94.325 1.364.319.45.786.64 1.21.697.403.054.824-.001 1.21-.09.775-.179 1.694-.566 2.633-1.014l3.023-1.554c2.115-1.122 4.107-2.168 5.476-2.524.329-.086.573-.117.742-.115s.195.038.161.014c-.15-.105.085-.139-.076.685l1.963.384c.192-.98.152-2.083-.74-2.707-.405-.283-.868-.37-1.28-.376s-.849.069-1.274.179c-1.65.43-3.888 1.621-5.909 2.693l-2.948 1.517c-.92.439-1.673.743-2.221.87-.276.064-.429.065-.492.057-.043-.006.066.003.155.127.07.099.024.131.038-.063.014-.187.078-.49.243-.94l-1.878-.689zm14.343-1.053c-.361 1.844-.474 3.185-.413 4.161.059.95.294 1.72.811 2.215.567.544 1.242.546 1.664.459a2.34 2.34 0 0 0 .502-.167l.15-.076.049-.028.018-.011c.013-.008.013-.008-.524-.852l-.536-.844.019-.012c-.038.018-.064.027-.084.032-.037.008.053-.013.125.056.021.02-.151-.135-.198-.895-.046-.734.034-1.887.38-3.652l-1.963-.384zm2.257 5.701l.791.611.024-.031.08-.101.311-.377 1.093-1.213c.922-.954 2.005-1.894 2.904-2.27l-.771-1.846c-1.31.547-2.637 1.758-3.572 2.725l-1.184 1.314-.341.414-.093.117-.025.032c-.01.013-.01.013.781.624zm5.204-3.381c.989-.413 1.791-.42 2.697-.307.871.108 2.083.385 3.437.385v-2c-1.197 0-2.041-.226-3.19-.369-1.114-.139-2.297-.146-3.715.447l.771 1.846z"></path>
-      </svg>Tải lên
-    </button>
-  </div>
+  <main class="nb-main">
+    <!-- SECTION 1: ONLINE CLOUD LIBRARY (TOP) -->
+    <div id="cloud-sec" class="nb-section">
+      <div class="nb-container">
+        <div class="nb-sec-tag">CLOUD LIBRARY // VERCEL</div>
+        <div class="nb-sec-head">
+          <h2 class="nb-h2">
+            <svg class="nb-cloud-ico nb-cloud-ico-md" viewBox="0 0 320 215" aria-hidden="true">
+              <use href="#nb-cloud-shape" transform="translate(3, 12)" fill="#000000" stroke="#000000" stroke-width="6" stroke-linejoin="round"></use>
+              <g clip-path="url(#nb-cloud-clip)">
+                <use href="#nb-cloud-shape" fill="#FFFFFF"></use>
+                <use href="#nb-cloud-shape" fill="none" stroke="#000000" stroke-width="35" stroke-linejoin="round"></use>
+                <use href="#nb-cloud-shape" fill="none" stroke="#A2D9F7" stroke-width="25" stroke-linejoin="round"></use>
+              </g>
+              <use href="#nb-cloud-shape" fill="none" stroke="#000000" stroke-width="6" stroke-linejoin="round"></use>
+            </svg>
+            <span>KHO BỘ ĐỀ ONLINE</span>
+          </h2>
+          <button id="cloud-refresh-btn" class="nb-btn nb-btn-sm">TẢI LẠI KHO ↻</button>
+        </div>
+        <div id="cloud-grid" class="nb-bento">
+          <div class="nb-card nb-card-white"><div class="nb-card-meta">Đang tải kho bộ đề online...</div></div>
+        </div>
+      </div>
+    </div>
 
-  <div id="lib-error" class="error-banner hidden"></div>
+    <!-- SECTION 2: UPLOAD PERSONAL DECK & PASTE -->
+    <div class="nb-section">
+      <div class="nb-container">
+        <div class="nb-sec-tag">LOCAL IMPORT // THIẾT BỊ NÀY</div>
+        <label id="drop-zone" class="nb-upload-zone" for="file-input">
+          <svg class="nb-cloud-ico nb-cloud-ico-lg" viewBox="0 0 320 215" aria-hidden="true">
+            <use href="#nb-cloud-shape" transform="translate(3, 12)" fill="#000000" stroke="#000000" stroke-width="6" stroke-linejoin="round"></use>
+            <g clip-path="url(#nb-cloud-clip)">
+              <use href="#nb-cloud-shape" fill="#FFFFFF"></use>
+              <use href="#nb-cloud-shape" fill="none" stroke="#000000" stroke-width="35" stroke-linejoin="round"></use>
+              <use href="#nb-cloud-shape" fill="none" stroke="#A2D9F7" stroke-width="25" stroke-linejoin="round"></use>
+            </g>
+            <use href="#nb-cloud-shape" fill="none" stroke="#000000" stroke-width="6" stroke-linejoin="round"></use>
+          </svg>
+          <p class="nb-upload-title">Upload bộ đề cá nhân để xem trên thiết bị này</p>
+          <span class="nb-btn nb-btn-primary nb-btn-sm">BROWSE FILE →</span>
+          <input type="file" id="file-input" accept=".html,.htm,.json,.txt" multiple />
+        </label>
 
-  <div class="lib-sec-head">
-    <h3>Thư viện Offline (IndexedDB)</h3>
-    <button id="open-merge-btn" class="brutal-btn hidden">🗜️ Gộp / Tối ưu file</button>
-  </div>
-  <div id="deck-grid" class="deck-grid"></div>
+        <div class="nb-paste-bar">
+          <textarea id="paste-input" rows="1" class="nb-paste-input" placeholder="Hoặc dán trực tiếp nội dung (HTML / JSON / TXT)"></textarea>
+          <button id="paste-load-btn" class="nb-paste-btn">Tải lên →</button>
+        </div>
+
+        <div id="lib-error" class="error-banner hidden"></div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: OFFLINE LIBRARY -->
+    <div class="nb-section">
+      <div class="nb-container">
+        <div class="nb-sec-tag">OFFLINE LIBRARY // INDEXEDDB</div>
+        <div class="nb-sec-head">
+          <h2 class="nb-h2">THƯ VIỆN OFFLINE</h2>
+          <button id="open-merge-btn" class="nb-btn nb-btn-dark nb-btn-sm hidden">GỘP / TỐI ƯU / WORD →</button>
+        </div>
+        <div id="deck-grid" class="nb-bento"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="nb-footer">
+    <div class="nb-footer-inner">
+      <div class="nb-footer-brand">UNIVERSAL QUIZ CD READER · HOÀNG &amp; THẠCH ANH</div>
+      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.26</div>
+    </div>
+  </footer>
 </section>
 
 <!-- ==================== PAGE 2: DASHBOARD ==================== -->
@@ -3339,8 +3822,13 @@ function migrateLegacyProgToUser(userId) {
   });
 }
 
-const USER_CARD_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="u-ecard-icon"><path fill="currentColor" d="M19.4133 4.89862L14.5863 2.17544C12.9911 1.27485 11.0089 1.27485 9.41368 2.17544L4.58674 4.89862C2.99153 5.7992 2 7.47596 2 9.2763V14.7235C2 16.5238 2.99153 18.2014 4.58674 19.1012L9.41368 21.8252C10.2079 22.2734 11.105 22.5 12.0046 22.5C12.6952 22.5 13.3874 22.3657 14.0349 22.0954C14.2204 22.018 14.4059 21.9273 14.5872 21.8252L19.4141 19.1012C19.9765 18.7831 20.4655 18.3728 20.8651 17.8825C21.597 16.9894 22 15.8671 22 14.7243V9.27713C22 7.47678 21.0085 5.7992 19.4133 4.89862ZM4.10784 14.7235V9.2763C4.10784 8.20928 4.6955 7.21559 5.64066 6.68166L10.4676 3.95848C10.9398 3.69152 11.4701 3.55804 11.9996 3.55804C12.5291 3.55804 13.0594 3.69152 13.5324 3.95848L18.3593 6.68166C19.3045 7.21476 19.8922 8.20928 19.8922 9.2763V9.75997C19.1426 9.60836 18.377 9.53091 17.6022 9.53091C14.7929 9.53091 12.1041 10.5501 10.0309 12.3999C8.36735 13.8847 7.21142 15.8012 6.68783 17.9081L5.63981 17.3165C4.69466 16.7834 4.10699 15.7897 4.10699 14.7235H4.10784ZM10.4676 20.0413L8.60933 18.9924C8.94996 17.0479 9.94402 15.2665 11.4515 13.921C13.1353 12.4181 15.3198 11.5908 17.6022 11.5908C18.3804 11.5908 19.1477 11.6864 19.8922 11.8742V14.7235C19.8922 15.2278 19.7589 15.7254 19.5119 16.1662C18.7615 15.3596 17.6806 14.8528 16.4783 14.8528C14.2136 14.8528 12.3781 16.6466 12.3781 18.8598C12.3781 19.3937 12.4861 19.9021 12.68 20.3676C11.9347 20.5316 11.1396 20.4203 10.4684 20.0413H10.4676Z"></path></svg>`;
-const ADD_CARD_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" class="u-ecard-icon"><circle cx="12" cy="12" r="9.5" opacity="0.55"></circle><path stroke-linecap="round" d="M12 7.5v9M7.5 12h9"></path></svg>`;
+const NB_CLOUD_SVG_SM = `<svg class="nb-cloud-ico nb-cloud-ico-sm" viewBox="0 0 320 215" aria-hidden="true"><use href="#nb-cloud-shape" transform="translate(3, 12)" fill="#000000" stroke="#000000" stroke-width="6" stroke-linejoin="round"></use><g clip-path="url(#nb-cloud-clip)"><use href="#nb-cloud-shape" fill="#FFFFFF"></use><use href="#nb-cloud-shape" fill="none" stroke="#000000" stroke-width="35" stroke-linejoin="round"></use><use href="#nb-cloud-shape" fill="none" stroke="#A2D9F7" stroke-width="25" stroke-linejoin="round"></use></g><use href="#nb-cloud-shape" fill="none" stroke="#000000" stroke-width="6" stroke-linejoin="round"></use></svg>`;
+function nbInitials(name) {
+  const parts = String(name || 'U').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return 'U';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
 
 async function fetchUsersList() {
   let cached = [];
@@ -3368,33 +3856,38 @@ async function fetchUsersList() {
 
 function renderUsersPage() {
   const grid = $('users-grid');
-  const cards = usersList.map(u => {
+  const cntEl = $('users-count-num');
+  if (cntEl) cntEl.textContent = String(usersList.length);
+  const cards = usersList.map((u, idx) => {
     const isCur = activeUser && activeUser.id === u.id;
+    const pastel = 'nb-card-p' + (idx % 6);
+    const badge = isCur
+      ? `<span class="nb-pill-tag nb-pill-active">● ĐANG DÙNG</span>`
+      : (u.pin_hash ? `<span class="nb-pill-tag">🔒 PIN</span>` : `<span class="nb-pill-tag">PROFILE #${String(idx + 1).padStart(2, '0')}</span>`);
     return `
-      <div class="u-ecard u-ecard-playing${isCur ? ' u-ecard-active' : ''}" data-pick-user="${escHtml(u.id)}">
-        <div class="u-ecard-img"></div>
-        <div class="u-ecard-wave"></div>
-        <div class="u-ecard-wave"></div>
-        <div class="u-ecard-wave"></div>
-        ${u.pin_hash ? `<span class="u-prof-pin-badge">🔒 PIN</span>` : ''}
-        <div class="u-ecard-infotop">
-          ${USER_CARD_ICON_SVG}<br>
-          <div class="u-ecard-title">${escHtml(u.name)}</div>
-          <div class="u-ecard-name">${isCur ? 'đang hoạt động' : (u.pin_hash ? 'hồ sơ bảo vệ pin' : 'hồ sơ học tập')}</div>
+      <div class="nb-card ${pastel} nb-card-clickable${isCur ? ' nb-card-active' : ''}" data-pick-user="${escHtml(u.id)}">
+        <div class="nb-card-top">
+          <div class="nb-avatar-box">${escHtml(nbInitials(u.name))}</div>
+          ${badge}
+        </div>
+        <h3 class="nb-card-title">${escHtml(u.name)}</h3>
+        <div class="nb-card-meta">${isCur ? 'Hồ sơ đang hoạt động' : (u.pin_hash ? 'Hồ sơ bảo vệ mã PIN' : 'Đồng bộ Supabase sẵn sàng')}</div>
+        <div class="nb-card-foot">
+          <span class="nb-card-go">${isCur ? 'TIẾP TỤC HỌC →' : 'CHỌN HỒ SƠ →'}</span>
         </div>
       </div>
     `;
   }).join('');
   const addCard = `
-    <div class="u-ecard u-ecard-playing" id="add-user-card">
-      <div class="u-ecard-img"></div>
-      <div class="u-ecard-wave"></div>
-      <div class="u-ecard-wave"></div>
-      <div class="u-ecard-wave"></div>
-      <div class="u-ecard-infotop">
-        ${ADD_CARD_ICON_SVG}<br>
-        <div class="u-ecard-title">Tạo hồ sơ mới</div>
-        <div class="u-ecard-name">thêm người dùng</div>
+    <div class="nb-card nb-card-white nb-card-clickable" id="add-user-card">
+      <div class="nb-card-top">
+        <div class="nb-avatar-box nb-avatar-box-add">+</div>
+        <span class="nb-pill-tag">NEW USER</span>
+      </div>
+      <h3 class="nb-card-title">TẠO HỒ SƠ MỚI</h3>
+      <div class="nb-card-meta">Thêm hồ sơ riêng để đồng bộ tiến độ &amp; highlight</div>
+      <div class="nb-card-foot">
+        <span class="nb-card-go">TẠO NGAY →</span>
       </div>
     </div>
   `;
@@ -3693,23 +4186,29 @@ function renderCloudCatalog() {
   if (!sec || !grid) return;
   sec.classList.remove('hidden');
   if (!cloudCatalog.length) {
-    grid.innerHTML = `<div style="color:var(--text-muted);font-size:13.5px;">${
+    grid.innerHTML = `<div class="nb-card nb-card-white"><div class="nb-card-meta">${
       !cloudCatalogLoaded ? 'Đang tải kho bộ đề online...' : (navigator.onLine ? 'Chưa có bộ đề nào trong kho online (hoặc chưa đẩy thư mục decks/).' : 'Đang offline — không thể tải danh sách kho online.')
-    }</div>`;
+    }</div></div>`;
     return;
   }
   const localIds = new Set(allDecksMeta.map(d => d.id));
-  grid.innerHTML = cloudCatalog.map(item => {
+  const cloudPastels = ['nb-card-p1', 'nb-card-p0', 'nb-card-p2', 'nb-card-p3', 'nb-card-p4', 'nb-card-p5'];
+  grid.innerHTML = cloudCatalog.map((item, idx) => {
     const hasLocal = localIds.has(item.id);
+    const bgCls = cloudPastels[idx % cloudPastels.length];
     return `
-      <div class="cloud-card">
-        <h4>${escHtml(item.title)}</h4>
-        <div class="meta">${item.count || 0} câu · ${item.sections || 0} chủ đề${item.sizeMB ? ` · ${item.sizeMB} MB` : ''}</div>
-        <div style="display:flex;gap:6px;margin-top:auto;">
+      <div class="nb-card ${bgCls}">
+        <div class="nb-card-top">
+          <span class="nb-pill-tag${hasLocal ? ' nb-pill-active' : ''}">${hasLocal ? '✓ ĐÃ TẢI' : 'ONLINE'}</span>
+          ${NB_CLOUD_SVG_SM}
+        </div>
+        <h3 class="nb-card-title">${escHtml(item.title)}</h3>
+        <div class="nb-card-meta">${item.count || 0} CÂU · ${item.sections || 0} CHỦ ĐỀ${item.sizeMB ? ` · ${item.sizeMB} MB` : ''}</div>
+        <div class="nb-card-foot">
           ${hasLocal
-            ? `<button class="brutal-btn primary" style="flex:1;" data-open-deck="${escHtml(item.id)}">Mở ngay</button>
-               <button class="brutal-btn" data-cloud-load="${escHtml(item.id)}">Tải lại</button>`
-            : `<button class="brutal-btn primary" style="flex:1;" data-cloud-load="${escHtml(item.id)}">☁️ Tải về học</button>`}
+            ? `<button class="nb-btn nb-btn-primary nb-btn-sm" style="flex:1;" data-open-deck="${escHtml(item.id)}">MỞ NGAY →</button>
+               <button class="nb-btn nb-btn-sm" data-cloud-load="${escHtml(item.id)}">TẢI LẠI ↻</button>`
+            : `<button class="nb-btn nb-btn-primary nb-btn-sm" style="flex:1;" data-cloud-load="${escHtml(item.id)}">${NB_CLOUD_SVG_SM}<span>TẢI VỀ HỌC →</span></button>`}
         </div>
       </div>
     `;
@@ -3757,6 +4256,7 @@ async function handleRoute() {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   stopExamClock();
   if (h.startsWith('#users') || !activeUser) {
+    document.body.classList.add('nb-surface');
     $('page-users').classList.add('active');
     renderUsersPage();
     fetchUsersList().then(renderUsersPage);
@@ -3764,13 +4264,16 @@ async function handleRoute() {
   }
   updateUserPills();
   if (h.startsWith('#dashboard')) {
+    document.body.classList.remove('nb-surface');
     if (!currentDeck && allDecksMeta.length) await selectDeck(allDecksMeta[0].id);
     if (!currentDeck) { navigate('#library'); return; }
     $('page-dashboard').classList.add('active'); renderDashboard();
   } else if (h.startsWith('#study') || h.startsWith('#exam')) {
+    document.body.classList.remove('nb-surface');
     if (!currentDeck) { navigate('#library'); return; }
     $('page-study').classList.add('active'); renderStudyPage();
   } else {
+    document.body.classList.add('nb-surface');
     $('page-library').classList.add('active'); renderLibrary(); renderCloudCatalog();
   }
 }
@@ -3788,23 +4291,22 @@ async function refreshDecksMeta() {
 function renderLibrary() {
   const grid = $('deck-grid');
   if (!allDecksMeta.length) {
-    grid.innerHTML = '<div style="color:var(--text-muted);font-size:13.5px;">Chưa có bộ đề nào trong IndexedDB. Hãy nạp file bên trên.</div>';
+    grid.innerHTML = '<div class="nb-card nb-card-white"><div class="nb-card-meta">Chưa có bộ đề nào trong máy. Hãy tải từ Kho Online hoặc upload file ở trên.</div></div>';
     return;
   }
+  const deckBg = ['nb-card-white', 'nb-card-p0', 'nb-card-p1', 'nb-card-p2', 'nb-card-p3', 'nb-card-p4'];
   grid.innerHTML = allDecksMeta.map((d, idx) => `
-    <div class="floppy-card">
-      <div class="floppy-top-strip">
-        <span class="mono-tag">DISK #${String(idx + 1).padStart(2, '0')}</span>
-        <span class="floppy-metal"></span>
+    <div class="nb-card ${deckBg[idx % deckBg.length]}">
+      <div class="nb-card-top">
+        <span class="nb-pill-tag">DISK #${String(idx + 1).padStart(2, '0')}</span>
+        <span class="nb-card-meta">${d.sectionsCount} CHỦ ĐỀ</span>
       </div>
-      <div class="floppy-label-body">
-        <h3>${escHtml(d.title)}</h3>
-        <div class="meta">${d.count} câu hỏi · ${d.sectionsCount} chủ đề</div>
-        <div class="actions">
-          <button class="brutal-btn primary" style="flex:1;" data-open-deck="${escHtml(d.id)}">Mở</button>
-          <button class="brutal-btn" data-rename-deck="${escHtml(d.id)}">Đổi tên</button>
-          <button class="brutal-btn danger" data-del-deck="${escHtml(d.id)}">Xóa</button>
-        </div>
+      <h3 class="nb-card-title">${escHtml(d.title)}</h3>
+      <div class="nb-card-meta">${d.count} CÂU HỎI · LƯU OFFLINE</div>
+      <div class="nb-card-foot">
+        <button class="nb-btn nb-btn-primary nb-btn-sm" style="flex:1;" data-open-deck="${escHtml(d.id)}">MỞ →</button>
+        <button class="nb-btn nb-btn-sm" data-rename-deck="${escHtml(d.id)}">ĐỔI TÊN</button>
+        <button class="nb-btn nb-btn-danger nb-btn-sm" data-del-deck="${escHtml(d.id)}">XÓA</button>
       </div>
     </div>
   `).join('');
@@ -6172,10 +6674,10 @@ function initEvents() {
 
   $('cloud-refresh-btn').addEventListener('click', () => loadCloudCatalog().then(() => toast('Đã làm mới kho bộ đề online')));
   $('cloud-grid').addEventListener('click', async e => {
-    const openId = e.target.dataset.openDeck;
-    const loadId = e.target.dataset.cloudLoad;
-    if (openId) { await selectDeck(openId); navigate('#dashboard'); }
-    else if (loadId) { await importCloudDeck(loadId); }
+    const openBtn = e.target.closest('[data-open-deck]');
+    const loadBtn = e.target.closest('[data-cloud-load]');
+    if (openBtn) { await selectDeck(openBtn.dataset.openDeck); navigate('#dashboard'); }
+    else if (loadBtn) { await importCloudDeck(loadBtn.dataset.cloudLoad); }
   });
 
   window.addEventListener('online', () => { setSyncStatus(syncDirty ? 'dirty' : 'idle'); if (syncDirty) scheduleBackgroundSync(); });
@@ -6272,7 +6774,9 @@ function initEvents() {
   $('lib-goto-dash').addEventListener('click', () => navigate('#dashboard'));
 
   $('deck-grid').addEventListener('click', async e => {
-    const openId = e.target.dataset.openDeck, delId = e.target.dataset.delDeck, renId = e.target.dataset.renameDeck;
+    const openId = e.target.closest('[data-open-deck]')?.dataset.openDeck;
+    const delId = e.target.closest('[data-del-deck]')?.dataset.delDeck;
+    const renId = e.target.closest('[data-rename-deck]')?.dataset.renameDeck;
     if (openId) { await selectDeck(openId); navigate('#dashboard'); }
     if (renId) {
       const d = await idbGetDeck(renId); if (!d) return;
