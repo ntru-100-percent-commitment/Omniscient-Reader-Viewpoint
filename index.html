@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Universal Quiz CD Reader v5.22</title>
+<title>Universal Quiz CD Reader v5.24</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1223,81 +1223,260 @@ body.dark .srs-radio-inputs .srs-radio:hover input:checked + .srs-name {
 #toast.show { opacity: 1; }
 #chunk-sentinel { height: 24px; }
 
-/* ==================== PAGE 0: USER PICKER (UIVERSE PROFILE CARDS) ==================== */
-/* From Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/horrible-liger-62 */
+/* ==================== PAGE 0: USER PICKER (ANIMATED WAVE PROFILE CARDS) ==================== */
 #page-users { max-width: 980px; margin: 0 auto; padding: 28px 18px 60px; }
 .users-hero { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
 .users-hero h1 { margin: 0; font-size: 22px; font-weight: 800; }
 .users-sub { color: var(--text-muted); font-size: 13.5px; margin-top: 4px; }
-.users-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; margin-top: 18px; }
-.u-prof-card {
-  width: 210px;
-  height: 280px;
-  background: rgb(39, 39, 39);
-  border-radius: 12px;
-  box-shadow: 0px 0px 30px rgba(0, 0, 0, 0.123);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  transition-duration: .5s;
-  cursor: pointer;
-  position: relative;
-  border: 2px solid transparent;
-  user-select: none;
-}
-.u-prof-card:hover {
-  background-color: rgb(43, 43, 43);
-  transition-duration: .5s;
-  transform: translateY(-4px);
-}
-.u-prof-card.u-prof-active {
-  border-color: #4ade80;
-}
-.u-prof-img {
-  background: linear-gradient(to right, rgb(54, 54, 54), rgb(32, 32, 32));
-  margin-top: 20px;
-  width: 170px;
-  height: 170px;
-  border-radius: 50%;
-  box-shadow: 5px 10px 20px rgba(0, 0, 0, 0.329);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-.u-prof-img svg { width: 100%; height: 100%; display: block; }
-.u-prof-text {
-  width: 100%;
-  text-align: left;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.u-prof-name {
-  font-size: 0.95em;
-  font-weight: 600;
-  color: white;
-  letter-spacing: 0.5px;
+.users-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; margin-top: 18px; }
+.u-ecard {
   margin: 0;
+  background: transparent;
+  box-shadow: 0px 8px 28px -9px rgba(0, 0, 0, 0.45);
+  position: relative;
+  width: 240px;
+  height: 330px;
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.u-ecard:hover {
+  transform: translateY(-5px);
+  box-shadow: 0px 14px 34px -8px rgba(91, 66, 243, 0.55);
+}
+.u-ecard.u-ecard-active {
+  outline: 3px solid #4ade80;
+  outline-offset: 2px;
+}
+.u-ecard-wave {
+  position: absolute;
+  width: 540px;
+  height: 700px;
+  opacity: 0.6;
+  left: 0;
+  top: 0;
+  margin-left: -50%;
+  margin-top: -70%;
+  background: linear-gradient(744deg, #af40ff, #5b42f3 60%, #00ddeb);
+  border-radius: 40%;
+  animation: u-ecard-wave 55s infinite linear;
+  pointer-events: none;
+}
+.u-ecard-wave:nth-child(2),
+.u-ecard-wave:nth-child(3) {
+  top: 210px;
+}
+.u-ecard-playing .u-ecard-wave {
+  border-radius: 40%;
+  animation: u-ecard-wave 3000ms infinite linear;
+}
+.u-ecard-wave:nth-child(2) {
+  animation-duration: 50s;
+}
+.u-ecard-playing .u-ecard-wave:nth-child(2) {
+  animation-duration: 4000ms;
+}
+.u-ecard-wave:nth-child(3) {
+  animation-duration: 45s;
+}
+.u-ecard-playing .u-ecard-wave:nth-child(3) {
+  animation-duration: 5000ms;
+}
+@keyframes u-ecard-wave {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+.u-ecard-infotop {
+  text-align: center;
+  font-size: 20px;
+  position: absolute;
+  top: 5.6em;
+  left: 0;
+  right: 0;
+  padding: 0 14px;
+  color: rgb(255, 255, 255);
+  font-weight: 600;
+  z-index: 2;
+}
+.u-ecard-icon {
+  width: 3em;
+  height: 3em;
+  margin-top: -1em;
+  padding-bottom: 1em;
+  display: inline-block;
+  box-sizing: content-box;
+}
+.u-ecard-title {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.u-prof-sub {
-  font-size: 0.84em;
-  color: rgb(194, 194, 194);
-  letter-spacing: 0.2px;
-  margin: 0;
+.u-ecard-name {
+  font-size: 14px;
+  font-weight: 100;
+  position: relative;
+  top: 1em;
+  text-transform: lowercase;
+  opacity: 0.92;
 }
 .u-prof-pin-badge {
-  position: absolute; top: 10px; right: 10px;
+  position: absolute; top: 12px; right: 12px; z-index: 3;
   background: rgba(0,0,0,0.45); color: #facc15;
-  font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
 }
-.u-prof-add-plus { font-size: 56px; font-weight: 300; color: rgba(255,255,255,0.72); line-height: 1; }
+
+/* ==================== CREATE ACCOUNT FORM MODAL ==================== */
+.uc-form {
+  --input-focus: #2d8cf0;
+  --font-color: #323232;
+  --font-color-sub: #666;
+  --bg-color: beige;
+  --main-color: black;
+  padding: 20px;
+  background: lightblue;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 20px;
+  border-radius: 5px;
+  border: 2px solid var(--main-color);
+  box-shadow: 4px 4px var(--main-color);
+  max-width: calc(100vw - 32px);
+}
+.uc-title {
+  color: var(--font-color);
+  font-weight: 900;
+  font-size: 20px;
+  margin-bottom: 10px;
+  line-height: 1.3;
+}
+.uc-title span {
+  color: var(--font-color-sub);
+  font-weight: 600;
+  font-size: 17px;
+}
+.uc-input {
+  width: 250px;
+  max-width: 100%;
+  height: 40px;
+  border-radius: 5px;
+  border: 2px solid var(--main-color);
+  background-color: var(--bg-color);
+  box-shadow: 4px 4px var(--main-color);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--font-color);
+  padding: 5px 10px;
+  outline: none;
+}
+.uc-input::placeholder {
+  color: var(--font-color-sub);
+  opacity: 0.8;
+}
+.uc-input:focus {
+  border: 2px solid var(--input-focus);
+}
+.uc-actions {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+.uc-btn-confirm {
+  margin: 0;
+  min-width: 120px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 5px;
+  border: 2px solid var(--main-color);
+  background-color: var(--bg-color);
+  box-shadow: 4px 4px var(--main-color);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--font-color);
+  cursor: pointer;
+}
+.uc-btn-cancel {
+  margin: 0;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 5px;
+  border: 2px solid var(--main-color);
+  background-color: #ffffff;
+  box-shadow: 4px 4px var(--main-color);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--font-color);
+  cursor: pointer;
+}
+.uc-btn-confirm:active,
+.uc-btn-cancel:active {
+  box-shadow: 0px 0px var(--main-color);
+  transform: translate(3px, 3px);
+}
+
+/* ==================== PERSONAL DECK UPLOAD DROPZONE ==================== */
+.fu-form {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fu-label {
+  width: 100%;
+  cursor: pointer;
+  background-color: #ddd;
+  padding: 28px 24px;
+  border-radius: 40px;
+  border: 2px dashed rgb(82, 82, 82);
+  box-shadow: 0px 0px 200px -50px rgba(0, 0, 0, 0.719);
+  transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
+  color: #222;
+}
+.fu-label.dragover {
+  border-color: var(--primary);
+  background-color: #dbeafe;
+}
+.fu-label input {
+  display: none;
+}
+.fu-label svg {
+  height: 50px;
+  fill: rgb(82, 82, 82);
+  margin-bottom: 14px;
+}
+.fu-design {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+}
+.fu-design p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #222;
+}
+.fu-browse-btn {
+  margin-top: 6px;
+  background-color: rgb(82, 82, 82);
+  padding: 6px 16px;
+  border-radius: 10px;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.3s;
+}
+.fu-browse-btn:hover {
+  background-color: rgb(14, 14, 14);
+}
 
 .user-pill { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; max-width: 145px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sync-btn { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; white-space: nowrap; }
@@ -1353,7 +1532,7 @@ body.retro-ui .cloud-card { border: 2px solid var(--brutal-border); box-shadow: 
 <section id="page-library" class="page">
   <div class="lib-header">
     <div class="lib-brand">
-      <span class="retro-badge mono-tag">POCKET-CD // v5.22</span>
+      <span class="retro-badge mono-tag">POCKET-CD // v5.24</span>
       <h1>Universal Quiz CD Reader</h1>
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -1390,15 +1569,25 @@ body.retro-ui .cloud-card { border: 2px solid var(--brutal-border); box-shadow: 
     </div>
   </div>
 
-  <div id="drop-zone" class="floppy-drop">
-    <div class="floppy-shutter-bar">
-      <span class="floppy-shutter-slot"></span>
-      <span class="mono-tag">3.5" GAME DISK SLOT // INSERT .HTML / .JSON / .TXT</span>
+  <div id="cloud-sec" class="cloud-sec">
+    <div class="lib-sec-head" style="margin-top:4px;">
+      <h3>☁️ Kho bộ đề Online (Vercel)</h3>
+      <button id="cloud-refresh-btn" class="brutal-btn">Tải lại kho</button>
     </div>
-    <div><strong style="font-size:15.5px;">Kéo thả file CD (.html, .json, .txt) vào đây</strong></div>
-    <p>Hỗ trợ #app-data JSON-HTML, Full Backup đa bộ đề HTML, Legacy static-DOM HTML, JSON hoặc TXT chuẩn</p>
-    <input type="file" id="file-input" accept=".html,.htm,.json,.txt" multiple class="hidden">
-    <button id="pick-file-btn" class="brutal-btn primary">Chọn file từ máy</button>
+    <div id="cloud-grid" class="cloud-grid"><div style="color:var(--text-muted);font-size:13.5px;">Đang tải kho bộ đề online...</div></div>
+  </div>
+
+  <div class="fu-form">
+    <label id="drop-zone" class="fu-label" for="file-input">
+      <div class="fu-design">
+        <svg height="1em" viewBox="0 0 640 512">
+          <path d="M144 480C64.5 480 0 415.5 0 336c0-62.8 40.2-116.2 96.2-135.9c-.1-2.7-.2-5.4-.2-8.1c0-88.4 71.6-160 160-160c59.3 0 111 32.2 138.7 80.2C409.9 102 428.3 96 448 96c53 0 96 43 96 96c0 12.2-2.3 23.8-6.4 34.6C596 238.4 640 290.1 640 352c0 70.7-57.3 128-128 128H144zm79-217c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l39-39V392c0 13.3 10.7 24 24 24s24-10.7 24-24V257.9l39 39c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-80-80c-9.4-9.4-24.6-9.4-33.9 0l-80 80z"></path>
+        </svg>
+        <p>Upload bộ đề cá nhân để xem trên thiết bị này</p>
+        <span class="fu-browse-btn">Browse file</span>
+      </div>
+      <input type="file" id="file-input" accept=".html,.htm,.json,.txt" multiple />
+    </label>
   </div>
 
   <div class="paste-box">
@@ -1410,14 +1599,6 @@ body.retro-ui .cloud-card { border: 2px solid var(--brutal-border); box-shadow: 
   </div>
 
   <div id="lib-error" class="error-banner hidden"></div>
-
-  <div id="cloud-sec" class="cloud-sec">
-    <div class="lib-sec-head">
-      <h3>☁️ Kho bộ đề Online (Vercel)</h3>
-      <button id="cloud-refresh-btn" class="brutal-btn">Tải lại kho</button>
-    </div>
-    <div id="cloud-grid" class="cloud-grid"><div style="color:var(--text-muted);font-size:13.5px;">Đang tải kho bộ đề online...</div></div>
-  </div>
 
   <div class="lib-sec-head">
     <h3>Thư viện Offline (IndexedDB)</h3>
@@ -1843,22 +2024,15 @@ body.retro-ui .cloud-card { border: 2px solid var(--brutal-border); box-shadow: 
 
 <!-- Create User Profile Modal -->
 <div id="user-create-modal" class="modal-overlay hidden" style="z-index:210;">
-  <div class="nb-win-card" style="max-width:420px;">
-    <div class="nb-win-head"><span>Tạo hồ sơ người dùng mới</span></div>
-    <div class="nb-win-content">
-      <p class="nb-win-desc">Tiến độ học và highlight của mỗi người dùng được lưu & đồng bộ riêng qua Supabase.</p>
-      <label style="display:block;font-size:13px;font-weight:700;">Tên hiển thị:
-        <input type="text" id="uc-name-input" class="nb-win-input" placeholder="Ví dụ: Hoàng, Minh...">
-      </label>
-      <label style="display:block;font-size:13px;font-weight:700;margin-top:10px;">Mã PIN 4 số (tùy chọn — để trống nếu không khóa):
-        <input type="password" id="uc-pin-input" class="nb-win-input" inputmode="numeric" maxlength="4" placeholder="VD: 1234 (tùy chọn)">
-      </label>
-      <div class="modal-actions row-end">
-        <button id="uc-cancel-btn" class="nb-win-btn nb-win-btn-sec">Hủy</button>
-        <button id="uc-save-btn" class="nb-win-btn">Tạo hồ sơ</button>
-      </div>
+  <form id="uc-form" class="uc-form">
+    <div class="uc-title">Chào mừng,<br><span>tạo hồ sơ để tiếp tục</span></div>
+    <input class="uc-input" id="uc-name-input" name="name" placeholder="Tên hiển thị (VD: Hoàng)" type="text" autocomplete="off">
+    <input class="uc-input" id="uc-pin-input" name="pin" placeholder="Mã PIN 4 số (tùy chọn)" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+    <div class="uc-actions">
+      <button type="button" id="uc-cancel-btn" class="uc-btn-cancel">Hủy</button>
+      <button type="submit" id="uc-save-btn" class="uc-btn-confirm">Let`s go →</button>
     </div>
-  </div>
+  </form>
 </div>
 
 <!-- Generic Confirm / Prompt Dialog Modal -->
@@ -3069,11 +3243,8 @@ function migrateLegacyProgToUser(userId) {
   });
 }
 
-function profileAvatarSvg(idx) {
-  const shirts = ['#4bc190', '#3b82f6', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6'];
-  const shirt = shirts[idx % shirts.length];
-  return `<svg viewBox="0 0 128 128"><circle r="60" fill="transparent" cy="64" cx="64"></circle><circle r="48" fill="transparent" cy="64" cx="64"></circle><path fill="#191919" d="m64 14a32 32 0 0 1 32 32v41a6 6 0 0 1 -6 6h-52a6 6 0 0 1 -6-6v-41a32 32 0 0 1 32-32z"></path><path opacity="1" fill="#191919" d="m62.73 22h2.54a23.73 23.73 0 0 1 23.73 23.73v42.82a4.45 4.45 0 0 1 -4.45 4.45h-41.1a4.45 4.45 0 0 1 -4.45-4.45v-42.82a23.73 23.73 0 0 1 23.73-23.73z"></path><circle r="7" fill="#fbc0aa" cy="65" cx="89"></circle><path fill="${shirt}" d="m64 124a59.67 59.67 0 0 0 34.69-11.06l-3.32-9.3a10 10 0 0 0 -9.37-6.64h-43.95a10 10 0 0 0 -9.42 6.64l-3.32 9.3a59.67 59.67 0 0 0 34.69 11.06z"></path><path opacity=".3" fill="#356cb6" d="m45 110 5.55 2.92-2.55 8.92a60.14 60.14 0 0 0 9 1.74v-27.08l-12.38 10.25a2 2 0 0 0 .38 3.25z"></path><path opacity=".3" fill="#356cb6" d="m71 96.5v27.09a60.14 60.14 0 0 0 9-1.74l-2.54-8.93 5.54-2.92a2 2 0 0 0 .41-3.25z"></path><path fill="#fff" d="m57 123.68a58.54 58.54 0 0 0 14 0v-25.68h-14z"></path><path stroke-width="14" stroke-linejoin="round" stroke-linecap="round" stroke="#fbc0aa" fill="none" d="m64 88.75v9.75"></path><circle r="7" fill="#fbc0aa" cy="65" cx="39"></circle><path fill="#ffd8ca" d="m64 91a25 25 0 0 1 -25-25v-16.48a25 25 0 1 1 50 0v16.48a25 25 0 0 1 -25 25z"></path><path fill="#191919" d="m91.49 51.12v-4.72c0-14.95-11.71-27.61-26.66-28a27.51 27.51 0 0 0 -28.32 27.42v5.33a2 2 0 0 0 2 2h6.81a8 8 0 0 0 6.5-3.33l4.94-6.88a18.45 18.45 0 0 1 1.37 1.63 22.84 22.84 0 0 0 17.87 8.58h13.45a2 2 0 0 0 2.04-2.03z"></path><path style="fill:none;stroke-linecap:round;stroke:#fff;stroke-miterlimit:10;stroke-width:2;opacity:.1" d="m62.76 36.94c4.24 8.74 10.71 10.21 16.09 10.21h5"></path><path style="fill:none;stroke-linecap:round;stroke:#fff;stroke-miterlimit:10;stroke-width:2;opacity:.1" d="m71 35c2.52 5.22 6.39 6.09 9.6 6.09h3"></path><circle r="3" fill="#515570" cy="62.28" cx="76"></circle><circle r="3" fill="#515570" cy="62.28" cx="52"></circle><ellipse ry="2.98" rx="4.58" opacity=".1" fill="#f85565" cy="69.67" cx="50.42"></ellipse><ellipse ry="2.98" rx="4.58" opacity=".1" fill="#f85565" cy="69.67" cx="77.58"></ellipse><g stroke-linejoin="round" stroke-linecap="round" fill="none"><path stroke-width="4" stroke="#fbc0aa" d="m64 67v4"></path><path stroke-width="2" stroke="#515570" opacity=".2" d="m55 56h-9.25"></path><path stroke-width="2" stroke="#515570" opacity=".2" d="m82 56h-9.25"></path></g><path opacity=".4" fill="#f85565" d="m64 84c5 0 7-3 7-3h-14s2 3 7 3z"></path><path fill="#f85565" d="m65.07 78.93-.55.55a.73.73 0 0 1 -1 0l-.55-.55c-1.14-1.14-2.93-.93-4.27.47l-1.7 1.6h14l-1.66-1.6c-1.34-1.4-3.13-1.61-4.27-.47z"></path></svg>`;
-}
+const USER_CARD_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="u-ecard-icon"><path fill="currentColor" d="M19.4133 4.89862L14.5863 2.17544C12.9911 1.27485 11.0089 1.27485 9.41368 2.17544L4.58674 4.89862C2.99153 5.7992 2 7.47596 2 9.2763V14.7235C2 16.5238 2.99153 18.2014 4.58674 19.1012L9.41368 21.8252C10.2079 22.2734 11.105 22.5 12.0046 22.5C12.6952 22.5 13.3874 22.3657 14.0349 22.0954C14.2204 22.018 14.4059 21.9273 14.5872 21.8252L19.4141 19.1012C19.9765 18.7831 20.4655 18.3728 20.8651 17.8825C21.597 16.9894 22 15.8671 22 14.7243V9.27713C22 7.47678 21.0085 5.7992 19.4133 4.89862ZM4.10784 14.7235V9.2763C4.10784 8.20928 4.6955 7.21559 5.64066 6.68166L10.4676 3.95848C10.9398 3.69152 11.4701 3.55804 11.9996 3.55804C12.5291 3.55804 13.0594 3.69152 13.5324 3.95848L18.3593 6.68166C19.3045 7.21476 19.8922 8.20928 19.8922 9.2763V9.75997C19.1426 9.60836 18.377 9.53091 17.6022 9.53091C14.7929 9.53091 12.1041 10.5501 10.0309 12.3999C8.36735 13.8847 7.21142 15.8012 6.68783 17.9081L5.63981 17.3165C4.69466 16.7834 4.10699 15.7897 4.10699 14.7235H4.10784ZM10.4676 20.0413L8.60933 18.9924C8.94996 17.0479 9.94402 15.2665 11.4515 13.921C13.1353 12.4181 15.3198 11.5908 17.6022 11.5908C18.3804 11.5908 19.1477 11.6864 19.8922 11.8742V14.7235C19.8922 15.2278 19.7589 15.7254 19.5119 16.1662C18.7615 15.3596 17.6806 14.8528 16.4783 14.8528C14.2136 14.8528 12.3781 16.6466 12.3781 18.8598C12.3781 19.3937 12.4861 19.9021 12.68 20.3676C11.9347 20.5316 11.1396 20.4203 10.4684 20.0413H10.4676Z"></path></svg>`;
+const ADD_CARD_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" class="u-ecard-icon"><circle cx="12" cy="12" r="9.5" opacity="0.55"></circle><path stroke-linecap="round" d="M12 7.5v9M7.5 12h9"></path></svg>`;
 
 async function fetchUsersList() {
   let cached = [];
@@ -3101,25 +3272,33 @@ async function fetchUsersList() {
 
 function renderUsersPage() {
   const grid = $('users-grid');
-  const cards = usersList.map((u, idx) => {
+  const cards = usersList.map(u => {
     const isCur = activeUser && activeUser.id === u.id;
     return `
-      <div class="u-prof-card${isCur ? ' u-prof-active' : ''}" data-pick-user="${escHtml(u.id)}">
+      <div class="u-ecard u-ecard-playing${isCur ? ' u-ecard-active' : ''}" data-pick-user="${escHtml(u.id)}">
+        <div class="u-ecard-img"></div>
+        <div class="u-ecard-wave"></div>
+        <div class="u-ecard-wave"></div>
+        <div class="u-ecard-wave"></div>
         ${u.pin_hash ? `<span class="u-prof-pin-badge">🔒 PIN</span>` : ''}
-        <div class="u-prof-img">${profileAvatarSvg(idx)}</div>
-        <div class="u-prof-text">
-          <p class="u-prof-name">${escHtml(u.name)}</p>
-          <p class="u-prof-sub">${isCur ? 'Đang hoạt động' : (u.pin_hash ? 'Hồ sơ bảo vệ PIN' : 'Hồ sơ học tập')}</p>
+        <div class="u-ecard-infotop">
+          ${USER_CARD_ICON_SVG}<br>
+          <div class="u-ecard-title">${escHtml(u.name)}</div>
+          <div class="u-ecard-name">${isCur ? 'đang hoạt động' : (u.pin_hash ? 'hồ sơ bảo vệ pin' : 'hồ sơ học tập')}</div>
         </div>
       </div>
     `;
   }).join('');
   const addCard = `
-    <div class="u-prof-card" id="add-user-card">
-      <div class="u-prof-img"><span class="u-prof-add-plus">+</span></div>
-      <div class="u-prof-text">
-        <p class="u-prof-name">Tạo hồ sơ mới</p>
-        <p class="u-prof-sub">Thêm người dùng</p>
+    <div class="u-ecard u-ecard-playing" id="add-user-card">
+      <div class="u-ecard-img"></div>
+      <div class="u-ecard-wave"></div>
+      <div class="u-ecard-wave"></div>
+      <div class="u-ecard-wave"></div>
+      <div class="u-ecard-infotop">
+        ${ADD_CARD_ICON_SVG}<br>
+        <div class="u-ecard-title">Tạo hồ sơ mới</div>
+        <div class="u-ecard-name">thêm người dùng</div>
       </div>
     </div>
   `;
@@ -5892,9 +6071,8 @@ function initEvents() {
     }
   });
   $('uc-cancel-btn').addEventListener('click', () => $('user-create-modal').classList.add('hidden'));
-  $('uc-save-btn').addEventListener('click', createNewUserProfile);
-  $('uc-pin-input').addEventListener('keydown', e => { if (e.key === 'Enter') createNewUserProfile(); });
-  $('uc-name-input').addEventListener('keydown', e => { if (e.key === 'Enter') createNewUserProfile(); });
+  $('user-create-modal').addEventListener('click', e => { if (e.target.id === 'user-create-modal') $('user-create-modal').classList.add('hidden'); });
+  $('uc-form').addEventListener('submit', e => { e.preventDefault(); createNewUserProfile(); });
 
   $('cloud-refresh-btn').addEventListener('click', () => loadCloudCatalog().then(() => toast('Đã làm mới kho bộ đề online')));
   $('cloud-grid').addEventListener('click', async e => {
@@ -5989,7 +6167,6 @@ function initEvents() {
   $('merge-cancel-btn').addEventListener('click', () => { mergeState = null; $('merge-modal').classList.add('hidden'); });
   $('merge-run-btn').addEventListener('click', runMergeExport);
 
-  $('pick-file-btn').addEventListener('click', () => $('file-input').click());
   $('file-input').addEventListener('change', async e => { for (const f of e.target.files) await handleIngest(await f.text(), f.name); e.target.value = ''; });
   const dz = $('drop-zone');
   dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
