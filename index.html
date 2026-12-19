@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Universal Quiz CD Reader v5.27</title>
+<title>Universal Quiz CD Reader v5.28</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -827,6 +827,9 @@ body.retro-ui .case-group { border: 2px solid var(--brutal-border); border-left:
 .card-num { font-weight: 700; font-size: calc(14px * var(--ui-scale)); color: var(--primary); }
 .card-tools { display: flex; gap: calc(5px * var(--ui-scale)); align-items: center; flex-wrap: wrap; }
 .card-tools button { font-size: calc(13px * var(--ui-scale)); padding: calc(4px * var(--ui-scale)) calc(9px * var(--ui-scale)); border-radius: 6px; }
+.card-tools .btn-del-card { display: none; background: #dc2626; color: #ffffff; border-color: #b91c1c; font-weight: 700; }
+.card-tools .btn-del-card:hover { background: #b91c1c; color: #ffffff; border-color: #991b1b; }
+.q-card[data-editing="1"] .card-tools .btn-del-card { display: inline-flex; align-items: center; }
 
 .hl-bar { display: inline-flex; align-items: center; gap: calc(5px * var(--ui-scale)); background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: calc(3px * var(--ui-scale)) calc(8px * var(--ui-scale)); }
 .hl-bar button { border: none; background: transparent; padding: calc(3px * var(--ui-scale)) calc(6px * var(--ui-scale)); font-size: calc(13px * var(--ui-scale)); border-radius: 999px; display: inline-flex; align-items: center; }
@@ -1987,14 +1990,14 @@ body.dark .nb-trust-item { color: #FFFEF0; }
 
 <!-- ==================== PAGE 0: USER PICKER (NEOBRUTALISM) ==================== -->
 <section id="page-users" class="page">
-  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.27 · ĐỒNG BỘ TIẾN ĐỘ &amp; HIGHLIGHT ĐA THIẾT BỊ · BY HOÀNG &amp; THẠCH ANH</div>
+  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.28 · ĐỒNG BỘ TIẾN ĐỘ &amp; HIGHLIGHT ĐA THIẾT BỊ · BY HOÀNG &amp; THẠCH ANH</div>
   <header class="nb-nav">
     <div class="nb-nav-inner">
       <div class="nb-brand">
         <div class="nb-logo-mark">Q</div>
         <div>
           <span class="nb-brand-name">QUIZ CD READER</span>
-          <span class="nb-brand-ver">v5.27</span>
+          <span class="nb-brand-ver">v5.28</span>
         </div>
       </div>
       <div class="nb-nav-actions">
@@ -2070,21 +2073,21 @@ body.dark .nb-trust-item { color: #FFFEF0; }
   <footer class="nb-footer">
     <div class="nb-footer-inner">
       <div class="nb-footer-brand">UNIVERSAL QUIZ CD READER · HOÀNG &amp; THẠCH ANH</div>
-      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.27</div>
+      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.28</div>
     </div>
   </footer>
 </section>
 
 <!-- ==================== PAGE 1: LIBRARY (NEOBRUTALISM) ==================== -->
 <section id="page-library" class="page">
-  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.27 · KHO BỘ ĐỀ ONLINE &amp; THƯ VIỆN OFFLINE · BY HOÀNG &amp; THẠCH ANH</div>
+  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.28 · KHO BỘ ĐỀ ONLINE &amp; THƯ VIỆN OFFLINE · BY HOÀNG &amp; THẠCH ANH</div>
   <header class="nb-nav">
     <div class="nb-nav-inner">
       <div class="nb-brand">
         <div class="nb-logo-mark">Q</div>
         <div>
           <span class="nb-brand-name">QUIZ CD READER</span>
-          <span class="nb-brand-ver">v5.27</span>
+          <span class="nb-brand-ver">v5.28</span>
         </div>
       </div>
       <div class="nb-nav-actions">
@@ -2185,7 +2188,7 @@ body.dark .nb-trust-item { color: #FFFEF0; }
   <footer class="nb-footer">
     <div class="nb-footer-inner">
       <div class="nb-footer-brand">UNIVERSAL QUIZ CD READER · HOÀNG &amp; THẠCH ANH</div>
-      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.27</div>
+      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.28</div>
     </div>
   </footer>
 </section>
@@ -4008,7 +4011,7 @@ async function syncDeckWithSupabase(deckId, { silent = false } = {}) {
 
     const isCurrent = currentDeck && currentDeck.meta.id === deckId;
     const deck = isCurrent ? currentDeck : await idbGetDeck(deckId);
-    let pulledEdits = 0, pushedEdits = 0;
+    let pulledEdits = 0, pushedEdits = 0, pulledDeletes = 0;
 
     // 1. Sync shared deck content edits (deck_edits)
     if (deck) {
@@ -4019,6 +4022,7 @@ async function syncDeckWithSupabase(deckId, { silent = false } = {}) {
 
       const qById = new Map(deck.questions.map(q => [q.id, q]));
       let deckModified = false;
+      const deletedIds = new Set();
 
       // Apply newer cloud edits directly onto deck.questions
       cloudMap.forEach((row, qId) => {
@@ -4028,13 +4032,26 @@ async function syncDeckWithSupabase(deckId, { silent = false } = {}) {
         const localTs = Number(localPatch?._ts) || 0;
         if (cloudTs > localTs) {
           deck._sharedEdits[qId] = Object.assign({}, cloudPatch, { _ts: cloudTs });
-          const targetQ = qById.get(qId);
-          if (targetQ && applySharedPatchToQuestion(targetQ, cloudPatch)) {
-            deckModified = true;
-            pulledEdits++;
+          if (cloudPatch._deleted) {
+            if (qById.has(qId)) {
+              deletedIds.add(qId);
+              deckModified = true;
+              pulledEdits++;
+              pulledDeletes++;
+            }
+          } else {
+            const targetQ = qById.get(qId);
+            if (targetQ && applySharedPatchToQuestion(targetQ, cloudPatch)) {
+              deckModified = true;
+              pulledEdits++;
+            }
           }
         }
       });
+      if (deletedIds.size) {
+        deck.questions = deck.questions.filter(q => !deletedIds.has(q.id));
+        deletedIds.forEach(id => qById.delete(id));
+      }
 
       // Push newer local shared edits (uploading pasted images to deck-media)
       const toPush = [];
@@ -4101,10 +4118,14 @@ async function syncDeckWithSupabase(deckId, { silent = false } = {}) {
 
     // Refresh current UI smoothly without losing scroll position
     if (isCurrent) {
+      if (pulledDeletes > 0) rebuildCurrentDeckMaps();
       if ($('page-dashboard').classList.contains('active')) renderDashboard();
       else if ($('page-study').classList.contains('active')) {
-        cardElMap.forEach((_, qId) => refreshSingleCard(qId));
-        updateCounters();
+        if (pulledDeletes > 0) renderStudyPage();
+        else {
+          cardElMap.forEach((_, qId) => refreshSingleCard(qId));
+          updateCounters();
+        }
       }
     }
     if (!silent) {
@@ -5242,8 +5263,16 @@ async function selectDeck(id) {
   examState = null; srsState = null;
   shuffledOptOrders.clear(); cardShuffleOverrides.clear();
   localStorage.setItem('cdv5_last_deck', d.meta.id);
+  rebuildCurrentDeckMaps();
+  if (activeUser && navigator.onLine) {
+    syncDeckWithSupabase(d.meta.id, { silent: true });
+  }
+}
+
+function rebuildCurrentDeckMaps() {
   qMap.clear(); caseCardMap.clear(); caseChildrenMap.clear();
-  d.questions.forEach(q => {
+  if (!currentDeck) return;
+  currentDeck.questions.forEach(q => {
     qMap.set(q.id, q);
     if (q.caseId) {
       if (q.type === 'theory') {
@@ -5255,9 +5284,77 @@ async function selectDeck(id) {
       }
     }
   });
-  if (activeUser && navigator.onLine) {
-    syncDeckWithSupabase(d.meta.id, { silent: true });
+}
+
+async function deleteCardPermanently(cardEl, qId) {
+  if (!cardEl || cardEl.dataset.editing !== '1' || !currentDeck) return;
+  const ok = await showConfirmDialog(
+    'Xóa thẻ câu hỏi',
+    'Xóa vĩnh viễn thẻ này khỏi bộ đề? (Thay đổi sẽ được lưu và đồng bộ lên Supabase)',
+    'Xóa',
+    true
+  );
+  if (!ok) return;
+  if (openHlCardId === qId) closeHighlightBar();
+  if (!currentDeck._sharedEdits || typeof currentDeck._sharedEdits !== 'object') currentDeck._sharedEdits = {};
+  currentDeck._sharedEdits[qId] = { _deleted: true, _ts: Date.now() };
+  currentDeck.questions = currentDeck.questions.filter(x => x.id !== qId);
+  rebuildCurrentDeckMaps();
+  currentDeck._searchIndex = buildSearchIndex(currentDeck);
+
+  // Clean up progress & transient session maps
+  if (currentProg) {
+    delete currentProg.answers[qId];
+    delete currentProg.elims[qId];
+    delete currentProg.tags[qId];
+    if (currentProg.tagTs) delete currentProg.tagTs[qId];
+    delete currentProg.srs[qId];
+    if (currentProg.highlights) delete currentProg.highlights[qId];
+    if (currentProg.noShuffle) delete currentProg.noShuffle[qId];
+    if (currentProg.edits) delete currentProg.edits[qId];
+    if (currentProg.lastAnsweredId === qId) currentProg.lastAnsweredId = null;
   }
+  examState?.answers?.delete(qId);
+  examState?.elims?.delete(qId);
+  srsState?.answers?.delete(qId);
+  srsState?.ratings?.delete(qId);
+  srsState?.elims?.delete(qId);
+  shuffledOptOrders.delete(qId);
+  cardShuffleOverrides.delete(qId);
+  cardElMap.delete(qId);
+  renderedList = renderedList.filter(x => x.id !== qId);
+  renderedUnits = renderedUnits.map(u => {
+    if (u.kind === 'single') return u.q.id === qId ? null : u;
+    const nextQs = u.questions.filter(x => x.id !== qId);
+    const nextCase = u.caseCard && u.caseCard.id === qId ? null : u.caseCard;
+    return nextQs.length ? Object.assign({}, u, { caseCard: nextCase, questions: nextQs }) : null;
+  }).filter(Boolean);
+
+  // Update DOM in place without losing scroll position
+  const grp = cardEl.closest('.case-group');
+  cardEl.remove();
+  if (grp) {
+    const remChildren = [...grp.querySelectorAll('.q-card.case-child-card')];
+    if (!remChildren.length) {
+      grp.remove();
+    } else {
+      const total = remChildren.length;
+      remChildren.forEach((el, i) => {
+        const lbl = `Câu ${i + 1}/${total}`;
+        el.dataset.localLabel = lbl;
+        const numEl = el.querySelector('.card-num');
+        if (numEl) numEl.textContent = lbl;
+      });
+    }
+  }
+
+  await idbPutDeck(currentDeck);
+  await refreshDecksMeta();
+  scheduleSaveProg();
+  updateCounters();
+  markSyncDirty();
+  scheduleBackgroundSync();
+  toast('Đã xóa thẻ khỏi bộ đề');
 }
 
 function getDueSrsIds() {
@@ -5947,7 +6044,7 @@ function buildCardElement(rawQ, listIdx, opts = {}) {
         <div class="card-tools">
           <button data-act="hl" title="Highlight">🖍️</button>
           <button data-act="add-img" title="Chèn ảnh tại con trỏ">🖼️</button>
-          <button data-act="edit" title="Sửa trực tiếp">Edit</button>
+          <button data-act="edit" title="Sửa trực tiếp">Edit</button><button data-act="delete-card" class="btn-del-card" title="Xóa thẻ này khỏi bộ đề">Xóa</button>
         </div>
       </div>
       <div class="q-stem editable-field" data-field="html">${q.html || ''}</div>
@@ -6016,7 +6113,7 @@ function buildCardElement(rawQ, listIdx, opts = {}) {
         <button data-act="reset" title="Làm lại câu này">↺ Làm lại</button>
         <button data-act="hl" title="Highlight">🖍️</button>
         <button data-act="add-img" title="Chèn ảnh tại vị trí con trỏ">🖼️</button>
-        <button data-act="edit" title="Sửa trực tiếp">Edit</button>
+        <button data-act="edit" title="Sửa trực tiếp">Edit</button><button data-act="delete-card" class="btn-del-card" title="Xóa thẻ này khỏi bộ đề">Xóa</button>
         <button data-act="elim-toggle" title="Chế độ gạch bỏ"><s>ABCD</s></button>
         ${canShuffle ? `<button data-act="card-shuffle" class="${isShuffled ? 'active' : ''}" title="${escHtml(getCardShuffleTitle(q, isShuffled))}">🔀</button>` : ''}
         ${isBilingual ? `<button data-act="lang" data-lang="primary">EN/VI</button>` : ''}
@@ -7053,6 +7150,7 @@ function initEvents() {
       const act = actBtn.dataset.act;
       if (act === 'hl') { if (openHlCardId === qId) closeHighlightBar(); else openHighlightBar(card, qId); }
       else if (act === 'edit') { toggleInlineEdit(card); }
+      else if (act === 'delete-card') { deleteCardPermanently(card, qId); }
       else if (act === 'add-img') { toggleInlineEdit(card, true); pendingImgCard = card; $('inline-img-input').click(); }
       else if (act === 'elim-toggle') { card.classList.toggle('elim-mode'); actBtn.classList.toggle('active'); }
       else if (act === 'card-shuffle') { toggleCardShuffle(card, qId); }
