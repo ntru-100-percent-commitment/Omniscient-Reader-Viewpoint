@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Universal Quiz CD Reader v5.31</title>
+<title>Universal Quiz CD Reader v5.32</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -933,6 +933,20 @@ body.retro-ui .case-group { border: 2px solid var(--brutal-border); border-left:
 .q-notes { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--surface-2); border-left: 3px solid var(--ok); font-size: 0.93em; line-height: 1.65; white-space: pre-wrap; }
 .q-card.answered .q-notes,
 .q-card[data-editing="1"] .q-notes { display: block; }
+.q-card[data-editing="1"] .q-notes { border-radius: 8px 8px 0 0; padding-bottom: 6px; }
+.edit-exit-hint {
+  display: none;
+  padding: 2px 12px 9px;
+  border-radius: 0 0 8px 8px;
+  background: var(--surface-2);
+  border-left: 3px solid var(--ok);
+  font-size: 0.82em;
+  font-style: italic;
+  color: var(--text-muted);
+  opacity: 0.82;
+  user-select: none;
+}
+.q-card[data-editing="1"] .edit-exit-hint { display: block; }
 .tag-btn.add-note-btn { border-style: dashed; border-color: var(--primary); color: var(--primary); font-weight: 600; }
 .tag-btn.add-note-btn:hover { background: var(--primary-soft); }
 
@@ -2220,14 +2234,14 @@ body.dark .nb-trust-item { color: #FFFEF0; }
 
 <!-- ==================== PAGE 0: USER PICKER (NEOBRUTALISM) ==================== -->
 <section id="page-users" class="page">
-  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.31 · ĐỒNG BỘ TIẾN ĐỘ &amp; HIGHLIGHT ĐA THIẾT BỊ · BY HOÀNG &amp; THẠCH ANH</div>
+  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.32 · ĐỒNG BỘ TIẾN ĐỘ &amp; HIGHLIGHT ĐA THIẾT BỊ · BY HOÀNG &amp; THẠCH ANH</div>
   <header class="nb-nav">
     <div class="nb-nav-inner">
       <div class="nb-brand">
         <div class="nb-logo-mark">Q</div>
         <div>
           <span class="nb-brand-name">QUIZ CD READER</span>
-          <span class="nb-brand-ver">v5.31</span>
+          <span class="nb-brand-ver">v5.32</span>
         </div>
       </div>
       <div class="nb-nav-actions">
@@ -2303,21 +2317,21 @@ body.dark .nb-trust-item { color: #FFFEF0; }
   <footer class="nb-footer">
     <div class="nb-footer-inner">
       <div class="nb-footer-brand">UNIVERSAL QUIZ CD READER · HOÀNG &amp; THẠCH ANH</div>
-      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.31</div>
+      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.32</div>
     </div>
   </footer>
 </section>
 
 <!-- ==================== PAGE 1: LIBRARY (NEOBRUTALISM) ==================== -->
 <section id="page-library" class="page">
-  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.31 · KHO BỘ ĐỀ ONLINE &amp; THƯ VIỆN OFFLINE · BY HOÀNG &amp; THẠCH ANH</div>
+  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.32 · KHO BỘ ĐỀ ONLINE &amp; THƯ VIỆN OFFLINE · BY HOÀNG &amp; THẠCH ANH</div>
   <header class="nb-nav">
     <div class="nb-nav-inner">
       <div class="nb-brand">
         <div class="nb-logo-mark">Q</div>
         <div>
           <span class="nb-brand-name">QUIZ CD READER</span>
-          <span class="nb-brand-ver">v5.31</span>
+          <span class="nb-brand-ver">v5.32</span>
         </div>
       </div>
       <div class="nb-nav-actions">
@@ -2418,7 +2432,7 @@ body.dark .nb-trust-item { color: #FFFEF0; }
   <footer class="nb-footer">
     <div class="nb-footer-inner">
       <div class="nb-footer-brand">UNIVERSAL QUIZ CD READER · HOÀNG &amp; THẠCH ANH</div>
-      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.31</div>
+      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.32</div>
     </div>
   </footer>
 </section>
@@ -6433,6 +6447,7 @@ function buildCardElement(rawQ, listIdx, opts = {}) {
     ${renderFigureImgs(q.images)}
     ${optsHtml}
     <div class="q-notes editable-field" data-field="notes">${notesText || '<em>Không có giải thích</em>'}${renderFigureImgs(q.explanationImages)}</div>
+    <div class="edit-exit-hint">Ctrl Enter để kết thúc chỉnh sửa</div>
     ${activeMode === 'srs' ? (() => {
       const curRate = srsState?.ratings.get(q.id) || 'again';
       return `
@@ -6702,7 +6717,7 @@ function toggleInlineEdit(cardEl, forceOn = false) {
     fields.forEach(f => { f.contentEditable = 'true'; });
     fields[0]?.focus();
     const isAns = cardEl.classList.contains('answered');
-    toast(isAns ? 'Đang sửa — tích ô vuông để đổi đáp án đúng, hoặc dán ảnh (Ctrl+V)' : 'Đang sửa — có thể dán ảnh (Ctrl+V) hoặc bấm 🖼️');
+    toast(isAns ? 'Đang sửa — tích ô vuông để đổi đáp án đúng, dán ảnh (Ctrl+V), Ctrl+Enter để lưu & thoát' : 'Đang sửa — dán ảnh (Ctrl+V), bấm 🖼️, hoặc Ctrl+Enter để lưu & thoát');
   } else {
     cardEl.dataset.editing = '0'; editBtn?.classList.remove('active');
     delete cardEl.dataset.ansLogAdded;
@@ -8111,7 +8126,7 @@ Ngôn ngữ đang xem: ${langLabel}`;
   window.addEventListener('scroll', hideFloatHighlightBar, { passive: true });
 
   $('cards-container').addEventListener('keydown', e => {
-    if (e.key !== 'Enter' || e.shiftKey) return;
+    if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.metaKey) return;
     const nEl = e.target.closest('[data-field="notes"]');
     const card = nEl?.closest('.q-card');
     if (!nEl || !card || card.dataset.editing !== '1') return;
@@ -8126,6 +8141,23 @@ Ngôn ngữ đang xem: ${langLabel}`;
     range.collapse(true);
     sel.removeAllRanges();
     sel.addRange(range);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey)) return;
+    if (!isOnStudyPage()) return;
+    if (document.querySelector('.modal-overlay:not(.hidden)')) return;
+    const focusedCard = document.activeElement?.closest?.('.q-card[data-editing="1"]');
+    const targets = focusedCard
+      ? [focusedCard]
+      : [...$('cards-container').querySelectorAll('.q-card[data-editing="1"]')];
+    if (!targets.length) return;
+    e.preventDefault();
+    targets.forEach(c => toggleInlineEdit(c));
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
+    toast('Đã lưu & thoát chế độ sửa');
   });
 
   $('cards-container').addEventListener('focusout', e => {
