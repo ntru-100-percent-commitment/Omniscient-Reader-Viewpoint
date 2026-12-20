@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Universal Quiz CD Reader v5.32</title>
+<title>Universal Quiz CD Reader v5.33</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -905,7 +905,26 @@ body.retro-ui .case-group { border: 2px solid var(--brutal-border); border-left:
 }
 .opt-elim-btn:hover { background: var(--err-soft); color: var(--err); border-color: var(--err); }
 .q-card.elim-mode .opt-elim-btn { display: inline-flex; }
+.q-card[data-editing="1"] .opt-elim-btn { display: none !important; }
 @media (max-width: 900px) { .opt-elim-btn { min-width: 40px; min-height: 40px; font-size: 20px; } }
+
+.opt-del-btn {
+  display: none; border: 1px solid var(--err); background: var(--err-soft);
+  color: var(--err); font-size: 13px; font-weight: 700; line-height: 1;
+  min-width: 28px; min-height: 28px; padding: 0; border-radius: 7px;
+  margin-left: auto; flex-shrink: 0; align-items: center; justify-content: center; cursor: pointer;
+}
+.opt-del-btn:hover { background: var(--err); color: #fff; }
+.q-card[data-editing="1"] .opt-del-btn { display: inline-flex; }
+.opt-add-btn {
+  display: none; width: 100%; margin-top: 4px; padding: 7px 10px;
+  border: 1.5px dashed var(--primary); border-radius: 8px;
+  background: transparent; color: var(--primary); font-weight: 600; cursor: pointer;
+}
+.opt-add-btn:hover { background: var(--primary-soft); }
+.q-card[data-editing="1"] .opt-add-btn { display: block; }
+.undo-field-flash { outline: 2px solid var(--warn); background: var(--warn-soft) !important; border-radius: 6px; }
+#tool-undo:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .opt-row.eliminated { opacity: 0.42; text-decoration: line-through; background: var(--surface-2); }
 .opt-row.selected { border-color: var(--primary); background: var(--primary-soft); }
@@ -924,7 +943,7 @@ body.retro-ui .case-group { border: 2px solid var(--brutal-border); border-left:
   accent-color: var(--ok); cursor: pointer; flex-shrink: 0; align-self: flex-start;
 }
 .q-card.answered[data-editing="1"] .opt-cor-cb { display: inline-block; }
-.q-card.answered[data-editing="1"] .tf-btns { display: none; }
+.q-card[data-editing="1"] .tf-btns { display: none; }
 .q-card.answered[data-editing="1"] .tf-row.tf-edit-true { border-color: var(--ok); background: var(--ok-soft); }
 
 .check-btn { margin-top: 9px; font-weight: 600; }
@@ -2234,14 +2253,14 @@ body.dark .nb-trust-item { color: #FFFEF0; }
 
 <!-- ==================== PAGE 0: USER PICKER (NEOBRUTALISM) ==================== -->
 <section id="page-users" class="page">
-  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.32 · ĐỒNG BỘ TIẾN ĐỘ &amp; HIGHLIGHT ĐA THIẾT BỊ · BY HOÀNG &amp; THẠCH ANH</div>
+  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.33 · ĐỒNG BỘ TIẾN ĐỘ &amp; HIGHLIGHT ĐA THIẾT BỊ · BY HOÀNG &amp; THẠCH ANH</div>
   <header class="nb-nav">
     <div class="nb-nav-inner">
       <div class="nb-brand">
         <div class="nb-logo-mark">Q</div>
         <div>
           <span class="nb-brand-name">QUIZ CD READER</span>
-          <span class="nb-brand-ver">v5.32</span>
+          <span class="nb-brand-ver">v5.33</span>
         </div>
       </div>
       <div class="nb-nav-actions">
@@ -2317,21 +2336,21 @@ body.dark .nb-trust-item { color: #FFFEF0; }
   <footer class="nb-footer">
     <div class="nb-footer-inner">
       <div class="nb-footer-brand">UNIVERSAL QUIZ CD READER · HOÀNG &amp; THẠCH ANH</div>
-      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.32</div>
+      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.33</div>
     </div>
   </footer>
 </section>
 
 <!-- ==================== PAGE 1: LIBRARY (NEOBRUTALISM) ==================== -->
 <section id="page-library" class="page">
-  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.32 · KHO BỘ ĐỀ ONLINE &amp; THƯ VIỆN OFFLINE · BY HOÀNG &amp; THẠCH ANH</div>
+  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.33 · KHO BỘ ĐỀ ONLINE &amp; THƯ VIỆN OFFLINE · BY HOÀNG &amp; THẠCH ANH</div>
   <header class="nb-nav">
     <div class="nb-nav-inner">
       <div class="nb-brand">
         <div class="nb-logo-mark">Q</div>
         <div>
           <span class="nb-brand-name">QUIZ CD READER</span>
-          <span class="nb-brand-ver">v5.32</span>
+          <span class="nb-brand-ver">v5.33</span>
         </div>
       </div>
       <div class="nb-nav-actions">
@@ -2432,7 +2451,7 @@ body.dark .nb-trust-item { color: #FFFEF0; }
   <footer class="nb-footer">
     <div class="nb-footer-inner">
       <div class="nb-footer-brand">UNIVERSAL QUIZ CD READER · HOÀNG &amp; THẠCH ANH</div>
-      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.32</div>
+      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.33</div>
     </div>
   </footer>
 </section>
@@ -2716,8 +2735,9 @@ body.dark .nb-trust-item { color: #FFFEF0; }
           <button id="tool-import">Nhập dữ liệu</button>
           <button id="tool-jump-farthest" title="Đến câu đã làm xa nhất">Câu xa nhất</button>
           <button id="tool-clear-prog" class="danger">Xóa tiến độ</button>
+          <button id="tool-toggle-buf" title="Bật / tắt 2 vùng đệm 1/8 hai bên (PC)">Lề 2 bên</button>
+          <button id="tool-undo" title="Hoàn tác chỉnh sửa gần nhất (Ctrl+Z)" disabled>Hoàn tác</button>
         </div>
-        <button id="tool-toggle-buf" style="width:100%;" title="Bật / tắt 2 vùng đệm 1/8 hai bên (PC)">↔️ Lề 2 bên: Bật</button>
         <input type="file" id="import-json-input" accept=".html,.htm,.json" class="hidden">
       </div>
     </div>
@@ -5620,6 +5640,9 @@ async function deleteCardPermanently(cardEl, qId) {
   );
   if (!ok) return;
   if (openHlCardId === qId) closeHighlightBar();
+  const preDelSnap = captureQuestionSnapshot(qId);
+  if (preDelSnap) pushEditUndo(preDelSnap, 'del-card', `xóa thẻ #${qId}`, '');
+  editSessionSnapshots.delete(qId);
   if (!currentDeck._sharedEdits || typeof currentDeck._sharedEdits !== 'object') currentDeck._sharedEdits = {};
   currentDeck._sharedEdits[qId] = { _deleted: true, _ts: Date.now() };
   currentDeck.questions = currentDeck.questions.filter(x => x.id !== qId);
@@ -6119,6 +6142,7 @@ function questionMatchesTopicFilters(q, activeNode) {
 }
 
 function renderStudyPage() {
+  syncUndoScope();
   $('exam-summary').classList.add('hidden');
   $('exam-clock').classList.add('hidden');
   $('exam-submit-btn').classList.add('hidden');
@@ -6397,9 +6421,10 @@ function buildCardElement(rawQ, listIdx, opts = {}) {
             <button data-tf-pick="${idx}" data-tf-val="1" data-tf-cor="${corVal ? '1' : '0'}" class="${tCls}">Đ</button>
             <button data-tf-pick="${idx}" data-tf-val="0" data-tf-cor="${!corVal ? '1' : '0'}" class="${fCls}">S</button>
           </div>
+          <button class="opt-del-btn" data-act="del-opt" data-opt-idx="${idx}" title="Xóa ý này">✕</button>
         </div>
       `;
-    }).join('') + `</div>` + (!ans ? `<button class="primary check-btn" data-act="check-tf">Kiểm tra</button>` : '');
+    }).join('') + `<button class="opt-add-btn" data-act="add-opt">+ Thêm phương án (${String.fromCharCode(65 + (q.opts?.length || 0))})</button></div>` + (!ans ? `<button class="primary check-btn" data-act="check-tf">Kiểm tra</button>` : '');
   } else if (q.type === 'mc' || q.type === 'tf') {
     const opts = q.type === 'tf' ? [{ t: 'ĐÚNG' }, { t: 'SAI' }] : (q.opts || []);
     const corSet = new Set(q.type === 'tf'
@@ -6417,9 +6442,10 @@ function buildCardElement(rawQ, listIdx, opts = {}) {
           <span class="opt-letter">${String.fromCharCode(65 + dispIdx)}.</span>
           <div class="opt-text editable-field" data-field="opt-${origIdx}">${o.t}</div>
           <button class="opt-elim-btn" data-elim="${origIdx}" title="Loại trừ">✕</button>
+          ${q.type === 'mc' ? `<button class="opt-del-btn" data-act="del-opt" data-opt-idx="${origIdx}" title="Xóa phương án này">✕</button>` : ''}
         </div>
       `;
-    }).join('') + `</div>` + (q.multiSelect && !ans ? `<button class="primary check-btn" data-act="check-multi">Kiểm tra</button>` : '');
+    }).join('') + (q.type === 'mc' ? `<button class="opt-add-btn" data-act="add-opt">+ Thêm phương án (${String.fromCharCode(65 + opts.length)})</button>` : '') + `</div>` + (q.multiSelect && !ans ? `<button class="primary check-btn" data-act="check-multi">Kiểm tra</button>` : '');
   } else if (q.type === 'short') {
     optsHtml = `<button class="short-reveal-btn" data-act="reveal-short">Hiện đáp án</button>`;
   }
@@ -6707,25 +6733,450 @@ function applyHighlightClass(cls) {
   sel.removeAllRanges(); saveCardEditsFromDOM(card, true);
 }
 
+/* ==================== LOCAL TEMPORARY EDIT UNDO STACK (PER-TOPIC, ZERO-LAG) ==================== */
+const MAX_UNDO_STEPS = 30;
+const UNDO_SESSION_KEY = 'cdv5_edit_undo_tmp';
+let editUndoStack = [];
+let undoScopeKey = '';
+const editSessionSnapshots = new Map();
+
+function getUndoScopeKey() {
+  return `${currentDeck?.meta?.id || ''}|${activeMode || ''}|${activeTopicId || ''}`;
+}
+function updateUndoBtn() {
+  const btn = $('tool-undo');
+  if (!btn) return;
+  const n = editUndoStack.length;
+  btn.disabled = n === 0;
+  btn.textContent = n > 0 ? `Hoàn tác (${n})` : 'Hoàn tác';
+}
+function persistUndoSession() {
+  try {
+    if (!editUndoStack.length) { sessionStorage.removeItem(UNDO_SESSION_KEY); return; }
+    const payload = JSON.stringify({ scope: undoScopeKey, stack: editUndoStack });
+    if (payload.length <= 400000) sessionStorage.setItem(UNDO_SESSION_KEY, payload);
+  } catch {}
+}
+function clearUndoStack() {
+  editUndoStack = [];
+  editSessionSnapshots.clear();
+  try { sessionStorage.removeItem(UNDO_SESSION_KEY); } catch {}
+  updateUndoBtn();
+}
+function syncUndoScope() {
+  const nextScope = getUndoScopeKey();
+  if (nextScope !== undoScopeKey) {
+    undoScopeKey = nextScope;
+    editSessionSnapshots.clear();
+    let restored = [];
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(UNDO_SESSION_KEY) || 'null');
+      if (saved && saved.scope === undoScopeKey && Array.isArray(saved.stack)) {
+        restored = saved.stack.slice(-MAX_UNDO_STEPS);
+      } else {
+        sessionStorage.removeItem(UNDO_SESSION_KEY);
+      }
+    } catch { restored = []; }
+    editUndoStack = restored;
+    updateUndoBtn();
+  }
+}
+function deepCloneSafe(val) {
+  return val === undefined ? undefined : JSON.parse(JSON.stringify(val));
+}
+function captureQuestionSnapshot(qId) {
+  if (!currentDeck) return null;
+  const orig = qMap.get(qId);
+  if (!orig) return null;
+  const qIndex = currentDeck.questions.findIndex(x => x.id === qId);
+  const ans = getActiveAnswer(qId);
+  const elims = getActiveElims(qId);
+  return {
+    deckId: currentDeck.meta.id,
+    qId,
+    qIndex: qIndex >= 0 ? qIndex : currentDeck.questions.length,
+    prevQuestion: deepCloneSafe(orig),
+    prevSharedEdit: currentDeck._sharedEdits?.[qId] ? deepCloneSafe(currentDeck._sharedEdits[qId]) : null,
+    prevAns: ans ? deepCloneSafe(ans) : null,
+    prevElims: Array.isArray(elims) ? [...elims] : [],
+    prevHl: currentProg?.highlights?.[qId] ? deepCloneSafe(currentProg.highlights[qId]) : null
+  };
+}
+function questionCoreSig(q) {
+  if (!q) return '';
+  return JSON.stringify({
+    html: q.html || '',
+    q: q.q || '',
+    opts: q.opts || null,
+    notes: q.notes || null,
+    correct: q.correct || null,
+    multiSelect: !!q.multiSelect,
+    tfAnswers: q.tfAnswers || null
+  });
+}
+function detectChangedField(prevQ, nextQ) {
+  if (!prevQ || !nextQ) return '';
+  if (prevQ.type === 'theory') return prevQ.html !== nextQ.html ? 'html' : '';
+  if (JSON.stringify(prevQ.notes || []) !== JSON.stringify(nextQ.notes || [])) return 'notes';
+  if ((prevQ.q || '') !== (nextQ.q || '')) return 'q';
+  const a = prevQ.opts || [], b = nextQ.opts || [];
+  const len = Math.max(a.length, b.length);
+  for (let i = 0; i < len; i++) {
+    if ((a[i]?.t || '') !== (b[i]?.t || '')) return `opt-${Math.min(i, Math.max(0, b.length - 1))}`;
+  }
+  return '';
+}
+function pushEditUndo(snap, actionType, label, focusField = '') {
+  if (!snap || !currentDeck || snap.deckId !== currentDeck.meta.id) return;
+  editUndoStack.push(Object.assign({}, snap, { actionType, label, focusField, ts: Date.now() }));
+  if (editUndoStack.length > MAX_UNDO_STEPS) editUndoStack.shift();
+  persistUndoSession();
+  updateUndoBtn();
+}
+function buildSharedPatchFromQuestion(q, now) {
+  const patch = { _ts: now, _by: activeUser?.id || DEVICE_ID };
+  if (q.type === 'theory') {
+    patch.html = q.html || '';
+  } else {
+    patch.q = q.q || '';
+    if (Array.isArray(q.opts)) patch.opts = deepCloneSafe(q.opts);
+    if (Array.isArray(q.notes)) patch.notes = deepCloneSafe(q.notes);
+    if (Array.isArray(q.correct)) patch.correct = [...q.correct];
+    if (typeof q.multiSelect === 'boolean') patch.multiSelect = q.multiSelect;
+    if (Array.isArray(q.tfAnswers)) patch.tfAnswers = [...q.tfAnswers];
+  }
+  return patch;
+}
+function restoreActiveAnswerAndElims(qId, prevAns, prevElims) {
+  if (activeMode === 'exam' && examState) {
+    if (prevAns) examState.answers.set(qId, deepCloneSafe(prevAns));
+    else examState.answers.delete(qId);
+    if (prevElims && prevElims.length) examState.elims.set(qId, [...prevElims]);
+    else examState.elims.delete(qId);
+  } else if (activeMode === 'srs' && srsState) {
+    if (prevAns) srsState.answers.set(qId, deepCloneSafe(prevAns));
+    else srsState.answers.delete(qId);
+    if (prevElims && prevElims.length) srsState.elims.set(qId, [...prevElims]);
+    else srsState.elims.delete(qId);
+  } else if (currentProg) {
+    if (prevAns) currentProg.answers[qId] = deepCloneSafe(prevAns);
+    else delete currentProg.answers[qId];
+    if (prevElims && prevElims.length) currentProg.elims[qId] = [...prevElims];
+    else delete currentProg.elims[qId];
+  }
+}
+function flashUndoneField(qId, focusField) {
+  if (!focusField) return;
+  const run = () => {
+    const card = cardElMap.get(qId);
+    const fieldEl = card?.querySelector(`[data-field="${focusField}"]`);
+    if (!fieldEl) return;
+    const row = fieldEl.closest('.opt-row, .tf-row') || fieldEl;
+    row.classList.add('undo-field-flash');
+    setTimeout(() => row.classList.remove('undo-field-flash'), 1300);
+  };
+  requestAnimationFrame(() => requestAnimationFrame(run));
+}
+async function undoLastEdit() {
+  if (!isOnStudyPage() || !currentDeck) return;
+  if (!editUndoStack.length) { toast('Không có thao tác sửa nào để hoàn tác'); return; }
+  const entry = editUndoStack.pop();
+  persistUndoSession();
+  updateUndoBtn();
+  if (!entry || entry.deckId !== currentDeck.meta.id) return;
+
+  // Exit edit mode on any open card without pushing a new undo step
+  $('cards-container').querySelectorAll('.q-card[data-editing="1"]').forEach(c => {
+    const id = Number(c.dataset.qid);
+    editSessionSnapshots.delete(id);
+    c.dataset.editing = '0';
+    delete c.dataset.ansLogAdded;
+    c.querySelector('[data-act="edit"]')?.classList.remove('active');
+    c.querySelectorAll('.editable-field').forEach(f => { f.contentEditable = 'false'; });
+  });
+
+  const qId = entry.qId;
+  const now = Date.now();
+  if (!currentDeck._sharedEdits || typeof currentDeck._sharedEdits !== 'object') currentDeck._sharedEdits = {};
+
+  if (entry.actionType === 'del-card') {
+    const restoredQ = deepCloneSafe(entry.prevQuestion);
+    if (!qMap.has(qId)) {
+      const idx = Math.max(0, Math.min(entry.qIndex, currentDeck.questions.length));
+      currentDeck.questions.splice(idx, 0, restoredQ);
+    }
+    rebuildCurrentDeckMaps();
+    currentDeck._searchIndex = buildSearchIndex(currentDeck);
+    currentDeck._sharedEdits[qId] = buildSharedPatchFromQuestion(restoredQ, now);
+    restoreActiveAnswerAndElims(qId, entry.prevAns, entry.prevElims);
+    if (currentProg) {
+      if (!currentProg.highlights) currentProg.highlights = {};
+      if (entry.prevHl) currentProg.highlights[qId] = deepCloneSafe(entry.prevHl);
+      else delete currentProg.highlights[qId];
+    }
+    scheduleSaveDeck();
+    scheduleSaveProg(true);
+    markSyncDirty();
+    await refreshDecksMeta();
+    renderStudyPage();
+    scrollToQuestionId(qId);
+    toast(`Đã hoàn tác: ${entry.label}`);
+    return;
+  }
+
+  const orig = qMap.get(qId);
+  if (!orig || !entry.prevQuestion) return;
+  const prevQ = entry.prevQuestion;
+  if (orig.type === 'theory') {
+    orig.html = prevQ.html || '';
+  } else {
+    orig.q = prevQ.q || '';
+    if (Array.isArray(prevQ.opts)) orig.opts = deepCloneSafe(prevQ.opts);
+    if (Array.isArray(prevQ.notes)) orig.notes = deepCloneSafe(prevQ.notes);
+    if (Array.isArray(prevQ.correct)) orig.correct = [...prevQ.correct];
+    if (typeof prevQ.multiSelect === 'boolean') orig.multiSelect = prevQ.multiSelect;
+    if (Array.isArray(prevQ.tfAnswers)) orig.tfAnswers = [...prevQ.tfAnswers];
+  }
+  currentDeck._sharedEdits[qId] = buildSharedPatchFromQuestion(orig, now);
+  restoreActiveAnswerAndElims(qId, entry.prevAns, entry.prevElims);
+  if (currentProg) {
+    if (!currentProg.highlights) currentProg.highlights = {};
+    if (entry.prevHl) currentProg.highlights[qId] = deepCloneSafe(entry.prevHl);
+    else delete currentProg.highlights[qId];
+  }
+  shuffledOptOrders.delete(qId);
+  currentDeck._searchIndex = buildSearchIndex(currentDeck);
+  scheduleSaveDeck();
+  scheduleSaveProg(true);
+  markSyncDirty();
+
+  if (cardElMap.has(qId)) refreshSingleCard(qId);
+  else updateCounters();
+
+  const inView = renderedUnits.some(u =>
+    u.type === 'case'
+      ? ((u.caseQ && u.caseQ.id === qId) || u.questions.some(q => q.id === qId))
+      : (u.q && u.q.id === qId)
+  );
+  if (inView) {
+    scrollToQuestionId(qId);
+    flashUndoneField(qId, entry.focusField);
+  }
+  toast(`Đã hoàn tác: ${entry.label}`);
+}
+
+function setCardEditingSilent(cardEl, on) {
+  if (!cardEl) return;
+  cardEl.dataset.editing = on ? '1' : '0';
+  cardEl.querySelector('[data-act="edit"]')?.classList.toggle('active', on);
+  cardEl.querySelectorAll('.editable-field').forEach(f => { f.contentEditable = on ? 'true' : 'false'; });
+}
+
+function syncOptTextFromDomToOrig(cardEl, orig) {
+  if (!cardEl || !orig) return;
+  if (orig.type === 'theory') {
+    const h = cardEl.querySelector('[data-field="html"]');
+    if (h) orig.html = stripHighlightSpans(stripBlobSrcs(h.innerHTML));
+    return;
+  }
+  const qEl = cardEl.querySelector('[data-field="q"]');
+  if (qEl) orig.q = stripHighlightSpans(stripBlobSrcs(qEl.innerHTML));
+  const nEl = cardEl.querySelector('[data-field="notes"]');
+  if (nEl) orig.notes = [stripHighlightSpans(stripBlobSrcs(nEl.innerHTML))];
+  if (Array.isArray(orig.opts)) {
+    orig.opts = orig.opts.map((o, i) => {
+      const oe = cardEl.querySelector(`[data-field="opt-${i}"]`);
+      return { t: oe ? stripHighlightSpans(stripBlobSrcs(oe.innerHTML)) : o.t };
+    });
+  }
+}
+
+function remapIndexListAfterRemove(list, remIdx) {
+  if (!Array.isArray(list)) return [];
+  return list.filter(i => i !== remIdx).map(i => (i > remIdx ? i - 1 : i));
+}
+
+function addChoiceInEditMode(cardEl, qId) {
+  if (!cardEl || cardEl.dataset.editing !== '1' || !currentDeck) return;
+  const orig = qMap.get(qId);
+  if (!orig) return;
+  const isMultiTF = orig.type === 'tf' && Array.isArray(orig.tfAnswers) && orig.tfAnswers.length > 0;
+  if (orig.type !== 'mc' && !isMultiTF) return;
+  if (!Array.isArray(orig.opts)) orig.opts = [];
+  if (orig.opts.length >= 26) { toast('Tối đa 26 phương án'); return; }
+
+  syncOptTextFromDomToOrig(cardEl, orig);
+  const preSnap = captureQuestionSnapshot(qId);
+  const newIdx = orig.opts.length;
+  const letter = String.fromCharCode(65 + newIdx);
+  if (preSnap) pushEditUndo(preSnap, 'add-opt', `thêm phương án ${letter} (Câu #${qId})`, `opt-${newIdx}`);
+
+  shuffledOptOrders.delete(qId);
+  orig.opts.push({ t: '' });
+  if (isMultiTF) orig.tfAnswers.push(false);
+  const now = Date.now();
+  if (!currentDeck._sharedEdits || typeof currentDeck._sharedEdits !== 'object') currentDeck._sharedEdits = {};
+  currentDeck._sharedEdits[qId] = buildSharedPatchFromQuestion(orig, now);
+  editSessionSnapshots.set(qId, captureQuestionSnapshot(qId));
+
+  refreshSingleCard(qId);
+  const freshCard = cardElMap.get(qId);
+  if (freshCard) {
+    setCardEditingSilent(freshCard, true);
+    const newField = freshCard.querySelector(`[data-field="opt-${newIdx}"]`);
+    const newRow = newField?.closest('.opt-row, .tf-row');
+    if (newRow) newRow.dataset.newOpt = '1';
+    if (newField) placeCaretAtEnd(newField);
+  }
+  scheduleSaveDeck();
+  markSyncDirty();
+}
+
+async function deleteChoiceInEditMode(cardEl, qId, optIdx) {
+  if (!cardEl || cardEl.dataset.editing !== '1' || !currentDeck) return;
+  const orig = qMap.get(qId);
+  if (!orig || !Array.isArray(orig.opts)) return;
+  const isMultiTF = orig.type === 'tf' && Array.isArray(orig.tfAnswers) && orig.tfAnswers.length > 0;
+  if (orig.type !== 'mc' && !isMultiTF) return;
+  if (optIdx < 0 || optIdx >= orig.opts.length) return;
+
+  const minCount = isMultiTF ? 1 : 2;
+  if (orig.opts.length <= minCount) {
+    toast(isMultiTF ? 'Cần ít nhất 1 ý Đúng/Sai' : 'Cần ít nhất 2 phương án');
+    return;
+  }
+  if (orig.type === 'mc') {
+    const cor = Array.isArray(orig.correct) ? orig.correct : [];
+    if (cor.includes(optIdx) && cor.length === 1) {
+      toast('Không thể xóa đáp án đúng duy nhất — hãy chọn đáp án đúng khác trước');
+      return;
+    }
+  }
+
+  const fieldEl = cardEl.querySelector(`[data-field="opt-${optIdx}"]`);
+  const hasContent = !!((fieldEl?.textContent || '').trim() || fieldEl?.querySelector('img'));
+  const letter = String.fromCharCode(65 + optIdx);
+  if (hasContent) {
+    const ok = await showConfirmDialog('Xóa phương án', `Xóa phương án ${letter} khỏi câu #${qId}? (Có thể hoàn tác bằng Ctrl+Z)`, 'Xóa', true);
+    if (!ok) return;
+  }
+
+  syncOptTextFromDomToOrig(cardEl, orig);
+  const preSnap = captureQuestionSnapshot(qId);
+  if (preSnap) pushEditUndo(preSnap, 'del-opt', `xóa phương án ${letter} (Câu #${qId})`, `opt-${Math.min(optIdx, Math.max(0, orig.opts.length - 2))}`);
+
+  shuffledOptOrders.delete(qId);
+  orig.opts.splice(optIdx, 1);
+
+  const ans = getActiveAnswer(qId);
+  const elims = getActiveElims(qId);
+  if (isMultiTF) {
+    orig.tfAnswers.splice(optIdx, 1);
+    if (ans && Array.isArray(ans.chosen)) {
+      ans.chosen.splice(optIdx, 1);
+      ans.ok = orig.tfAnswers.length === ans.chosen.length && orig.tfAnswers.every((v, i) => Boolean(v) === Boolean(ans.chosen[i]));
+    }
+  } else {
+    const nextCor = remapIndexListAfterRemove(orig.correct || [], optIdx);
+    orig.correct = nextCor;
+    orig.multiSelect = nextCor.length > 1;
+    if (ans && Array.isArray(ans.chosen)) {
+      ans.chosen = remapIndexListAfterRemove(ans.chosen, optIdx);
+      ans.ok = nextCor.length === ans.chosen.length && nextCor.every(c => ans.chosen.includes(c));
+    }
+    const nextElims = remapIndexListAfterRemove(elims, optIdx);
+    setActiveElims(qId, nextElims);
+  }
+
+  const now = Date.now();
+  if (!currentDeck._sharedEdits || typeof currentDeck._sharedEdits !== 'object') currentDeck._sharedEdits = {};
+  currentDeck._sharedEdits[qId] = buildSharedPatchFromQuestion(orig, now);
+  editSessionSnapshots.set(qId, captureQuestionSnapshot(qId));
+
+  refreshSingleCard(qId);
+  const freshCard = cardElMap.get(qId);
+  if (freshCard) setCardEditingSilent(freshCard, true);
+  scheduleSaveDeck();
+  scheduleSaveProg(true);
+  markSyncDirty();
+  updateCounters();
+  toast(`Đã xóa phương án ${letter}`);
+}
+
+function pruneEmptyNewOptions(cardEl, qId) {
+  const orig = qMap.get(qId);
+  if (!cardEl || !orig || !Array.isArray(orig.opts)) return false;
+  const isMultiTF = orig.type === 'tf' && Array.isArray(orig.tfAnswers) && orig.tfAnswers.length > 0;
+  if (orig.type !== 'mc' && !isMultiTF) return false;
+  const minCount = isMultiTF ? 1 : 2;
+  const rows = [...cardEl.querySelectorAll('.opt-row[data-new-opt="1"], .tf-row[data-new-opt="1"]')];
+  const emptyIndices = [];
+  rows.forEach(r => {
+    const idx = Number(r.dataset.opt ?? r.dataset.tfRow);
+    const f = r.querySelector('.opt-text');
+    const isEmpty = !((f?.textContent || '').trim() || f?.querySelector('img'));
+    if (isEmpty && !Number.isNaN(idx)) emptyIndices.push(idx);
+  });
+  if (!emptyIndices.length) return false;
+  emptyIndices.sort((a, b) => b - a);
+  let pruned = false;
+  for (const idx of emptyIndices) {
+    if (orig.opts.length <= minCount) break;
+    if (orig.type === 'mc') {
+      const cor = Array.isArray(orig.correct) ? orig.correct : [];
+      if (cor.includes(idx) && cor.length === 1) continue;
+      orig.correct = remapIndexListAfterRemove(cor, idx);
+      orig.multiSelect = orig.correct.length > 1;
+    } else if (isMultiTF) {
+      orig.tfAnswers.splice(idx, 1);
+    }
+    orig.opts.splice(idx, 1);
+    cardEl.querySelector(`[data-field="opt-${idx}"]`)?.closest('.opt-row, .tf-row')?.remove();
+    pruned = true;
+  }
+  if (pruned) {
+    // Re-index remaining DOM opt fields so saveCardEditsFromDOM maps 1:1
+    const remRows = [...cardEl.querySelectorAll('.q-opts > .opt-row, .q-opts > .tf-row')];
+    remRows.forEach((r, i) => {
+      if (r.classList.contains('opt-row')) r.dataset.opt = String(i);
+      if (r.classList.contains('tf-row')) r.dataset.tfRow = String(i);
+      const f = r.querySelector('.opt-text');
+      if (f) f.dataset.field = `opt-${i}`;
+    });
+  }
+  return pruned;
+}
+
 function toggleInlineEdit(cardEl, forceOn = false) {
   const isEditing = cardEl.dataset.editing === '1';
   if (forceOn && isEditing) return;
+  const qId = Number(cardEl.dataset.qid);
   const fields = cardEl.querySelectorAll('.editable-field'), editBtn = cardEl.querySelector('[data-act="edit"]');
   if (!isEditing) {
     hideFloatHighlightBar();
+    const snap = captureQuestionSnapshot(qId);
+    if (snap) editSessionSnapshots.set(qId, snap);
     cardEl.dataset.editing = '1'; editBtn?.classList.add('active');
     fields.forEach(f => { f.contentEditable = 'true'; });
     fields[0]?.focus();
     const isAns = cardEl.classList.contains('answered');
     toast(isAns ? 'Đang sửa — tích ô vuông để đổi đáp án đúng, dán ảnh (Ctrl+V), Ctrl+Enter để lưu & thoát' : 'Đang sửa — dán ảnh (Ctrl+V), bấm 🖼️, hoặc Ctrl+Enter để lưu & thoát');
   } else {
+    const prunedEmpty = pruneEmptyNewOptions(cardEl, qId);
+    const baseSnap = editSessionSnapshots.get(qId);
+    editSessionSnapshots.delete(qId);
     cardEl.dataset.editing = '0'; editBtn?.classList.remove('active');
     delete cardEl.dataset.ansLogAdded;
     fields.forEach(f => { f.contentEditable = 'false'; });
     saveCardEditsFromDOM(cardEl);
+    const curQ = qMap.get(qId);
+    if (baseSnap && curQ && questionCoreSig(baseSnap.prevQuestion) !== questionCoreSig(curQ)) {
+      const changedField = detectChangedField(baseSnap.prevQuestion, curQ);
+      pushEditUndo(baseSnap, 'edit-card', `sửa nội dung Câu #${qId}`, changedField);
+    }
     flushPendingDeckSave();
-    if (cardEl.classList.contains('answered')) {
-      refreshSingleCard(Number(cardEl.dataset.qid));
+    if (cardEl.classList.contains('answered') || prunedEmpty) {
+      refreshSingleCard(qId);
     }
   }
 }
@@ -6844,6 +7295,7 @@ function saveAnswerKeyFromDOM(cardEl, changedCb) {
   const eff = getEffectiveQuestion(orig);
   const ed = currentProg.edits[qId] || {};
   const ans = getActiveAnswer(qId);
+  const preAnsSnap = captureQuestionSnapshot(qId);
   const isMultiTF = orig.type === 'tf' && Array.isArray(eff.tfAnswers) && eff.tfAnswers.length > 0;
 
   let answerLogLabel = '';
@@ -6919,6 +7371,10 @@ function saveAnswerKeyFromDOM(cardEl, changedCb) {
 
   if (answerLogLabel) {
     upsertAnswerChangeLog(cardEl, orig, `${getUserPrefix2()}: đổi đáp án đúng thành ${answerLogLabel}`);
+    if (preAnsSnap) {
+      pushEditUndo(preAnsSnap, 'ans-key', `đổi đáp án Câu #${qId}`, 'notes');
+      editSessionSnapshots.set(qId, captureQuestionSnapshot(qId));
+    }
   }
 
   const now = Date.now();
@@ -7467,7 +7923,6 @@ function setStudyBuffer(enabled) {
   localStorage.setItem('cdv5_study_buf', on ? '1' : '0');
   const btn = $('tool-toggle-buf');
   if (btn) {
-    btn.textContent = on ? '↔️ Lề 2 bên: Bật' : '↔️ Lề 2 bên: Tắt';
     btn.classList.toggle('active', on);
   }
 }
@@ -7482,6 +7937,7 @@ function initEvents() {
   $('tool-toggle-buf')?.addEventListener('click', () => {
     setStudyBuffer(document.body.classList.contains('study-no-buffer'));
   });
+  $('tool-undo')?.addEventListener('click', () => { undoLastEdit(); });
 
   document.querySelectorAll('[data-sync-btn]').forEach(b => b.addEventListener('click', () => syncAllNow({ silent: false })));
   document.querySelectorAll('[data-switch-user]').forEach(b => b.addEventListener('click', () => navigate('#users')));
@@ -7911,6 +8367,8 @@ function initEvents() {
       if (act === 'hl') { if (openHlCardId === qId) closeHighlightBar(); else openHighlightBar(card, qId); }
       else if (act === 'edit') { toggleInlineEdit(card); }
       else if (act === 'add-note') { startAddUserNote(card); }
+      else if (act === 'add-opt') { addChoiceInEditMode(card, qId); }
+      else if (act === 'del-opt') { deleteChoiceInEditMode(card, qId, Number(actBtn.dataset.optIdx)); }
       else if (act === 'delete-card') { deleteCardPermanently(card, qId); }
       else if (act === 'add-img') { toggleInlineEdit(card, true); pendingImgCard = card; $('inline-img-input').click(); }
       else if (act === 'elim-toggle') { card.classList.toggle('elim-mode'); actBtn.classList.toggle('active'); }
@@ -8144,9 +8602,18 @@ Ngôn ngữ đang xem: ${langLabel}`;
   });
 
   document.addEventListener('keydown', e => {
-    if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey)) return;
     if (!isOnStudyPage()) return;
     if (document.querySelector('.modal-overlay:not(.hidden)')) return;
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') {
+      const ae = document.activeElement;
+      const inEditable = ae && (ae.isContentEditable || ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
+      if (inEditable) return;
+      if (!editUndoStack.length) return;
+      e.preventDefault();
+      undoLastEdit();
+      return;
+    }
+    if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey)) return;
     const focusedCard = document.activeElement?.closest?.('.q-card[data-editing="1"]');
     const targets = focusedCard
       ? [focusedCard]
