@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Universal Quiz CD Reader v5.34</title>
+<title>Universal Quiz CD Reader v5.35</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -823,7 +823,7 @@ body.force-top-bar .right-rail.open { transform: translateX(0); }
 .rail-backdrop.open { display: block; }
 
 /* Cards */
-.q-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px 17px; margin-bottom: 14px; box-shadow: var(--shadow); scroll-margin-top: 94px; max-width: 100%; min-width: 0; }
+.q-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px 17px; margin-bottom: 14px; box-shadow: var(--shadow); scroll-margin-top: 94px; max-width: 100%; min-width: 0; contain: style; }
 .q-card.theory-card { background: var(--surface-2); border-left: 4px solid var(--primary); }
 .q-card.highlight-jump { outline: 2px solid var(--primary); }
 
@@ -1066,17 +1066,15 @@ body.mode-hide-opts .q-opts, body.mode-hide-opts .check-btn, body.mode-hide-opts
 .srs-bar { display: none; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); }
 .q-card.answered .srs-bar { display: flex; align-items: center; }
 
-/* Scoped Neumorphic SRS Rating Radio Control */
+/* Lightweight SRS Rating Radio Control (exact size & color code, zero GPU animations) */
 .srs-radio-inputs {
   position: relative;
   display: flex;
   flex-wrap: wrap;
   border-radius: 1rem;
-  background: linear-gradient(145deg, #e6e6e6, #ffffff);
+  background: #eceef2;
+  border: 1px solid var(--border);
   box-sizing: border-box;
-  box-shadow:
-    5px 5px 15px rgba(0, 0, 0, 0.15),
-    -5px -5px 15px rgba(255, 255, 255, 0.8);
   padding: 0.5rem;
   width: 300px;
   max-width: 100%;
@@ -1097,117 +1095,41 @@ body.mode-hide-opts .q-opts, body.mode-hide-opts .check-btn, body.mode-hide-opts
   align-items: center;
   justify-content: center;
   border-radius: 0.7rem;
-  border: none;
+  border: 1px solid var(--border);
   padding: 0.7rem 0;
   color: #2d3748;
   font-weight: 500;
   font-family: inherit;
-  background: linear-gradient(145deg, #ffffff, #e6e6e6);
-  box-shadow:
-    3px 3px 6px rgba(0, 0, 0, 0.1),
-    -3px -3px 6px rgba(255, 255, 255, 0.7);
-  transition: all 0.2s ease;
-  overflow: hidden;
+  background: #ffffff;
   user-select: none;
 }
 .srs-radio-inputs .srs-radio input:checked + .srs-name {
-  position: relative;
-  background: linear-gradient(145deg, #3b82f6, #2563eb);
+  background: #2563eb;
+  border-color: #1d4ed8;
   color: #ffffff;
   font-weight: 600;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-  box-shadow:
-    inset 2px 2px 5px rgba(0, 0, 0, 0.2),
-    inset -2px -2px 5px rgba(255, 255, 255, 0.1),
-    3px 3px 8px rgba(59, 130, 246, 0.3);
-  transform: translateY(2px);
-  overflow: visible;
-  animation: srs-select 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.srs-radio-inputs .srs-radio:hover .srs-name {
-  background: linear-gradient(145deg, #f0f0f0, #ffffff);
-  transform: translateY(-1px);
-  box-shadow:
-    4px 4px 8px rgba(0, 0, 0, 0.1),
-    -4px -4px 8px rgba(255, 255, 255, 0.8);
-}
-.srs-radio-inputs .srs-radio:hover input:checked + .srs-name {
-  background: linear-gradient(145deg, #3b82f6, #2563eb);
-  transform: translateY(1px);
-}
-.srs-radio-inputs .srs-radio .srs-name::before,
-.srs-radio-inputs .srs-radio .srs-name::after {
-  content: "";
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-.srs-radio-inputs .srs-radio .srs-name::before {
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(
-    circle at var(--x, 50%) var(--y, 50%),
-    rgba(255, 255, 255, 0.5) 0%,
-    transparent 50%
-  );
-  transition: opacity 0.3s;
-}
-.srs-radio-inputs .srs-radio input:checked + .srs-name::before {
-  animation: srs-ripple 0.8s ease-out;
-}
-.srs-radio-inputs .srs-radio input:checked + .srs-name::after {
-  inset: -2px;
-  border-radius: inherit;
-  background: linear-gradient(
-    45deg,
-    rgba(59, 130, 246, 0.5),
-    rgba(37, 99, 235, 0.5)
-  );
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 1;
-  animation: srs-border-glow 1.5s ease-in-out infinite alternate;
+@media (hover: hover) {
+  .srs-radio-inputs .srs-radio:hover .srs-name { background: #f3f4f6; }
+  .srs-radio-inputs .srs-radio:hover input:checked + .srs-name { background: #1d4ed8; }
 }
 body.dark .srs-radio-inputs {
-  background: linear-gradient(145deg, #1a1f29, #242b38);
-  box-shadow:
-    5px 5px 15px rgba(0, 0, 0, 0.45),
-    -4px -4px 12px rgba(255, 255, 255, 0.04);
+  background: #1a1f29;
+  border-color: var(--border);
 }
 body.dark .srs-radio-inputs .srs-radio .srs-name {
   color: #e5e7eb;
-  background: linear-gradient(145deg, #272f3d, #1d232e);
-  box-shadow:
-    3px 3px 6px rgba(0, 0, 0, 0.35),
-    -2px -2px 6px rgba(255, 255, 255, 0.04);
+  background: #252c39;
+  border-color: var(--border);
 }
-body.dark .srs-radio-inputs .srs-radio:hover .srs-name {
-  background: linear-gradient(145deg, #2d3646, #222834);
-  box-shadow:
-    4px 4px 8px rgba(0, 0, 0, 0.4),
-    -2px -2px 6px rgba(255, 255, 255, 0.05);
+@media (hover: hover) {
+  body.dark .srs-radio-inputs .srs-radio:hover .srs-name { background: #2d3646; }
 }
 body.dark .srs-radio-inputs .srs-radio input:checked + .srs-name,
 body.dark .srs-radio-inputs .srs-radio:hover input:checked + .srs-name {
-  background: linear-gradient(145deg, #3b82f6, #2563eb);
+  background: #2563eb;
+  border-color: #3b82f6;
   color: #ffffff;
-}
-@keyframes srs-select {
-  0% { transform: scale(0.95) translateY(2px); }
-  50% { transform: scale(1.05) translateY(-1px); }
-  100% { transform: scale(1) translateY(2px); }
-}
-@keyframes srs-ripple {
-  0% { opacity: 1; transform: scale(0.2); }
-  50% { opacity: 0.5; }
-  100% { opacity: 0; transform: scale(2.5); }
-}
-@keyframes srs-border-glow {
-  0% { opacity: 0.5; }
-  100% { opacity: 1; }
 }
 
 .card-footer { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); flex-wrap: wrap; }
@@ -2336,14 +2258,14 @@ body.dark .nb-trust-item { color: #FFFEF0; }
 
 <!-- ==================== PAGE 0: USER PICKER (NEOBRUTALISM) ==================== -->
 <section id="page-users" class="page">
-  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.34 · ĐỒNG BỘ TIẾN ĐỘ &amp; HIGHLIGHT ĐA THIẾT BỊ · BY HOÀNG &amp; THẠCH ANH</div>
+  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.35 · ĐỒNG BỘ TIẾN ĐỘ &amp; HIGHLIGHT ĐA THIẾT BỊ · BY HOÀNG &amp; THẠCH ANH</div>
   <header class="nb-nav">
     <div class="nb-nav-inner">
       <div class="nb-brand">
         <div class="nb-logo-mark">Q</div>
         <div>
           <span class="nb-brand-name">QUIZ CD READER</span>
-          <span class="nb-brand-ver">v5.34</span>
+          <span class="nb-brand-ver">v5.35</span>
         </div>
       </div>
       <div class="nb-nav-actions">
@@ -2419,21 +2341,21 @@ body.dark .nb-trust-item { color: #FFFEF0; }
   <footer class="nb-footer">
     <div class="nb-footer-inner">
       <div class="nb-footer-brand">UNIVERSAL QUIZ CD READER · HOÀNG &amp; THẠCH ANH</div>
-      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.34</div>
+      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.35</div>
     </div>
   </footer>
 </section>
 
 <!-- ==================== PAGE 1: LIBRARY (NEOBRUTALISM) ==================== -->
 <section id="page-library" class="page">
-  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.34 · KHO BỘ ĐỀ ONLINE &amp; THƯ VIỆN OFFLINE · BY HOÀNG &amp; THẠCH ANH</div>
+  <div class="nb-announce">UNIVERSAL QUIZ CD READER v5.35 · KHO BỘ ĐỀ ONLINE &amp; THƯ VIỆN OFFLINE · BY HOÀNG &amp; THẠCH ANH</div>
   <header class="nb-nav">
     <div class="nb-nav-inner">
       <div class="nb-brand">
         <div class="nb-logo-mark">Q</div>
         <div>
           <span class="nb-brand-name">QUIZ CD READER</span>
-          <span class="nb-brand-ver">v5.34</span>
+          <span class="nb-brand-ver">v5.35</span>
         </div>
       </div>
       <div class="nb-nav-actions">
@@ -2534,7 +2456,7 @@ body.dark .nb-trust-item { color: #FFFEF0; }
   <footer class="nb-footer">
     <div class="nb-footer-inner">
       <div class="nb-footer-brand">UNIVERSAL QUIZ CD READER · HOÀNG &amp; THẠCH ANH</div>
-      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.34</div>
+      <div class="nb-footer-meta">SUPABASE SYNC · OFFLINE PWA · v5.35</div>
     </div>
   </footer>
 </section>
@@ -3015,7 +2937,8 @@ const DB_NAME = 'N3ON_QuizCD_v5';
 const DB_VER = 2;
 const STORE_DECKS = 'decks';
 const STORE_MEDIA = 'media';
-const CHUNK_SIZE = 40;
+const FIRST_CHUNK_SIZE = 12;
+const CHUNK_SIZE = 16;
 const SRS_STEPS = [1, 3, 7, 14, 30];
 const HL_CLASSES = ['hl-y', 'hl-p', 'hl-b', 'hl-cloze'];
 const HM_WEEKS = 16;
@@ -3085,7 +3008,26 @@ let hmPageOffset = 0;
 const $ = id => document.getElementById(id);
 const cleanZws = s => String(s || '').replace(/\u200B/g, '');
 const normVN = s => cleanZws(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim();
-const stripHtml = html => { const d = document.createElement('div'); d.innerHTML = html || ''; return cleanZws(d.textContent || ''); };
+const _stripDiv = document.createElement('div');
+const stripHtml = html => {
+  if (!html) return '';
+  const str = String(html);
+  if (!str.includes('<')) return cleanZws(str);
+  _stripDiv.innerHTML = str;
+  const out = cleanZws(_stripDiv.textContent || '');
+  _stripDiv.textContent = '';
+  return out;
+};
+const _normPlainCache = new Map();
+function normPlainText(html) {
+  const key = String(html || '');
+  const hit = _normPlainCache.get(key);
+  if (hit !== undefined) return hit;
+  const val = normVN(stripHtml(key));
+  if (_normPlainCache.size >= 2000) _normPlainCache.clear();
+  _normPlainCache.set(key, val);
+  return val;
+}
 const escHtml = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const safeJsonScript = obj => JSON.stringify(obj).replace(/<\//g, '<\\/');
 const toast = msg => {
@@ -3257,8 +3199,8 @@ function stripSearchIndex(deck) {
   return clean;
 }
 function flushPendingProgSave() {
-  if (!currentDeck || !currentProg || activeMode === 'exam') return;
-  if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+  if (!currentDeck || !currentProg || !saveTimer) return;
+  clearTimeout(saveTimer); saveTimer = null;
   try { localStorage.setItem(progKey(currentDeck.meta.id), JSON.stringify(currentProg)); } catch {}
 }
 function scheduleSaveDeck() {
@@ -3284,6 +3226,7 @@ async function resolveMediaUrl(mid) {
   mediaUrlCache.set(mid, url); return url;
 }
 function wrapTablesInCard(cardEl) {
+  if (!cardEl.getElementsByTagName('table').length) return;
   cardEl.querySelectorAll('.editable-field table, .case-vignette table').forEach(tbl => {
     if (tbl.closest('.tbl-scroll') || !tbl.parentNode) return;
     const wrap = document.createElement('div');
@@ -3293,13 +3236,15 @@ function wrapTablesInCard(cardEl) {
   });
 }
 function hydrateCardImages(cardEl) {
-  cardEl.querySelectorAll('img[data-mid]').forEach(async img => {
-    if (!img.getAttribute('src')) {
-      const url = await resolveMediaUrl(img.dataset.mid);
-      if (url) img.src = url;
-      else if (img.dataset.cloudUrl) img.src = img.dataset.cloudUrl;
-    }
-  });
+  if (cardEl.getElementsByTagName('img').length) {
+    cardEl.querySelectorAll('img[data-mid]').forEach(async img => {
+      if (!img.getAttribute('src')) {
+        const url = await resolveMediaUrl(img.dataset.mid);
+        if (url) img.src = url;
+        else if (img.dataset.cloudUrl) img.src = img.dataset.cloudUrl;
+      }
+    });
+  }
   wrapTablesInCard(cardEl);
 }
 function stripBlobSrcs(html) {
@@ -3384,11 +3329,12 @@ function scheduleSaveProg(force = false) {
   if (activeMode === 'exam' && !force) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
+    saveTimer = null;
     try { localStorage.setItem(progKey(currentDeck.meta.id), JSON.stringify(currentProg)); }
     catch { toast('Lỗi lưu localStorage (đầy bộ nhớ)'); }
     markSyncDirty();
     scheduleBackgroundSync();
-  }, 220);
+  }, 450);
 }
 function recordDailyActivity(ok, isSrs = false) {
   if (!currentProg) return;
@@ -3516,21 +3462,34 @@ function renderHeatmap() {
   grid.innerHTML = ''; grid.appendChild(frag);
 }
 
+function buildSearchIndexItem(q) {
+  const parts = [q.q, q.html ? stripHtml(q.html) : ''];
+  if (q.opts) q.opts.forEach(o => parts.push(o.t));
+  if (q.notes) q.notes.forEach(n => parts.push(n));
+  if (q.vi) {
+    parts.push(q.vi.q);
+    if (q.vi.opts) q.vi.opts.forEach(o => parts.push(o.t));
+    if (q.vi.notes) q.vi.notes.forEach(n => parts.push(n));
+  }
+  return {
+    id: q.id, sec: String(q.sec), secs: q.secs ? q.secs.map(String) : [String(q.sec)],
+    text: normVN(parts.join(' ')), preview: (stripHtml(q.q) || stripHtml(q.html) || '').slice(0, 90)
+  };
+}
 function buildSearchIndex(deck) {
-  return deck.questions.map(q => {
-    const parts = [q.q, q.html ? stripHtml(q.html) : ''];
-    if (q.opts) q.opts.forEach(o => parts.push(o.t));
-    if (q.notes) q.notes.forEach(n => parts.push(n));
-    if (q.vi) {
-      parts.push(q.vi.q);
-      if (q.vi.opts) q.vi.opts.forEach(o => parts.push(o.t));
-      if (q.vi.notes) q.vi.notes.forEach(n => parts.push(n));
-    }
-    return {
-      id: q.id, sec: String(q.sec), secs: q.secs ? q.secs.map(String) : [String(q.sec)],
-      text: normVN(parts.join(' ')), preview: (stripHtml(q.q) || stripHtml(q.html) || '').slice(0, 90)
-    };
-  });
+  return deck.questions.map(buildSearchIndexItem);
+}
+function updateSearchIndexEntry(deck, qId, qObj = null) {
+  if (!deck) return;
+  if (!Array.isArray(deck._searchIndex)) { deck._searchIndex = buildSearchIndex(deck); return; }
+  const idx = deck._searchIndex.findIndex(it => it.id === qId);
+  if (!qObj) {
+    if (idx !== -1) deck._searchIndex.splice(idx, 1);
+    return;
+  }
+  const next = buildSearchIndexItem(qObj);
+  if (idx !== -1) deck._searchIndex[idx] = next;
+  else deck._searchIndex.push(next);
 }
 function validateDeckSchema(obj) {
   if (!obj || typeof obj !== 'object') return false;
@@ -4675,6 +4634,8 @@ async function handleRoute() {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   stopExamClock();
   hideFloatHighlightBar();
+  topicFilterGen++;
+  pendingTopicFilterFn = null;
   if (h.startsWith('#users') || !activeUser) {
     clearTimeout(syncTimer);
     updateSyncHamsterPopup(false);
@@ -5730,7 +5691,7 @@ async function deleteCardPermanently(cardEl, qId) {
   currentDeck._sharedEdits[qId] = { _deleted: true, _ts: Date.now() };
   currentDeck.questions = currentDeck.questions.filter(x => x.id !== qId);
   rebuildCurrentDeckMaps();
-  currentDeck._searchIndex = buildSearchIndex(currentDeck);
+  updateSearchIndexEntry(currentDeck, qId, null);
 
   // Clean up progress & transient session maps
   if (currentProg) {
@@ -5819,16 +5780,48 @@ function renderDashboard() {
   $('stage-total-lbl').textContent = `${mothers.length} STAGES`;
   $('topic-tree-actions').classList.toggle('hidden', !hasSubTopics);
 
+  // Single-pass O(N) topic statistics aggregation (no O(topics * questions) scans)
+  const rawSecToNodes = new Map();
+  const nodeStats = new Map();
+  const registerNode = node => {
+    nodeStats.set(node.id, { count: 0, answered: 0, correct: 0, totalAttempts: 0 });
+    const ids = node.sectionIds ? [...node.sectionIds] : [String(node.id)];
+    ids.forEach(sid => {
+      const k = String(sid);
+      let arr = rawSecToNodes.get(k);
+      if (!arr) { arr = []; rawSecToNodes.set(k, arr); }
+      arr.push(node.id);
+    });
+  };
+  mothers.forEach(m => { registerNode(m); m.children.forEach(registerNode); });
+  currentDeck.questions.forEach(q => {
+    if (q.type === 'theory') return;
+    const qSecs = Array.isArray(q.secs) && q.secs.length ? q.secs : [String(q.sec)];
+    const a = currentProg.answers[q.id];
+    const hitNodes = qSecs.length > 1 ? new Set() : null;
+    for (let i = 0; i < qSecs.length; i++) {
+      const targets = rawSecToNodes.get(String(qSecs[i]));
+      if (!targets) continue;
+      for (let j = 0; j < targets.length; j++) {
+        const nid = targets[j];
+        if (hitNodes) {
+          if (hitNodes.has(nid)) continue;
+          hitNodes.add(nid);
+        }
+        const st = nodeStats.get(nid);
+        st.count++;
+        if (a) { st.answered++; if (a.ok) st.correct++; st.totalAttempts += (a.attempts || 1); }
+      }
+    }
+  });
   const calcStats = node => {
-    const qs = currentDeck.questions.filter(q => q.type !== 'theory' && questionInSection(q, node.id));
-    const total = qs.length || 1;
-    let answered = 0, correct = 0, totalAttempts = 0;
-    qs.forEach(q => { const a = currentProg.answers[q.id]; if (a) { answered++; if (a.ok) correct++; totalAttempts += (a.attempts || 1); } });
+    const st = nodeStats.get(node.id) || { count: 0, answered: 0, correct: 0, totalAttempts: 0 };
+    const total = st.count || 1;
     return {
-      count: qs.length,
-      pctDone: Math.round((answered / total) * 100),
-      pctOk: answered ? Math.round((correct / answered) * 100) : 0,
-      avgRep: answered ? (totalAttempts / answered).toFixed(1) : '0.0'
+      count: st.count,
+      pctDone: Math.round((st.answered / total) * 100),
+      pctOk: st.answered ? Math.round((st.correct / st.answered) * 100) : 0,
+      avgRep: st.answered ? (st.totalAttempts / st.answered).toFixed(1) : '0.0'
     };
   };
 
@@ -6076,7 +6069,21 @@ function startExamMode() {
   navigate('#exam');
 }
 
-function getQuestionFilterFacets(q, activeNode) {
+const FACET_NOISE_KEYS = new Set(['confidence', 'score', 'reason', 'reasoning', 'rationale', 'explanation', 'id', 'model', 'prompt', 'raw', 'notes', 'timestamp', '_ts', 'ts', 'createdat', 'updatedat', 'date', 'time']);
+const FACET_EXTRA_TOP_KEYS = ['tags', 'tag', 'topics', 'topic', 'subtopics', 'subtopic', 'categories', 'category', 'system', 'systems', 'organ', 'organs', 'domain', 'domains', 'subject', 'subjects', 'chapter', 'chapters', 'module', 'modules', 'unit', 'units', 'group', 'groups', 'difficulty', 'level', 'bloom', 'skill', 'skills', 'specialty', 'label', 'labels', 'keywords'];
+const FACET_PATH_KEYS = new Set(['hierarchy', 'path', 'levels', 'breadcrumb', 'breadcrumbs']);
+let topicFilterGen = 0;
+let pendingTopicFilterFn = null;
+
+function flushPendingTopicFilterMenu() {
+  if (pendingTopicFilterFn) {
+    const fn = pendingTopicFilterFn;
+    pendingTopicFilterFn = null;
+    fn();
+  }
+}
+
+function getQuestionFilterFacets(q, activeNode, secNameMap = null) {
   const facets = [];
   if (!q || q.type === 'theory') return facets;
   const qSecs = Array.isArray(q.secs) && q.secs.length ? q.secs.map(String) : [String(q.sec)];
@@ -6093,23 +6100,21 @@ function getQuestionFilterFacets(q, activeNode) {
       if (seenS.has(sid)) return;
       seenS.add(sid);
       const node = currentDeckTree?.nodeById?.get(sid);
-      const secObj = currentDeck?.sections?.find(s => String(s.id) === sid);
-      const lbl = node ? (node.parentId ? `${currentDeckTree.nodeById.get(node.parentId)?.name || ''} › ${node.name}` : node.name) : (secObj?.name || sid);
+      const lbl = node
+        ? (node.parentId ? `${currentDeckTree.nodeById.get(node.parentId)?.name || ''} › ${node.name}` : node.name)
+        : (secNameMap ? (secNameMap.get(sid) || sid) : (currentDeck?.sections?.find(s => String(s.id) === sid)?.name || sid));
       secVals.push({ key: sid, label: lbl });
     });
     if (secVals.length) facets.push({ groupId: 'sub', groupLabel: 'Chủ đề', values: secVals });
   }
 
-  const NOISE_KEYS = new Set(['confidence', 'score', 'reason', 'reasoning', 'rationale', 'explanation', 'id', 'model', 'prompt', 'raw', 'notes', 'timestamp', '_ts', 'ts', 'createdat', 'updatedat', 'date', 'time']);
-  const EXTRA_TOP_KEYS = ['tags', 'tag', 'topics', 'topic', 'subtopics', 'subtopic', 'categories', 'category', 'system', 'systems', 'organ', 'organs', 'domain', 'domains', 'subject', 'subjects', 'chapter', 'chapters', 'module', 'modules', 'unit', 'units', 'group', 'groups', 'difficulty', 'level', 'bloom', 'skill', 'skills', 'specialty', 'label', 'labels', 'keywords'];
-  const PATH_KEYS = new Set(['hierarchy', 'path', 'levels', 'breadcrumb', 'breadcrumbs']);
-
   if (q.classification && typeof q.classification === 'object') {
     Object.keys(q.classification).forEach(k => {
-      if (NOISE_KEYS.has(k.toLowerCase())) return;
+      const kl = k.toLowerCase();
+      if (FACET_NOISE_KEYS.has(kl)) return;
       const v = q.classification[k];
       let list = [];
-      if (PATH_KEYS.has(k.toLowerCase()) && Array.isArray(v)) {
+      if (FACET_PATH_KEYS.has(kl) && Array.isArray(v)) {
         const joined = v.map(x => cleanZws(String(x || '')).trim()).filter(Boolean).join(' › ');
         if (joined) list = [joined];
       } else {
@@ -6125,7 +6130,7 @@ function getQuestionFilterFacets(q, activeNode) {
     });
   }
 
-  EXTRA_TOP_KEYS.forEach(k => {
+  FACET_EXTRA_TOP_KEYS.forEach(k => {
     if (q[k] === undefined) return;
     const list = toTagList(q[k]);
     if (list.length) {
@@ -6147,11 +6152,13 @@ function syncTopicFilterBtnLabel() {
 }
 
 function populateTopicFilterMenu(baseList, activeNode) {
+  const secNameMap = new Map();
+  (currentDeck?.sections || []).forEach(s => secNameMap.set(String(s.id), s.name));
   const groupOrder = [];
   const groupsMap = new Map();
   const nonTheory = baseList.filter(q => q.type !== 'theory');
   nonTheory.forEach(q => {
-    const facets = getQuestionFilterFacets(q, activeNode);
+    const facets = getQuestionFilterFacets(q, activeNode, secNameMap);
     facets.forEach(f => {
       let g = groupsMap.get(f.groupId);
       if (!g) { g = { id: f.groupId, label: f.groupLabel, items: new Map() }; groupsMap.set(f.groupId, g); groupOrder.push(g); }
@@ -6267,8 +6274,17 @@ function renderStudyPage() {
       list = sortBilingual(currentDeck.questions.filter(q => questionInSection(q, sec.id)));
     }
   }
-  populateTopicFilterMenu(list, activeNode);
+  // Render cards FIRST for instant visual paint, then populate topic-filter menu asynchronously
   applyFiltersAndRender(list, activeNode);
+  const myTfg = ++topicFilterGen;
+  const runPopulate = () => {
+    if (myTfg !== topicFilterGen) return;
+    pendingTopicFilterFn = null;
+    populateTopicFilterMenu(list, activeNode);
+  };
+  pendingTopicFilterFn = runPopulate;
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(runPopulate, { timeout: 250 });
+  else setTimeout(runPopulate, 16);
 }
 
 function getEffectiveQuestion(q) {
@@ -6278,16 +6294,16 @@ function getEffectiveQuestion(q) {
   const hl = currentProg?.highlights?.[q.id];
   if (!hl) return base;
   if (base.type === 'theory') {
-    if (hl.html && normVN(stripHtml(hl.html)) === normVN(stripHtml(base.html || ''))) base.html = hl.html;
+    if (hl.html && normPlainText(hl.html) === normPlainText(base.html || '')) base.html = hl.html;
   } else {
-    if (hl.q && normVN(stripHtml(hl.q)) === normVN(stripHtml(base.q || ''))) base.q = hl.q;
-    if (Array.isArray(hl.notes) && hl.notes[0] && normVN(stripHtml(hl.notes[0])) === normVN(stripHtml((base.notes || []).filter(Boolean).join('\n')))) {
+    if (hl.q && normPlainText(hl.q) === normPlainText(base.q || '')) base.q = hl.q;
+    if (Array.isArray(hl.notes) && hl.notes[0] && normPlainText(hl.notes[0]) === normPlainText((base.notes || []).filter(Boolean).join('\n'))) {
       base.notes = hl.notes;
     }
     if (Array.isArray(hl.opts) && Array.isArray(base.opts) && hl.opts.length === base.opts.length) {
       base.opts = base.opts.map((o, i) => {
         const ho = hl.opts[i];
-        return (ho && typeof ho.t === 'string' && normVN(stripHtml(ho.t)) === normVN(stripHtml(o?.t || ''))) ? { t: ho.t } : o;
+        return (ho && typeof ho.t === 'string' && normPlainText(ho.t) === normPlainText(o?.t || '')) ? { t: ho.t } : o;
       });
     }
   }
@@ -6363,15 +6379,15 @@ function applyFiltersAndRender(sourceList, activeNode = null) {
   closeHighlightBar();
   if (chunkObserver) chunkObserver.disconnect();
   if (hlObserver) hlObserver.disconnect();
-  const useChunking = (activeMode === 'exam' && list.length > 60) || list.length > 100;
+  const useChunking = renderedUnits.length > FIRST_CHUNK_SIZE || list.length > FIRST_CHUNK_SIZE;
   if (useChunking) {
-    renderNextChunk();
+    renderNextChunk(FIRST_CHUNK_SIZE);
     chunkObserver = new IntersectionObserver(entries => {
       if (entries[0].isIntersecting && renderedOffset < renderedUnits.length) {
-        renderNextChunk();
+        renderNextChunk(CHUNK_SIZE);
         ensureChunksFillViewport(myGen);
       }
-    }, { rootMargin: '400px' });
+    }, { rootMargin: '600px' });
     chunkObserver.observe($('chunk-sentinel'));
     ensureChunksFillViewport(myGen);
   } else {
@@ -6388,17 +6404,17 @@ function ensureChunksFillViewport(gen) {
     const sentinel = $('chunk-sentinel');
     if (!sentinel) return;
     const rect = sentinel.getBoundingClientRect();
-    if (rect.height > 0 && rect.top <= window.innerHeight + 400) {
-      renderNextChunk();
+    if (rect.height > 0 && rect.top <= window.innerHeight + 600) {
+      renderNextChunk(CHUNK_SIZE);
       ensureChunksFillViewport(gen);
     }
   });
 }
 
-function renderNextChunk() {
+function renderNextChunk(limit = CHUNK_SIZE) {
   const start = renderedOffset;
   let end = start, cardsAdded = 0;
-  while (end < renderedUnits.length && (cardsAdded === 0 || cardsAdded < CHUNK_SIZE)) {
+  while (end < renderedUnits.length && (cardsAdded === 0 || cardsAdded < limit)) {
     const u = renderedUnits[end];
     cardsAdded += u.type === 'case' ? (u.questions.length + (u.caseQ ? 1 : 0)) : 1;
     end++;
@@ -6557,7 +6573,7 @@ function buildCardElement(rawQ, listIdx, opts = {}) {
     ${optsHtml}
     <div class="q-notes editable-field" data-field="notes">${notesText || '<em>Không có giải thích</em>'}${renderFigureImgs(q.explanationImages)}</div>
     <div class="edit-exit-hint">Ctrl Enter để kết thúc chỉnh sửa</div>
-    ${activeMode === 'srs' ? (() => {
+    ${(activeMode === 'srs' && ans) ? (() => {
       const curRate = srsState?.ratings.get(q.id) || 'again';
       return `
       <div class="srs-bar">
@@ -6990,7 +7006,7 @@ async function undoLastEdit() {
       currentDeck.questions.splice(idx, 0, restoredQ);
     }
     rebuildCurrentDeckMaps();
-    currentDeck._searchIndex = buildSearchIndex(currentDeck);
+    updateSearchIndexEntry(currentDeck, qId, restoredQ);
     currentDeck._sharedEdits[qId] = buildSharedPatchFromQuestion(restoredQ, now);
     restoreActiveAnswerAndElims(qId, entry.prevAns, entry.prevElims);
     if (currentProg) {
@@ -7029,7 +7045,7 @@ async function undoLastEdit() {
     else delete currentProg.highlights[qId];
   }
   shuffledOptOrders.delete(qId);
-  currentDeck._searchIndex = buildSearchIndex(currentDeck);
+  updateSearchIndexEntry(currentDeck, qId, orig);
   scheduleSaveDeck();
   scheduleSaveProg(true);
   markSyncDirty();
@@ -8462,6 +8478,7 @@ function initEvents() {
   $('filter-clear-btn').addEventListener('click', () => { activeFilters.clear(); syncFilterCheckboxes(); $('filter-drop-menu').classList.add('hidden'); renderStudyPage(); });
 
   $('topic-filter-drop-btn').addEventListener('click', () => {
+    flushPendingTopicFilterMenu();
     $('filter-drop-menu').classList.add('hidden');
     $('topic-filter-drop-menu').classList.toggle('hidden');
   });
@@ -8945,6 +8962,10 @@ function commitAnswer(qId, chosen, presetOk = false, usePresetOk = false) {
   refreshSingleCard(qId);
 }
 
+window.addEventListener('pagehide', () => { flushPendingProgSave(); flushPendingDeckSave(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { flushPendingProgSave(); flushPendingDeckSave(); }
+});
 window.addEventListener('hashchange', handleRoute);
 (async function boot() {
   await openDB();
