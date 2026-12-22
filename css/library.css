@@ -1,0 +1,63 @@
+/* === [css/library.css] Base Page 1 Library rules (source L403-L465) === */
+/* ==================== PAGE 1: LIBRARY (SIMPLE DEFAULT) ==================== */
+#page-library { max-width: 900px; margin: 0 auto; padding: 24px 16px 64px; }
+.lib-header {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 10px; margin-bottom: 20px;
+}
+.lib-brand { display: flex; align-items: center; gap: 10px; }
+.retro-badge {
+  display: none;
+  background: var(--retro-accent); color: #181c24;
+  border: 2px solid var(--brutal-border); box-shadow: var(--brutal-shadow-sm);
+  padding: 2px 8px; border-radius: 5px; font-size: 11px; font-weight: 800;
+}
+.lib-header h1 { margin: 0; font-size: 21px; font-weight: 700; }
+
+.floppy-drop {
+  position: relative; background: var(--surface);
+  border: 2px dashed var(--border); border-radius: 12px;
+  padding: 26px 20px; text-align: center; transition: border-color .15s, background .15s;
+}
+.floppy-drop.dragover { border-color: var(--primary); background: var(--primary-soft); }
+.floppy-shutter-bar {
+  display: none; align-items: center; gap: 8px;
+  background: var(--surface-2); border: 2px solid var(--brutal-border);
+  border-radius: 6px; padding: 4px 12px; margin-bottom: 10px;
+  font-size: 12px; font-weight: 700; color: var(--text-muted);
+}
+.floppy-shutter-slot { width: 28px; height: 10px; background: var(--brutal-border); border-radius: 2px; }
+.floppy-drop p { margin: 8px 0 12px; color: var(--text-muted); font-size: 13.5px; }
+
+.paste-box {
+  margin-top: 16px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+}
+.paste-box textarea {
+  width: 100%; height: 104px; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--bg); padding: 10px; font-size: 13px; resize: vertical;
+}
+.error-banner {
+  margin-top: 12px; padding: 10px 14px; border-radius: 8px;
+  background: var(--err-soft); color: var(--err); font-weight: 700; font-size: 13.5px;
+}
+.lib-sec-head { display: flex; justify-content: space-between; align-items: center; margin: 24px 0 12px; gap: 8px; flex-wrap: wrap; }
+.lib-sec-head h3 { margin: 0; font-size: 16px; }
+.deck-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; }
+
+.floppy-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+/* Hidden in Simple UI (v5.4 clean card), shown only in Retro UI */
+.floppy-top-strip {
+  display: none; justify-content: space-between; align-items: center;
+  background: var(--surface-2); border-bottom: 2px solid var(--brutal-border);
+  padding: 6px 12px; font-size: 11px; font-weight: 700; color: var(--text-muted);
+}
+.floppy-metal { width: 30px; height: 10px; background: var(--brutal-border); border-radius: 2px; margin-right: 18px; }
+.floppy-label-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.floppy-card h3 { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.floppy-card .meta { font-size: 12.5px; color: var(--text-muted); }
+.floppy-card .actions { display: flex; gap: 6px; margin-top: auto; flex-wrap: wrap; padding-top: 4px; }
