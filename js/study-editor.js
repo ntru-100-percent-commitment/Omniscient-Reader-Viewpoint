@@ -1,5 +1,5 @@
 /* === [js/study-editor.js — Highlighter, float bar, undo stack, Pell toolbar & inline card editor] === */
-import { HL_CLASSES, MAX_UNDO_STEPS, UNDO_SESSION_KEY } from './config.js';
+import { DEVICE_ID, HL_CLASSES, MAX_UNDO_STEPS, UNDO_SESSION_KEY } from './config.js';
 import { state, caches, appHooks } from './state.js';
 import { $, cleanZws, toast, showConfirmDialog, deepCloneSafe } from './utils.js';
 import { updateSearchIndexEntry } from './parser.js';
