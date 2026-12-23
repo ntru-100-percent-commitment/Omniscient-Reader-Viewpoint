@@ -105,7 +105,7 @@ function renderDashboard() {
   const srsUsed = getSrsDailyUsed(state.currentProg);
   $('srs-due-num').textContent = dueSrsCount;
   if ($('dash-srs-sub')) {
-    $('dash-srs-sub').textContent = `${srsUsed}/${globalPlan.srsDailyBudget} today`;
+    $('dash-srs-sub').textContent = `${srsUsed}/${plan.srsDailyBudget} today`;
   }
   if ($('kg-due-num')) $('kg-due-num').textContent = agg.kgCount;
   const dashKgSub = $('dash-kg-sub');
@@ -326,11 +326,13 @@ function startSrsMode() {
   clearVirtualSession();
   const allDueIds = getDueSrsIdsSorted(state.currentDeck, state.currentProg);
   if (!allDueIds.length) { toast('Không có câu Memory failure nào đến hạn hôm nay'); return; }
-  const plan = loadStudyPlan();
+  const effPlan = resolveDeckPlan(loadStudyPlan(), state.currentProg?.deckPlan);
+  const budget = Math.max(1, Number(effPlan.srsDailyBudget) || 80);
   const usedToday = getSrsDailyUsed(state.currentProg);
-  const remaining = Math.max(0, plan.srsDailyBudget - usedToday);
-  const sessionCap = remaining > 0 ? remaining : plan.srsDailyBudget;
+  const remaining = Math.max(0, budget - usedToday);
+  const sessionCap = remaining > 0 ? remaining : budget;
   const pickedIds = allDueIds.slice(0, sessionCap);
+  const backlogItems = allDueIds.slice(sessionCap);
   const qById = new Map(state.currentDeck.questions.map(q => [q.id, q]));
   const questions = pickedIds.map(id => qById.get(id)).filter(Boolean);
   if (!questions.length) { toast('Không có câu Memory failure nào đến hạn hôm nay'); return; }
@@ -342,9 +344,15 @@ function startSrsMode() {
   state.srsState = {
     questions,
     totalDue: allDueIds.length,
+    budget,
+    returnHash: '#dashboard',
+    backlogItems,
     answers: new Map(),
     elims: new Map(),
-    ratings: new Map()
+    ratings: new Map(),
+    manualRatings: new Set(),
+    completionShownForCount: -1,
+    quotaPopupShown: remaining === 0
   };
   appHooks.navigate('#study');
 }

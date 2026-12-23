@@ -52,6 +52,7 @@ body.study-no-buffer .right-rail { border-right: none; }
 .switch-group { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
 .pill-switch { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; border-radius: 999px; font-weight: 600; border: 1px solid var(--border); background: var(--surface); }
 .pill-switch.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+.pill-switch-full { grid-column: 1 / -1; }
 
 .search-wrap { position: relative; display: flex; flex-direction: column; gap: 5px; }
 .search-input-row { display: flex; gap: 4px; }

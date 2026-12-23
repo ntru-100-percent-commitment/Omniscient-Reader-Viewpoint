@@ -3,11 +3,12 @@ import { FIRST_CHUNK_SIZE, CHUNK_SIZE, FACET_NOISE_KEYS, FACET_EXTRA_TOP_KEYS, F
 import { state, caches, appHooks } from './state.js';
 import { $, cleanZws, normVN, stripHtml, normPlainText, escHtml, toast, shuffleArray, sortBilingual } from './utils.js';
 import { getDeckTopicTree, toTagList, questionInSection } from './parser.js';
-import { idbGetAllDecks, hydrateCardImages, scheduleSaveProg, flushPendingProgSave, recordDailyActivity, getDueSrsIdsSorted, incrementSrsDaily } from './storage.js';
+import { idbGetAllDecks, hydrateCardImages, scheduleSaveProg, flushPendingProgSave, recordDailyActivity, getDueSrsIdsSorted, incrementSrsDaily, getSrsDailyUsed, getGlobalSrsDailyUsed } from './storage.js';
 import { selectDeck } from './ingest.js';
-import { loadStudyPlan } from './plan.js';
+import { loadStudyPlan, resolveDeckPlan } from './plan.js';
+import { getStudyDayKey } from './clock.js';
 import { RATING_META, previewFsrsRatings, rateFsrsCard } from './fsrs.js';
-import { isVirtualSession, getVirtualMeta, flushVirtualSessionToOriginDecks, clearVirtualSession, recordVirtualDailyActivity, recordVirtualSrsDaily, gradeReCardCold } from './virtual-session.js';
+import { isVirtualSession, makeVirtualKey, getVirtualMeta, flushVirtualSessionToOriginDecks, clearVirtualSession, recordVirtualDailyActivity, recordVirtualSrsDaily, gradeReCardCold, collectGlobalDueSrsCandidates, appendVirtualSrsItems, restartGlobalFsrsSessionWithStillDue } from './virtual-session.js';
 import { saveExamDraft, clearExamDraft, buildExamAttemptRecord, normalizeExamHistory } from './mock-history.js';
 
 const RATING_NUM_TO_KEY = { 1: 'again', 2: 'hard', 3: 'good', 4: 'easy' };
@@ -70,6 +71,43 @@ function setStudyModeStatus(text) {
     wrap.appendChild(statusEl);
   }
   if (statusEl) statusEl.textContent = text || '';
+}
+
+function applyCardLanguageDOM(cardEl, rawQ, useVi) {
+  if (!cardEl || !rawQ || !rawQ.vi) return;
+  const eq = getEffectiveQuestion(rawQ);
+  const langBtn = cardEl.querySelector('[data-act="lang"]');
+  if (langBtn) {
+    langBtn.dataset.lang = useVi ? 'vi' : 'primary';
+    langBtn.classList.toggle('active', Boolean(useVi));
+  }
+  const qEl = cardEl.querySelector('[data-field="q"]');
+  if (qEl) qEl.innerHTML = useVi ? (rawQ.vi.q || eq.q || '') : (eq.q || '');
+  const eqOpts = eq.opts || [];
+  const viOpts = Array.isArray(rawQ.vi.opts) && rawQ.vi.opts.length === eqOpts.length ? rawQ.vi.opts : null;
+  const srcOpts = (useVi && viOpts) ? viOpts : eqOpts;
+  srcOpts.forEach((o, i) => {
+    const oe = cardEl.querySelector(`[data-field="opt-${i}"]`);
+    if (oe) oe.innerHTML = o.t;
+  });
+  const nEl = cardEl.querySelector('[data-field="notes"]');
+  if (nEl) {
+    const viNotes = Array.isArray(rawQ.vi.notes) ? rawQ.vi.notes.filter(Boolean).join('\n') : '';
+    const enNotes = (eq.notes || []).filter(Boolean).join('\n');
+    const txt = (useVi && viNotes) ? viNotes : enNotes;
+    nEl.innerHTML = (txt || '<em>Không có giải thích</em>') + renderFigureImgs(eq.explanationImages);
+  }
+  hydrateCardImages(cardEl);
+}
+
+function updateSrsStudyTitle() {
+  if (state.activeMode !== 'srs' || !state.srsState) return;
+  const shownCount = state.srsState.questions.length;
+  const totalDue = Number(state.srsState.totalDue) || shownCount;
+  const prefix = isVirtualSession() ? 'SRS toàn bộ môn' : 'Ôn SRS';
+  $('study-title').textContent = totalDue > shownCount
+    ? `${prefix} · ${shownCount}/${totalDue} thẻ`
+    : `${prefix} · ${shownCount} thẻ`;
 }
 
 function getActiveAnswer(qId) {
@@ -394,23 +432,24 @@ function renderStudyPage() {
     if (!state.srsState) {
       caches.srsSessionBase.clear();
       caches.srsSessionCounted.clear();
+      const effPlan = resolveDeckPlan(loadStudyPlan(), state.currentProg?.deckPlan);
       const dueIds = getDueSrsIdsSorted(state.currentDeck, state.currentProg);
       const qById = new Map(state.currentDeck.questions.map(q => [q.id, q]));
       state.srsState = {
         questions: dueIds.map(id => qById.get(id)).filter(Boolean),
         totalDue: dueIds.length,
+        budget: Math.max(1, Number(effPlan.srsDailyBudget) || 80),
+        returnHash: '#dashboard',
+        backlogItems: [],
         answers: new Map(),
         elims: new Map(),
         ratings: new Map(),
-        manualRatings: new Set()
+        manualRatings: new Set(),
+        completionShownForCount: -1,
+        quotaPopupShown: false
       };
     }
-    const shownCount = state.srsState.questions.length;
-    const totalDue = Number(state.srsState.totalDue) || shownCount;
-    const prefix = isVirtualSession() ? 'SRS toàn bộ môn' : 'Ôn SRS';
-    $('study-title').textContent = totalDue > shownCount
-      ? `${prefix} · ${shownCount}/${totalDue} thẻ`
-      : `${prefix} · ${shownCount} thẻ`;
+    updateSrsStudyTitle();
     setStudyModeStatus(isVirtualSession() ? 'Ưu tiên dễ quên nhất' : 'FSRS · Tự chấm Good / Again');
     list = state.srsState.questions;
   } else if (state.activeMode === 'study' && state.weakDrillScope && state.weakDrillScope.size > 0) {
@@ -478,7 +517,7 @@ function getEffectiveQuestion(q) {
   return base;
 }
 
-function buildRenderUnits(list) {
+function buildRenderUnits(list, initialCaseCounter = 0) {
   const rawUnits = [];
   const seenCases = new Map();
   for (const q of list) {
@@ -504,7 +543,7 @@ function buildRenderUnits(list) {
       rawUnits.push({ type: 'card', q });
     }
   }
-  let caseCounter = 0;
+  let caseCounter = initialCaseCounter;
   return rawUnits.map(u => {
     if (u.type === 'case' && u.questions.length === 0) {
       return u.caseQ ? { type: 'card', q: u.caseQ } : null;
@@ -512,6 +551,21 @@ function buildRenderUnits(list) {
     if (u.type === 'case') u.caseNum = ++caseCounter;
     return u;
   }).filter(Boolean);
+}
+
+function attachChunkObserverIfNeeded(myGen) {
+  if (state.chunkObserver) state.chunkObserver.disconnect();
+  if (state.renderedOffset >= state.renderedUnits.length) return;
+  const sentinel = $('chunk-sentinel');
+  if (!sentinel) return;
+  state.chunkObserver = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting && state.renderedOffset < state.renderedUnits.length) {
+      renderNextChunk(CHUNK_SIZE);
+      ensureChunksFillViewport(myGen);
+    }
+  }, { rootMargin: '600px' });
+  state.chunkObserver.observe(sentinel);
+  ensureChunksFillViewport(myGen);
 }
 
 function applyFiltersAndRender(sourceList, activeNode = null) {
@@ -550,14 +604,7 @@ function applyFiltersAndRender(sourceList, activeNode = null) {
   const useChunking = state.renderedUnits.length > FIRST_CHUNK_SIZE || list.length > FIRST_CHUNK_SIZE;
   if (useChunking) {
     renderNextChunk(FIRST_CHUNK_SIZE);
-    state.chunkObserver = new IntersectionObserver(entries => {
-      if (entries[0].isIntersecting && state.renderedOffset < state.renderedUnits.length) {
-        renderNextChunk(CHUNK_SIZE);
-        ensureChunksFillViewport(myGen);
-      }
-    }, { rootMargin: '600px' });
-    state.chunkObserver.observe($('chunk-sentinel'));
-    ensureChunksFillViewport(myGen);
+    attachChunkObserverIfNeeded(myGen);
   } else {
     renderUnitSlice(0, state.renderedUnits.length);
     state.renderedOffset = state.renderedUnits.length;
@@ -678,6 +725,10 @@ function buildCardElement(rawQ, listIdx, opts = {}) {
   const ans = getActiveAnswer(q.id);
   const elims = getActiveElims(q.id), tag = state.currentProg.tags[q.id] || '', srs = state.currentProg.srs[q.id];
   const isBilingual = !!q.vi, isMultiTF = q.type === 'tf' && Array.isArray(q.tfAnswers) && q.tfAnswers.length > 0;
+  const langOverride = caches.cardLangOverrides.get(q.id);
+  const useVi = Boolean(isBilingual && (langOverride !== undefined ? langOverride === 'vi' : state.defaultLangVi));
+  const dispOpts = (useVi && Array.isArray(q.vi.opts) && q.vi.opts.length === (q.opts || []).length) ? q.vi.opts : (q.opts || []);
+  const dispStem = (useVi && q.vi.q) ? q.vi.q : (q.q || '');
   if (ans) card.classList.add('answered');
 
   let optsHtml = '';
@@ -686,11 +737,12 @@ function buildCardElement(rawQ, listIdx, opts = {}) {
       const corVal = !!q.tfAnswers[idx], chosenVal = ans ? ans.chosen?.[idx] : undefined;
       const tCls = ans ? (corVal ? 'tf-ok' : (chosenVal === true ? 'tf-err' : '')) : '';
       const fCls = ans ? (!corVal ? 'tf-ok' : (chosenVal === false ? 'tf-err' : '')) : '';
+      const optTxt = (dispOpts[idx] && dispOpts[idx].t !== undefined) ? dispOpts[idx].t : o.t;
       return `
         <div class="tf-row${corVal ? ' tf-edit-true' : ''}" data-tf-row="${idx}">
           <input type="checkbox" class="opt-cor-cb" data-cor-tf="${idx}" ${corVal ? 'checked' : ''} title="Đánh dấu ý này là Đúng">
           <span class="opt-letter">${String.fromCharCode(65 + idx)}.</span>
-          <div class="opt-text editable-field" data-field="opt-${idx}">${o.t}</div>
+          <div class="opt-text editable-field" data-field="opt-${idx}">${optTxt}</div>
           <div class="tf-btns">
             <button data-tf-pick="${idx}" data-tf-val="1" data-tf-cor="${corVal ? '1' : '0'}" class="${tCls}">Đ</button>
             <button data-tf-pick="${idx}" data-tf-val="0" data-tf-cor="${!corVal ? '1' : '0'}" class="${fCls}">S</button>
@@ -700,7 +752,7 @@ function buildCardElement(rawQ, listIdx, opts = {}) {
       `;
     }).join('') + `<button class="opt-add-btn" data-act="add-opt">+ Thêm phương án (${String.fromCharCode(65 + (q.opts?.length || 0))})</button></div>` + (!ans ? `<button class="primary check-btn" data-act="check-tf">Kiểm tra</button>` : '');
   } else if (q.type === 'mc' || q.type === 'tf') {
-    const opts = q.type === 'tf' ? [{ t: 'ĐÚNG' }, { t: 'SAI' }] : (q.opts || []);
+    const opts = q.type === 'tf' ? [{ t: 'ĐÚNG' }, { t: 'SAI' }] : dispOpts;
     const corSet = new Set(q.type === 'tf'
       ? [String(q.correct?.[0]).toUpperCase() === 'ĐÚNG' || q.correct?.[0] === 0 ? 0 : 1]
       : (q.correct || []).map(Number));
@@ -750,7 +802,8 @@ function buildCardElement(rawQ, listIdx, opts = {}) {
     optsHtml = `<button class="short-reveal-btn" data-act="reveal-short">Hiện đáp án</button>`;
   }
 
-  const notesText = (q.notes || []).filter(Boolean).join('\n');
+  const viNotesText = (useVi && Array.isArray(q.vi.notes)) ? q.vi.notes.filter(Boolean).join('\n') : '';
+  const notesText = viNotesText || (q.notes || []).filter(Boolean).join('\n');
   const repBadge = (tag === 'mf' && srs) ? ` (${srs.reps || 0})` : '';
   const vMeta = isVirtualSession() ? getVirtualMeta(q.id) : null;
   const triageOriginDeck = vMeta ? state.virtualSession?.originDecks?.get(vMeta.deckId) : state.currentDeck;
@@ -864,10 +917,10 @@ function buildCardElement(rawQ, listIdx, opts = {}) {
         <button data-act="edit" title="Sửa trực tiếp">Edit</button><button data-act="delete-card" class="btn-del-card" title="Xóa thẻ này khỏi bộ đề">Xóa</button>
         <button data-act="elim-toggle" title="Chế độ gạch bỏ"><s>ABCD</s></button>
         ${canShuffle ? `<button data-act="card-shuffle" class="${isShuffled ? 'active' : ''}" title="${escHtml(getCardShuffleTitle(q, isShuffled))}">🔀</button>` : ''}
-        ${isBilingual ? `<button data-act="lang" data-lang="primary">EN/VI</button>` : ''}
+        ${isBilingual ? `<button data-act="lang" data-lang="${useVi ? 'vi' : 'primary'}" class="${useVi ? 'active' : ''}">EN/VI</button>` : ''}
       </div>
     </div>
-    <div class="q-stem editable-field" data-field="q">${q.q || ''}</div>
+    <div class="q-stem editable-field" data-field="q">${dispStem}</div>
     ${renderFigureImgs(q.images)}
     ${optsHtml}
     <div class="q-notes editable-field" data-field="notes">${notesText || '<em>Không có giải thích</em>'}${renderFigureImgs(q.explanationImages)}</div>
@@ -1109,6 +1162,9 @@ function commitAnswer(qId, chosen, presetOk = false, usePresetOk = false) {
   }
   refreshSingleCard(qId);
   if (state.activeMode !== 'exam') appHooks.noteStudyAnswerCommitted();
+  if (state.activeMode === 'srs') {
+    checkSrsSessionCompletion();
+  }
   if (state.activeMode === 'diagnostic' && state.diagState && !state.diagState.finished && state.diagState.sampledQuestionIds.size > 0) {
     let allDone = true;
     for (const sid of state.diagState.sampledQuestionIds) {
@@ -1116,6 +1172,229 @@ function commitAnswer(qId, chosen, presetOk = false, usePresetOk = false) {
     }
     if (allDone) appHooks.finishDiagnosticSprint();
   }
+}
+
+function closeSrsCompleteModal() {
+  $('srs-complete-modal')?.classList.add('hidden');
+}
+
+function getPendingUnseenDueItems() {
+  if (!state.srsState) return [];
+  const existingKeys = new Set(state.srsState.questions.map(q => String(q.id)));
+  if (isVirtualSession()) {
+    flushVirtualSessionToOriginDecks();
+    return collectGlobalDueSrsCandidates(Date.now()).filter(item => !existingKeys.has(makeVirtualKey(item.deckId, item.qId)));
+  }
+  return getDueSrsIdsSorted(state.currentDeck, state.currentProg).filter(id => !existingKeys.has(String(id)));
+}
+
+function getAllStillDueCount() {
+  if (isVirtualSession()) {
+    flushVirtualSessionToOriginDecks();
+    return collectGlobalDueSrsCandidates(Date.now()).length;
+  }
+  return getDueSrsIdsSorted(state.currentDeck, state.currentProg).length;
+}
+
+function getLiveSrsDailyUsed() {
+  const dayKey = getStudyDayKey(Date.now());
+  if (isVirtualSession()) {
+    let total = getGlobalSrsDailyUsed(dayKey);
+    state.virtualSession?.pendingSrsDailyByDeck?.forEach(dayMap => {
+      total += Math.max(0, Math.round(Number(dayMap?.[dayKey]) || 0));
+    });
+    return total;
+  }
+  return getSrsDailyUsed(state.currentProg);
+}
+
+function openSrsCompleteModal() {
+  if (state.activeMode !== 'srs' || !state.srsState) return;
+  const modal = $('srs-complete-modal');
+  if (!modal) return;
+  if (isVirtualSession()) flushVirtualSessionToOriginDecks();
+
+  const sessionTotal = state.srsState.questions.length;
+  const answeredCount = state.srsState.questions.reduce((s, q) => s + (state.srsState.answers.has(q.id) ? 1 : 0), 0);
+  const budget = Math.max(1, Number(state.srsState.budget) || 80);
+  const usedToday = getLiveSrsDailyUsed();
+  const unseenDue = getPendingUnseenDueItems();
+  state.srsState.backlogItems = unseenDue;
+  const stillDueCount = getAllStillDueCount();
+  const returnHash = isVirtualSession()
+    ? (state.virtualSession?.returnHash || '#library')
+    : (state.srsState.returnHash || '#dashboard');
+
+  if ($('srs-done-meta')) {
+    $('srs-done-meta').textContent = `Đã hoàn thành ${answeredCount}/${sessionTotal} câu trong phiên · Hôm nay: ${usedToday}/${budget} câu`;
+  }
+  const contBtn = $('srs-done-continue');
+  if (contBtn) contBtn.disabled = unseenDue.length === 0;
+  if ($('srs-done-continue-sub')) {
+    $('srs-done-continue-sub').textContent = unseenDue.length > 0
+      ? `Còn ${unseenDue.length} câu đến hạn chưa hiển thị — cuộn xuống để học tiếp`
+      : 'Không còn câu đến hạn chưa hiển thị';
+  }
+  const aheadBtn = $('srs-done-ahead');
+  if (aheadBtn) aheadBtn.disabled = stillDueCount === 0;
+  if ($('srs-done-ahead-sub')) {
+    $('srs-done-ahead-sub').textContent = stillDueCount > 0
+      ? `Tải lại ${stillDueCount} câu đang đến hạn (gồm câu chọn Again)`
+      : 'Không còn câu nào đang đến hạn';
+  }
+  if ($('srs-done-finish-sub')) {
+    $('srs-done-finish-sub').textContent = returnHash === '#dashboard'
+      ? 'Quay về trang Dashboard'
+      : 'Quay về trang Thư viện';
+  }
+  modal.classList.remove('hidden');
+}
+
+function checkSrsSessionCompletion() {
+  if (state.activeMode !== 'srs' || !state.srsState || !state.srsState.questions.length) return;
+  const sessionTotal = state.srsState.questions.length;
+  const answeredCount = state.srsState.questions.reduce((s, q) => s + (state.srsState.answers.has(q.id) ? 1 : 0), 0);
+  const allAnswered = answeredCount >= sessionTotal;
+  const budget = Math.max(1, Number(state.srsState.budget) || 80);
+  const usedToday = getLiveSrsDailyUsed();
+  const hitQuota = !state.srsState.quotaPopupShown && usedToday >= budget;
+
+  if ((allAnswered && state.srsState.completionShownForCount !== sessionTotal) || hitQuota) {
+    if (allAnswered) state.srsState.completionShownForCount = sessionTotal;
+    if (hitQuota) state.srsState.quotaPopupShown = true;
+    setTimeout(() => {
+      if (state.activeMode === 'srs' && state.srsState) openSrsCompleteModal();
+    }, 320);
+  }
+}
+
+async function handleSrsContinueUnseen() {
+  closeSrsCompleteModal();
+  if (state.activeMode !== 'srs' || !state.srsState) return;
+  const unseenDue = getPendingUnseenDueItems();
+  if (!unseenDue.length) {
+    toast('Không còn câu đến hạn chưa hiển thị');
+    return;
+  }
+  const batchSize = Math.max(1, Number(state.srsState.budget) || 80);
+  const batch = unseenDue.slice(0, batchSize);
+  state.srsState.backlogItems = unseenDue.slice(batchSize);
+
+  let newQuestions = [];
+  if (isVirtualSession()) {
+    newQuestions = await appendVirtualSrsItems(batch);
+  } else {
+    const existingIds = new Set(state.srsState.questions.map(q => q.id));
+    const qById = new Map((state.currentDeck?.questions || []).map(q => [q.id, q]));
+    newQuestions = batch.map(id => qById.get(id)).filter(q => q && !existingIds.has(q.id));
+  }
+  if (!newQuestions.length) {
+    toast('Không còn câu đến hạn chưa hiển thị');
+    return;
+  }
+
+  state.srsState.questions.push(...newQuestions);
+  state.srsState.totalDue = state.srsState.questions.length + state.srsState.backlogItems.length;
+  state.srsState.completionShownForCount = -1;
+  state.srsState.quotaPopupShown = true;
+
+  const hasFilters = caches.activeFilters.size > 0 || caches.activeTopicFilters.size > 0;
+  const toAppend = hasFilters
+    ? newQuestions.filter(q => {
+        if (q.type === 'theory') return false;
+        if (caches.activeTopicFilters.size > 0 && !questionMatchesTopicFilters(q, null)) return false;
+        if (caches.activeFilters.size > 0) {
+          const ans = getActiveAnswer(q.id);
+          const tag = state.currentProg.tags[q.id];
+          let matched = false;
+          if (caches.activeFilters.has('unanswered') && !ans) matched = true;
+          else if (caches.activeFilters.has('wrong') && ans && !ans.ok) matched = true;
+          else if (caches.activeFilters.has('correct') && ans && ans.ok) matched = true;
+          else if (caches.activeFilters.has('kg') && tag === 'kg') matched = true;
+          else if (caches.activeFilters.has('mf') && tag === 'mf') matched = true;
+          else if (caches.activeFilters.has('re') && tag === 're') matched = true;
+          else if (caches.activeFilters.has('multi') && getEffectiveQuestion(q).multiSelect) matched = true;
+          if (!matched) return false;
+        }
+        return true;
+      })
+    : newQuestions;
+
+  if (toAppend.length) {
+    state.renderedList.push(...toAppend);
+    const existingCases = state.renderedUnits.filter(u => u.type === 'case').length;
+    const newUnits = buildRenderUnits(toAppend, existingCases);
+    const wasAtEnd = state.renderedOffset >= state.renderedUnits.length;
+    state.renderedUnits.push(...newUnits);
+    if (wasAtEnd) renderNextChunk(FIRST_CHUNK_SIZE);
+    attachChunkObserverIfNeeded(state.renderChunkGen);
+  }
+  updateSrsStudyTitle();
+  updateCounters();
+  toast(`Đã tải thêm ${newQuestions.length} câu đến hạn bên dưới — cuộn xuống để học tiếp`);
+}
+
+async function handleSrsReviewStillDue() {
+  closeSrsCompleteModal();
+  if (state.activeMode !== 'srs' || !state.srsState) return;
+  const budget = Math.max(1, Number(state.srsState.budget) || 80);
+  const returnHash = isVirtualSession()
+    ? (state.virtualSession?.returnHash || '#library')
+    : (state.srsState.returnHash || '#dashboard');
+
+  if (isVirtualSession()) {
+    const shown = await restartGlobalFsrsSessionWithStillDue({ returnHash, budget });
+    if (!shown) {
+      toast('Không còn câu nào đang đến hạn');
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    toast(`Đã tải lại ${shown} câu đang đến hạn`);
+    return;
+  }
+
+  const stillDueIds = getDueSrsIdsSorted(state.currentDeck, state.currentProg);
+  if (!stillDueIds.length) {
+    toast('Không còn câu nào đang đến hạn');
+    return;
+  }
+  const pickedIds = stillDueIds.slice(0, budget);
+  const qById = new Map(state.currentDeck.questions.map(q => [q.id, q]));
+  const questions = pickedIds.map(id => qById.get(id)).filter(Boolean);
+  caches.srsSessionBase.clear();
+  caches.srsSessionCounted.clear();
+  caches.shuffledOptOrders.clear();
+  caches.cardLangOverrides.clear();
+  state.srsState = {
+    questions,
+    totalDue: stillDueIds.length,
+    budget,
+    returnHash,
+    backlogItems: stillDueIds.slice(budget),
+    answers: new Map(),
+    elims: new Map(),
+    ratings: new Map(),
+    manualRatings: new Set(),
+    completionShownForCount: -1,
+    quotaPopupShown: true
+  };
+  renderStudyPage();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  toast(`Đã tải lại ${questions.length} câu đang đến hạn`);
+}
+
+function handleSrsFinish() {
+  closeSrsCompleteModal();
+  const target = isVirtualSession()
+    ? (state.virtualSession?.returnHash || '#library')
+    : (state.srsState?.returnHash || '#dashboard');
+  if (isVirtualSession()) {
+    flushVirtualSessionToOriginDecks();
+    clearVirtualSession();
+  } else {
+    flushPendingProgSave({ onlyIfPending: true });
+  }
+  appHooks.navigate(target);
 }
 
 export {
@@ -1153,5 +1432,12 @@ export {
   jumpToSearchResult,
   scrollToQuestionId,
   commitAnswer,
-  applyFsrsRating
+  applyFsrsRating,
+  applyCardLanguageDOM,
+  closeSrsCompleteModal,
+  openSrsCompleteModal,
+  checkSrsSessionCompletion,
+  handleSrsContinueUnseen,
+  handleSrsReviewStillDue,
+  handleSrsFinish
 };

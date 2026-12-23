@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cd-reader-v6.0.0';
+const CACHE_NAME = 'cd-reader-v6.0.1';
 const SANDBOX_BYPASS_CACHE = false;
 const ASSETS = [
   './',

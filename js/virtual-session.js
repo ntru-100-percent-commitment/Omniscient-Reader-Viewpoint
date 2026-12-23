@@ -1,7 +1,7 @@
 /* === [js/virtual-session.js — Composite Cross-Deck Virtual Session Engine (SRS Global & Blind RE Queue)] === */
 import { DEVICE_ID } from './config.js';
 import { state, caches, appHooks } from './state.js';
-import { showConfirmDialog, toast } from './utils.js';
+import { toast } from './utils.js';
 import { getStudyDayKey } from './clock.js';
 import { sortDueItemsLowestRetrievability } from './fsrs.js';
 import { isReCardDue, gradeReColdAnswer, interleaveReCandidates } from './re-queue.js';
@@ -271,6 +271,7 @@ export function clearVirtualSession() {
   caches.srsSessionCounted.clear();
   caches.shuffledOptOrders.clear();
   caches.cardShuffleOverrides.clear();
+  caches.cardLangOverrides.clear();
   if (state.currentDeck) {
     appHooks.rebuildCurrentDeckMaps();
   } else {
@@ -280,52 +281,8 @@ export function clearVirtualSession() {
   }
 }
 
-async function launchVirtualSession({ mode, scope, title, targetItems, totalDue, blindHeaders, returnHash }) {
-  const uid = state.activeUser?.id || 'anon';
-  const distinctDeckIds = [...new Set(targetItems.map(x => String(x.deckId)))];
-  const originDecks = new Map();
-  const originProgs = new Map();
-
-  for (const deckId of distinctDeckIds) {
-    const deck = (state.currentDeck && !state.currentDeck.isVirtual && state.currentDeck.meta.id === deckId)
-      ? state.currentDeck
-      : await idbGetDeck(deckId).catch(() => null);
-    if (!deck) continue;
-    const prog = await loadProgAsync(deckId, uid);
-    originDecks.set(deckId, deck);
-    originProgs.set(deckId, prog);
-  }
-
-  const syntheticDeck = {
-    meta: { id: `__virtual_${mode}__`, title, count: 0 },
-    sections: [{ id: 'virtual', name: title }],
-    questions: [],
-    isVirtual: true,
-    _searchIndex: []
-  };
-
-  const virtualProg = {
-    answers: {},
-    elims: {},
-    tags: {},
-    tagTs: {},
-    srs: {},
-    srsDaily: {},
-    reMeta: {},
-    edits: {},
-    highlights: {},
-    noShuffle: {},
-    daily: {},
-    topicMeta: {},
-    deckPlan: appHooks.defaultDeckPlan(),
-    lastAnsweredId: null
-  };
-
-  const metaByVKey = new Map();
-  const addedVKeys = new Set();
-  const addedCases = new Set();
-  const sessionQuestions = [];
-
+function appendItemsToVirtualDeck(targetItems, { originDecks, originProgs, syntheticDeck, virtualProg, metaByVKey, addedVKeys, addedCases, blindHeaders }) {
+  const newQuestions = [];
   for (const item of targetItems) {
     const deckId = String(item.deckId);
     const originDeck = originDecks.get(deckId);
@@ -380,7 +337,7 @@ async function launchVirtualSession({ mode, scope, title, targetItems, totalDue,
     }
 
     syntheticDeck.questions.push(clonedQ);
-    sessionQuestions.push(clonedQ);
+    newQuestions.push(clonedQ);
     metaByVKey.set(vKey, {
       deckId,
       deckName,
@@ -403,6 +360,63 @@ async function launchVirtualSession({ mode, scope, title, targetItems, totalDue,
     if (originProg.reMeta?.[rq]) virtualProg.reMeta[vKey] = cloneSafe(originProg.reMeta[rq]);
     if (originProg.noShuffle?.[rq]) virtualProg.noShuffle[vKey] = cloneSafe(originProg.noShuffle[rq]);
   }
+  return newQuestions;
+}
+
+async function launchVirtualSession({ mode, scope, title, targetItems, totalDue, blindHeaders, returnHash, srsBudget = 80, srsBacklogItems = [], srsQuotaPopupShown = false }) {
+  const uid = state.activeUser?.id || 'anon';
+  const distinctDeckIds = [...new Set(targetItems.map(x => String(x.deckId)))];
+  const originDecks = new Map();
+  const originProgs = new Map();
+
+  for (const deckId of distinctDeckIds) {
+    const deck = (state.currentDeck && !state.currentDeck.isVirtual && state.currentDeck.meta.id === deckId)
+      ? state.currentDeck
+      : await idbGetDeck(deckId).catch(() => null);
+    if (!deck) continue;
+    const prog = await loadProgAsync(deckId, uid);
+    originDecks.set(deckId, deck);
+    originProgs.set(deckId, prog);
+  }
+
+  const syntheticDeck = {
+    meta: { id: `__virtual_${mode}__`, title, count: 0 },
+    sections: [{ id: 'virtual', name: title }],
+    questions: [],
+    isVirtual: true,
+    _searchIndex: []
+  };
+
+  const virtualProg = {
+    answers: {},
+    elims: {},
+    tags: {},
+    tagTs: {},
+    srs: {},
+    srsDaily: {},
+    reMeta: {},
+    edits: {},
+    highlights: {},
+    noShuffle: {},
+    daily: {},
+    topicMeta: {},
+    deckPlan: appHooks.defaultDeckPlan(),
+    lastAnsweredId: null
+  };
+
+  const metaByVKey = new Map();
+  const addedVKeys = new Set();
+  const addedCases = new Set();
+  const sessionQuestions = appendItemsToVirtualDeck(targetItems, {
+    originDecks,
+    originProgs,
+    syntheticDeck,
+    virtualProg,
+    metaByVKey,
+    addedVKeys,
+    addedCases,
+    blindHeaders
+  });
 
   if (!sessionQuestions.length) {
     return 0;
@@ -427,6 +441,7 @@ async function launchVirtualSession({ mode, scope, title, targetItems, totalDue,
   caches.activeTopicFilters.clear();
   caches.shuffledOptOrders.clear();
   caches.cardShuffleOverrides.clear();
+  caches.cardLangOverrides.clear();
   caches.srsSessionBase.clear();
   caches.srsSessionCounted.clear();
   appHooks.syncFilterCheckboxes();
@@ -440,6 +455,8 @@ async function launchVirtualSession({ mode, scope, title, targetItems, totalDue,
     originDecks,
     originProgs,
     metaByVKey,
+    addedVKeys,
+    addedCases,
     dirtyDeckIds: new Set(),
     pendingDailyByDeck: new Map(),
     pendingSrsDailyByDeck: new Map(),
@@ -463,10 +480,15 @@ async function launchVirtualSession({ mode, scope, title, targetItems, totalDue,
     state.srsState = {
       questions: sessionQuestions,
       totalDue,
+      budget: Math.max(1, Number(srsBudget) || 80),
+      returnHash: returnHash || '#library',
+      backlogItems: Array.isArray(srsBacklogItems) ? srsBacklogItems.slice() : [],
       answers: new Map(),
       elims: new Map(),
       ratings: new Map(),
-      manualRatings: new Set()
+      manualRatings: new Set(),
+      completionShownForCount: -1,
+      quotaPopupShown: Boolean(srsQuotaPopupShown)
     };
   } else {
     state.srsState = null;
@@ -478,20 +500,17 @@ async function launchVirtualSession({ mode, scope, title, targetItems, totalDue,
   return sessionQuestions.length;
 }
 
-export async function startGlobalFsrsSession() {
+export function collectGlobalDueSrsCandidates(nowTs = Date.now()) {
   const uid = state.activeUser?.id || 'anon';
-  const now = Date.now();
   const plan = loadStudyPlan(uid);
-  const todayKey = getStudyDayKey(now);
   const activeStats = getActiveDeckStatEntries(uid, plan);
-
   const dueCandidates = [];
   activeStats.forEach(({ meta, st }) => {
     const arr = Array.isArray(st.mfDueMeta) ? st.mfDueMeta : [];
     arr.forEach(entry => {
       if (!entry) return;
       const dueAt = Number(entry.dueAt) || 0;
-      if (dueAt <= now) {
+      if (dueAt <= nowTs) {
         dueCandidates.push({
           deckId: meta.id,
           qId: entry.qId,
@@ -503,30 +522,84 @@ export async function startGlobalFsrsSession() {
       }
     });
   });
+  return sortDueItemsLowestRetrievability(dueCandidates, nowTs);
+}
 
-  if (!dueCandidates.length) {
+export async function appendVirtualSrsItems(items) {
+  const vs = state.virtualSession;
+  if (!isVirtualSession() || !vs || vs.mode !== 'srs_global' || !Array.isArray(items) || !items.length) return [];
+  const uid = state.activeUser?.id || 'anon';
+  const distinctDeckIds = [...new Set(items.map(x => String(x.deckId)))];
+  for (const deckId of distinctDeckIds) {
+    if (!vs.originDecks.has(deckId)) {
+      const deck = await idbGetDeck(deckId).catch(() => null);
+      if (deck) vs.originDecks.set(deckId, deck);
+    }
+    if (!vs.originProgs.has(deckId)) {
+      const prog = await loadProgAsync(deckId, uid);
+      vs.originProgs.set(deckId, prog);
+    }
+  }
+  if (!vs.addedVKeys) vs.addedVKeys = new Set(vs.metaByVKey.keys());
+  if (!vs.addedCases) vs.addedCases = new Set();
+  const newQuestions = appendItemsToVirtualDeck(items, {
+    originDecks: vs.originDecks,
+    originProgs: vs.originProgs,
+    syntheticDeck: state.currentDeck,
+    virtualProg: state.currentProg,
+    metaByVKey: vs.metaByVKey,
+    addedVKeys: vs.addedVKeys,
+    addedCases: vs.addedCases,
+    blindHeaders: vs.blindHeaders
+  });
+  if (newQuestions.length) {
+    vs.shownCount = (Number(vs.shownCount) || 0) + newQuestions.length;
+    state.currentDeck.meta.count = vs.shownCount;
+    appHooks.rebuildCurrentDeckMaps();
+  }
+  return newQuestions;
+}
+
+export async function restartGlobalFsrsSessionWithStillDue({ returnHash = '#library', budget = null } = {}) {
+  if (isVirtualSession()) flushVirtualSessionToOriginDecks();
+  const now = Date.now();
+  const sorted = collectGlobalDueSrsCandidates(now);
+  if (!sorted.length) return 0;
+  const effBudget = Math.max(1, Number(budget) || Number(loadStudyPlan().srsDailyBudget) || 80);
+  const picked = sorted.slice(0, effBudget);
+  const backlog = sorted.slice(effBudget);
+  return launchVirtualSession({
+    mode: 'srs_global',
+    scope: 'global',
+    title: '🔁 SRS toàn bộ môn',
+    targetItems: picked,
+    totalDue: sorted.length,
+    blindHeaders: false,
+    returnHash,
+    srsBudget: effBudget,
+    srsBacklogItems: backlog,
+    srsQuotaPopupShown: true
+  });
+}
+
+export async function startGlobalFsrsSession() {
+  const now = Date.now();
+  const plan = loadStudyPlan();
+  const todayKey = getStudyDayKey(now);
+  const sorted = collectGlobalDueSrsCandidates(now);
+
+  if (!sorted.length) {
     toast('Không có thẻ SRS nào đến hạn ở các môn đang bật');
     return 0;
   }
 
-  const sorted = sortDueItemsLowestRetrievability(dueCandidates, now);
   const budget = Math.max(1, Number(plan.srsDailyBudget) || 80);
   const used = getGlobalSrsDailyUsed(todayKey);
   const remaining = Math.max(0, budget - used);
-  let cap = remaining;
-
-  if (remaining === 0) {
-    toast(`Đã đạt giới hạn ${budget} thẻ SRS hôm nay`);
-    const extraOk = await showConfirmDialog(
-      'Đã đạt giới hạn SRS hôm nay',
-      `Bạn đã ôn ${used}/${budget} thẻ SRS hôm nay (còn ${sorted.length} thẻ đến hạn). Ôn thêm 20 thẻ?`,
-      'Ôn thêm 20 thẻ'
-    );
-    if (!extraOk) return 0;
-    cap = 20;
-  }
+  const cap = remaining > 0 ? remaining : budget;
 
   const picked = sorted.slice(0, cap);
+  const backlog = sorted.slice(cap);
   const returnHash = window.location.hash === '#dashboard' ? '#dashboard' : '#library';
   const shown = await launchVirtualSession({
     mode: 'srs_global',
@@ -535,7 +608,10 @@ export async function startGlobalFsrsSession() {
     targetItems: picked,
     totalDue: sorted.length,
     blindHeaders: false,
-    returnHash
+    returnHash,
+    srsBudget: budget,
+    srsBacklogItems: backlog,
+    srsQuotaPopupShown: remaining === 0
   });
   if (!shown) {
     toast('Không tải được thẻ SRS đến hạn');

@@ -11,7 +11,7 @@ import { markSyncDirty, scheduleBackgroundSync, isOnStudyPage, setSyncStatus, mi
 import { finalizeIngest, populateGroupSubSourceSelect, renderGroupModalPreview, openNextPendingIngest, handleIngest, selectDeck, rebuildCurrentDeckMaps } from './ingest.js';
 import { syncMergeFormatUI, openMergeModal, refreshMergeSources, updateMergeTopicSummary, filterMergeTopicList, renderMergeTopicPreview, runMergeExport, parseMultiDeckBundle, restoreMultiDeckBundle, exportAllDecksHTML, exportFullHTML, importStudyDataFile } from './merge-export.js';
 import { navigate, handleRoute, refreshDecksMeta, renderLibraryOverview, renderLibrary } from './library.js';
-import { getActiveAnswer, getActiveElims, setActiveElims, deleteActiveElims, isQuestionAnswered, getOptOrder, reorderCardOptionsInPlace, toggleCardShuffle, flushPendingTopicFilterMenu, syncTopicFilterBtnLabel, renderStudyPage, getEffectiveQuestion, applyFiltersAndRender, refreshSingleCard, updateCounters, stopExamClock, submitExam, runSearch, jumpToSearchResult, scrollToQuestionId, commitAnswer, applyFsrsRating } from './study-core.js';
+import { getActiveAnswer, getActiveElims, setActiveElims, deleteActiveElims, isQuestionAnswered, getOptOrder, reorderCardOptionsInPlace, toggleCardShuffle, flushPendingTopicFilterMenu, syncTopicFilterBtnLabel, renderStudyPage, getEffectiveQuestion, applyFiltersAndRender, refreshSingleCard, updateCounters, stopExamClock, submitExam, runSearch, jumpToSearchResult, scrollToQuestionId, commitAnswer, applyFsrsRating, applyCardLanguageDOM, closeSrsCompleteModal, handleSrsContinueUnseen, handleSrsReviewStillDue, handleSrsFinish } from './study-core.js';
 import { hideFloatHighlightBar, evaluateSelectionForFloatHl, openHighlightBar, closeHighlightBar, applyHighlightClass, syncUndoScope, captureQuestionSnapshot, pushEditUndo, undoLastEdit, pellUpdateStates, addChoiceInEditMode, deleteChoiceInEditMode, toggleInlineEdit, startAddUserNote, saveAnswerKeyFromDOM, saveCardEditsFromDOM } from './study-editor.js';
 import { updateDiagPoolHint, startDiagnosticSprint, finishDiagnosticSprint } from './diagnostic.js';
 import { renderHeatmapInto, renderHeatmap, renderDashboard, updateExamPoolHint, startStudyTopic, startSrsMode, resumeExamFromDraft, startExamMode } from './dashboard.js';
@@ -96,6 +96,13 @@ function setUIScale(val) {
   document.documentElement.style.setProperty('--ui-scale', s);
   localStorage.setItem(lsKey('uiscale'), s);
   document.querySelectorAll('[data-uiscale]').forEach(b => b.classList.toggle('active', b.dataset.uiscale === s));
+}
+
+function syncTranslateSwitchUI() {
+  const btn = $('sw-translate');
+  const st = $('sw-translate-st');
+  if (btn) btn.classList.toggle('on', Boolean(state.defaultLangVi));
+  if (st) st.textContent = state.defaultLangVi ? 'VI' : 'EN';
 }
 
 function setRetroMode(on) {
@@ -324,6 +331,14 @@ function initEvents() {
   $('dplan-reset-btn')?.addEventListener('click', resetDeckPlanOverrides);
   $('deck-plan-form')?.addEventListener('submit', saveDeckPlanFromModal);
 
+  $('srs-done-close')?.addEventListener('click', closeSrsCompleteModal);
+  $('srs-complete-modal')?.addEventListener('click', e => {
+    if (e.target.id === 'srs-complete-modal') closeSrsCompleteModal();
+  });
+  $('srs-done-continue')?.addEventListener('click', () => handleSrsContinueUnseen());
+  $('srs-done-ahead')?.addEventListener('click', () => handleSrsReviewStillDue());
+  $('srs-done-finish')?.addEventListener('click', () => handleSrsFinish());
+
   $('deck-switcher').addEventListener('click', async e => {
     if (e.target.closest('#dash-add-new')) { navigate('#library'); return; }
     const btn = e.target.closest('[data-switch-deck]');
@@ -483,6 +498,18 @@ function initEvents() {
     const on = document.body.classList.toggle('mode-hide-opts');
     if (on) { document.body.classList.remove('mode-skim'); $('sw-skim').classList.remove('on'); $('sw-skim-st').textContent = 'OFF'; }
     $('sw-hide').classList.toggle('on', on); $('sw-hide-st').textContent = on ? 'ON' : 'OFF';
+  });
+  $('sw-translate')?.addEventListener('click', () => {
+    state.defaultLangVi = !state.defaultLangVi;
+    localStorage.setItem(lsKey('default_lang_vi'), state.defaultLangVi ? '1' : '0');
+    caches.cardLangOverrides.clear();
+    syncTranslateSwitchUI();
+    caches.cardElMap.forEach((cardEl, qId) => {
+      if (cardEl.dataset.editing === '1') return;
+      const rawQ = caches.qMap.get(qId);
+      if (rawQ && rawQ.vi) applyCardLanguageDOM(cardEl, rawQ, state.defaultLangVi);
+    });
+    toast(state.defaultLangVi ? 'Translate ON: mặc định hiển thị Tiếng Việt' : 'Translate OFF: mặc định hiển thị bản gốc');
   });
 
   let sTimer = null;
@@ -767,13 +794,9 @@ function initEvents() {
         caches.shuffledOptOrders.delete(qId);
         refreshSingleCard(qId);
       } else if (act === 'lang' && q.vi) {
-        const isVi = actBtn.dataset.lang === 'vi';
-        actBtn.dataset.lang = isVi ? 'primary' : 'vi';
-        const src = isVi ? getEffectiveQuestion(q) : q.vi;
-        card.querySelector('[data-field="q"]').innerHTML = src.q || '';
-        if (src.opts) src.opts.forEach((o, i) => { const oe = card.querySelector(`[data-field="opt-${i}"]`); if (oe) oe.innerHTML = o.t; });
-        if (src.notes) card.querySelector('[data-field="notes"]').innerHTML = src.notes.filter(Boolean).join('\n') || '<em>Không có giải thích</em>';
-        hydrateCardImages(card);
+        const nextVi = actBtn.dataset.lang !== 'vi';
+        caches.cardLangOverrides.set(qId, nextVi ? 'vi' : 'primary');
+        applyCardLanguageDOM(card, q, nextVi);
       } else if (act === 'check-multi' && !isLocked) {
         const selected = [...card.querySelectorAll('.opt-row.selected')].map(r => Number(r.dataset.opt));
         if (!selected.length) { toast('Chọn ít nhất 1 đáp án'); return; }
@@ -1128,6 +1151,13 @@ Ngôn ngữ đang xem: ${langLabel}`;
   });
 
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      const srsModal = $('srs-complete-modal');
+      if (srsModal && !srsModal.classList.contains('hidden')) {
+        closeSrsCompleteModal();
+        return;
+      }
+    }
     if (!isOnStudyPage()) return;
     if (document.querySelector('.modal-overlay:not(.hidden)')) return;
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') {
@@ -1182,6 +1212,7 @@ setInterval(() => {
   }
 }, STUDY_CHECKPOINT_INTERVAL_MS);
 window.addEventListener('hashchange', () => {
+  if (location.hash !== '#study') closeSrsCompleteModal();
   if (location.hash !== '#study' && isVirtualSession()) {
     flushVirtualSessionToOriginDecks();
     clearVirtualSession();
@@ -1208,6 +1239,8 @@ window.addEventListener('hashchange', () => {
   const lastId = localStorage.getItem(lsKey('last_deck'));
   if (state.activeUser && lastId && state.allDecksMeta.some(d => d.id === lastId)) await selectDeck(lastId);
   setUIScale(localStorage.getItem(lsKey('uiscale')) || '1');
+  state.defaultLangVi = localStorage.getItem(lsKey('default_lang_vi')) === '1';
+  syncTranslateSwitchUI();
   if (!navigator.onLine) setSyncStatus('offline');
   loadCloudCatalog();
   handleRoute();

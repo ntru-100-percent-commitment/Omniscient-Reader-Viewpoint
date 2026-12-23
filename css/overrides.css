@@ -2733,3 +2733,91 @@ body.dark .lib-hm-stat-box {
   padding: 6px 8px;
   font-size: calc(12px * var(--ui-scale));
 }
+
+/* === [SRS COMPLETION / QUOTA MODAL — MINIMAL #study MONOCHROME] === */
+.srs-done-card {
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--text);
+  border-radius: 0;
+  box-shadow: none;
+  width: min(440px, calc(100vw - 32px));
+  padding: 18px;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+}
+.srs-done-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px solid var(--border);
+  margin-bottom: 10px;
+}
+.srs-done-title {
+  margin: 0;
+  font-family: 'Space Grotesk', 'Be Vietnam Pro', sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text);
+}
+.srs-done-close {
+  appearance: none;
+  background: transparent;
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  padding: 2px 8px;
+  cursor: pointer;
+  box-shadow: none;
+  border-radius: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.srs-done-close:hover {
+  background: var(--surface-2);
+  border-color: var(--text);
+}
+.srs-done-meta {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.srs-done-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.srs-done-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.12s, border-color 0.12s;
+}
+.srs-done-opt:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--text);
+}
+.srs-done-opt:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.srs-done-opt-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.srs-done-opt-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}

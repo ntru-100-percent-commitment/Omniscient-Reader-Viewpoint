@@ -34,7 +34,7 @@ function normalizeStudyPlan(p) {
     examDate: dateOk ? String(p.examDate) : d.examDate,
     targetTopics: clampInt(p.targetTopics, 1, 5000, d.targetTopics),
     targetMcqsPerDay: clampInt(p.targetMcqsPerDay, 1, 2000, d.targetMcqsPerDay),
-    srsDailyBudget: clampInt(p.srsDailyBudget, 1, 500, d.srsDailyBudget),
+    srsDailyBudget: clampInt(p.srsDailyBudget, 1, 2000, d.srsDailyBudget),
     minCoveragePct: clampInt(p.minCoveragePct, 1, 100, d.minCoveragePct),
     minAccuracyPct: clampInt(p.minAccuracyPct, 1, 100, d.minAccuracyPct)
   };
@@ -63,6 +63,7 @@ function defaultDeckPlan() {
     excludedFromGoal: false,
     targetFinishDate: null,
     targetMcqsPerDay: null,
+    srsDailyBudget: null,
     minCoveragePct: null,
     minAccuracyPct: null,
     _ts: 0
@@ -84,6 +85,7 @@ function normalizeDeckPlan(dp) {
     excludedFromGoal: !!dp.excludedFromGoal,
     targetFinishDate: /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? dateStr : null,
     targetMcqsPerDay: clampOptionalInt(dp.targetMcqsPerDay, 1, 2000),
+    srsDailyBudget: clampOptionalInt(dp.srsDailyBudget, 1, 2000),
     minCoveragePct: clampOptionalInt(dp.minCoveragePct, 1, 100),
     minAccuracyPct: clampOptionalInt(dp.minAccuracyPct, 1, 100),
     _ts: Number.isFinite(Number(dp._ts)) ? Number(dp._ts) : 0
@@ -92,7 +94,7 @@ function normalizeDeckPlan(dp) {
 
 function hasCustomDeckPlanOverrides(dp) {
   const n = normalizeDeckPlan(dp);
-  return n.targetFinishDate !== null || n.targetMcqsPerDay !== null || n.minCoveragePct !== null || n.minAccuracyPct !== null;
+  return n.targetFinishDate !== null || n.targetMcqsPerDay !== null || n.srsDailyBudget !== null || n.minCoveragePct !== null || n.minAccuracyPct !== null;
 }
 
 function resolveDeckPlan(globalPlan, deckPlan) {
@@ -104,6 +106,7 @@ function resolveDeckPlan(globalPlan, deckPlan) {
     excludedFromGoal: dp.excludedFromGoal,
     targetFinishDate: dp.targetFinishDate,
     targetMcqsPerDay: dp.targetMcqsPerDay !== null ? dp.targetMcqsPerDay : gp.targetMcqsPerDay,
+    srsDailyBudget: dp.srsDailyBudget !== null ? dp.srsDailyBudget : gp.srsDailyBudget,
     minCoveragePct: dp.minCoveragePct !== null ? dp.minCoveragePct : gp.minCoveragePct,
     minAccuracyPct: dp.minAccuracyPct !== null ? dp.minAccuracyPct : gp.minAccuracyPct,
     hasOverrides: hasCustomDeckPlanOverrides(dp)
@@ -733,6 +736,10 @@ function openDeckPlanModal() {
   $('dplan-excluded').checked = !!dp.excludedFromGoal;
   $('dplan-mcqs').value = dp.targetMcqsPerDay !== null ? String(dp.targetMcqsPerDay) : '';
   $('dplan-mcqs').placeholder = `Mặc định chung: ${gp.targetMcqsPerDay}`;
+  if ($('dplan-srs-budget')) {
+    $('dplan-srs-budget').value = dp.srsDailyBudget !== null ? String(dp.srsDailyBudget) : '';
+    $('dplan-srs-budget').placeholder = `Mặc định chung: ${gp.srsDailyBudget}`;
+  }
   $('dplan-cov').value = dp.minCoveragePct !== null ? String(dp.minCoveragePct) : '';
   $('dplan-cov').placeholder = `Mặc định chung: ${gp.minCoveragePct}%`;
   $('dplan-acc').value = dp.minAccuracyPct !== null ? String(dp.minAccuracyPct) : '';
@@ -749,6 +756,7 @@ function saveDeckPlanFromModal(e) {
   state.currentProg.deckPlan = normalizeDeckPlan({
     excludedFromGoal: !!$('dplan-excluded').checked,
     targetMcqsPerDay: $('dplan-mcqs').value,
+    srsDailyBudget: $('dplan-srs-budget')?.value,
     minCoveragePct: $('dplan-cov').value,
     minAccuracyPct: $('dplan-acc').value,
     targetFinishDate: $('dplan-finish').value || null,

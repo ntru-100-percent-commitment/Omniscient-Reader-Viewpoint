@@ -584,6 +584,7 @@
     <div class="switch-group">
       <button id="sw-skim" class="pill-switch"><span>Lướt nhanh</span><span id="sw-skim-st">OFF</span></button>
       <button id="sw-hide" class="pill-switch"><span>Ẩn đáp án</span><span id="sw-hide-st">OFF</span></button>
+      <button id="sw-translate" class="pill-switch pill-switch-full" title="Mặc định hiển thị bản Tiếng Việt cho câu hỏi song ngữ EN/VI"><span>Translate</span><span id="sw-translate-st">EN</span></button>
     </div>
 
     <div class="rail-box search-wrap">
@@ -839,8 +840,8 @@
           <input type="number" id="plan-target-mcqs" min="1" max="2000" step="1" required>
         </div>
         <div class="plan-field plan-field-full">
-          <label for="plan-srs-budget">Giới hạn thẻ SRS / ngày</label>
-          <input type="number" id="plan-srs-budget" min="1" max="500" step="1" required>
+          <label for="plan-srs-budget">Giới hạn câu SRS trong ngày</label>
+          <input type="number" id="plan-srs-budget" min="1" max="2000" step="1" required>
         </div>
         <div class="plan-field">
           <label for="plan-min-cov">Độ phủ tối thiểu (%)</label>
@@ -876,6 +877,10 @@
           <label for="dplan-mcqs">Mục tiêu câu / ngày (riêng môn này)</label>
           <input type="number" id="dplan-mcqs" min="1" max="2000" step="1" placeholder="Mặc định chung: 150">
         </div>
+        <div class="plan-field plan-field-full">
+          <label for="dplan-srs-budget">Giới hạn câu SRS trong ngày (riêng môn này)</label>
+          <input type="number" id="dplan-srs-budget" min="1" max="2000" step="1" placeholder="Mặc định chung: 80">
+        </div>
         <div class="plan-field">
           <label for="dplan-cov">Độ phủ tối thiểu (%)</label>
           <input type="number" id="dplan-cov" min="1" max="100" step="1" placeholder="Mặc định chung: 80%">
@@ -896,6 +901,31 @@
       </div>
     </div>
   </form>
+</div>
+
+<!-- SRS Completion / Quota Modal (Minimal #study aesthetic) -->
+<div id="srs-complete-modal" class="modal-overlay hidden" style="z-index:220;" role="dialog" aria-modal="true" aria-labelledby="srs-done-title">
+  <div class="srs-done-card">
+    <div class="srs-done-head">
+      <h3 id="srs-done-title" class="srs-done-title">Đã hoàn thành gợi nhớ</h3>
+      <button type="button" id="srs-done-close" class="srs-done-close" aria-label="Đóng">✕</button>
+    </div>
+    <p id="srs-done-meta" class="srs-done-meta"></p>
+    <div class="srs-done-options">
+      <button type="button" id="srs-done-continue" class="srs-done-opt">
+        <span class="srs-done-opt-title">Học tiếp các câu chưa học</span>
+        <span id="srs-done-continue-sub" class="srs-done-opt-sub"></span>
+      </button>
+      <button type="button" id="srs-done-ahead" class="srs-done-opt">
+        <span class="srs-done-opt-title">Học vượt các câu đã học</span>
+        <span id="srs-done-ahead-sub" class="srs-done-opt-sub"></span>
+      </button>
+      <button type="button" id="srs-done-finish" class="srs-done-opt">
+        <span class="srs-done-opt-title">Kết thúc</span>
+        <span id="srs-done-finish-sub" class="srs-done-opt-sub"></span>
+      </button>
+    </div>
+  </div>
 </div>
 
 <!-- Generic Confirm / Prompt Dialog Modal -->
