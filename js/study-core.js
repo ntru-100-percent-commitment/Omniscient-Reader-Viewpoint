@@ -1,5 +1,6 @@
 /* === [js/study-core.js — Study/SRS/Exam/Diagnostic rendering, filters, search, clock & commitAnswer] === */
 import { FIRST_CHUNK_SIZE, CHUNK_SIZE, FACET_NOISE_KEYS, FACET_EXTRA_TOP_KEYS, FACET_PATH_KEYS } from './config.js';
+import { icon } from './icons.js';
 import { state, caches, appHooks } from './state.js';
 import { $, cleanZws, normVN, stripHtml, normPlainText, escHtml, toast, shuffleArray, sortBilingual } from './utils.js';
 import { getDeckTopicTree, toTagList, questionInSection } from './parser.js';
@@ -597,7 +598,7 @@ function applyFiltersAndRender(sourceList, activeNode = null) {
   state.renderedVisualIdx = 0;
   const myGen = ++state.renderChunkGen;
   caches.cardElMap.clear();
-  $('cards-container').innerHTML = '';
+  $('cards-container').replaceChildren();
   appHooks.closeHighlightBar();
   if (state.chunkObserver) state.chunkObserver.disconnect();
   if (state.hlObserver) state.hlObserver.disconnect();
@@ -712,7 +713,7 @@ function buildCardElement(rawQ, listIdx, opts = {}) {
         <div class="card-head-left"><span class="card-num">${theoryTitle}</span>${originPillT}</div>
         <div class="card-tools">
           <button data-act="hl" title="Highlight">🖍️</button>
-          <button data-act="add-img" title="Chèn ảnh tại con trỏ">🖼️</button>
+          <button data-act="add-img" title="Chèn ảnh tại con trỏ">${icon('image')}</button>
           <button data-act="edit" title="Sửa trực tiếp">Edit</button><button data-act="delete-card" class="btn-del-card" title="Xóa thẻ này khỏi bộ đề">Xóa</button>
         </div>
       </div>
@@ -861,7 +862,7 @@ function buildCardElement(rawQ, listIdx, opts = {}) {
           </label>
           <label class="srs-radio">
             <input class="srs-radio-input kg-radio-input" type="radio" name="kg-rate-${escHtml(String(q.id))}" value="srs" data-kg-act="srs"${dec === 'srs' ? ' checked' : ''}>
-            <span class="srs-name"><span class="srs-lbl">🔁 Đưa vào SRS</span><span class="srs-sub">Ngày mai 04:00</span></span>
+            <span class="srs-name"><span class="srs-lbl">${icon('srs-repeat')} Đưa vào SRS</span><span class="srs-sub">Ngày mai 04:00</span></span>
           </label>
         </div>
       </div>`;
@@ -877,7 +878,7 @@ function buildCardElement(rawQ, listIdx, opts = {}) {
           </label>
           <label class="srs-radio">
             <input class="srs-radio-input triage-radio-input" type="radio" name="triage-rate-${escHtml(String(q.id))}" value="keep" data-triage-act="keep"${pick === 'keep' ? ' checked' : ''}>
-            <span class="srs-name"><span class="srs-lbl">⚑ Giữ cờ</span><span class="srs-sub">Cần xem lại</span></span>
+            <span class="srs-name"><span class="srs-lbl">${icon('flag')} Giữ cờ</span><span class="srs-sub">Cần xem lại</span></span>
           </label>
         </div>
       </div>`;
@@ -913,10 +914,10 @@ function buildCardElement(rawQ, listIdx, opts = {}) {
       <div class="card-tools">
         <button data-act="reset" title="Làm lại câu này">↺ Làm lại</button>
         <button data-act="hl" title="Highlight">🖍️</button>
-        <button data-act="add-img" title="Chèn ảnh tại vị trí con trỏ">🖼️</button>
+        <button data-act="add-img" title="Chèn ảnh tại vị trí con trỏ">${icon('image')}</button>
         <button data-act="edit" title="Sửa trực tiếp">Edit</button><button data-act="delete-card" class="btn-del-card" title="Xóa thẻ này khỏi bộ đề">Xóa</button>
         <button data-act="elim-toggle" title="Chế độ gạch bỏ"><s>ABCD</s></button>
-        ${canShuffle ? `<button data-act="card-shuffle" class="${isShuffled ? 'active' : ''}" title="${escHtml(getCardShuffleTitle(q, isShuffled))}">🔀</button>` : ''}
+        ${canShuffle ? `<button data-act="card-shuffle" class="${isShuffled ? 'active' : ''}" title="${escHtml(getCardShuffleTitle(q, isShuffled))}">${icon('shuffle')}</button>` : ''}
         ${isBilingual ? `<button data-act="lang" data-lang="${useVi ? 'vi' : 'primary'}" class="${useVi ? 'active' : ''}">EN/VI</button>` : ''}
       </div>
     </div>
@@ -932,9 +933,9 @@ function buildCardElement(rawQ, listIdx, opts = {}) {
         <button class="tag-btn ${tag === 'mf' ? 'active-mf' : ''}" data-tag="mf">Memory failure${repBadge}</button>
         <button class="tag-btn ${tag === 're' ? 'active-re' : ''}" data-tag="re">Reasoning error</button>
         <button class="tag-btn add-note-btn" data-act="add-note" title="Thêm ghi chú vào phần giải thích">✏️ Thêm ghi chú</button>
-        <button type="button" class="tag-btn triage-flag-btn${isTriageOpen ? ' active-triage' : ''}" data-act="triage-flag" title="${escHtml(triageTitle)}">${isTriageOpen ? '⚑ Triage' : '⚑'}</button>
+        <button type="button" class="tag-btn triage-flag-btn${isTriageOpen ? ' active-triage' : ''}" data-act="triage-flag" title="${escHtml(triageTitle)}">${isTriageOpen ? `${icon('flag')} Triage` : icon('flag')}</button>
       </div>
-      <button class="ai-btn" data-act="copy-ai">AI</button>
+      <button class="ai-btn" data-act="copy-ai">${state.activeMode === 'kg_queue' ? 'Học với AI' : 'AI'}</button>
     </div>
   `;
   return card;
@@ -1043,7 +1044,10 @@ function submitExam() {
   sum.classList.remove('hidden'); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+let searchRunGen = 0;
+
 async function runSearch(query) {
+  const mySearchGen = ++searchRunGen;
   const qNorm = normVN(query), drop = $('search-dropdown');
   if (!qNorm) { state.searchResults = []; state.searchIdx = -1; $('search-count').textContent = '0/0'; drop.classList.add('hidden'); return; }
   const scope = $('search-scope').value, results = [];
@@ -1055,6 +1059,7 @@ async function runSearch(query) {
     (state.currentDeck._searchIndex || []).forEach(item => { if (item.text.includes(qNorm)) results.push({ deckId: state.currentDeck.meta.id, deckTitle: state.currentDeck.meta.title, ...item }); });
   } else {
     const all = await idbGetAllDecks();
+    if (mySearchGen !== searchRunGen) return;
     all.forEach(d => { (d._searchIndex || []).forEach(item => { if (item.text.includes(qNorm)) results.push({ deckId: d.meta.id, deckTitle: d.meta.title, ...item }); }); });
   }
   state.searchResults = results; state.searchIdx = results.length ? 0 : -1;

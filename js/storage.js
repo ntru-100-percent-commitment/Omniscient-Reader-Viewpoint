@@ -284,12 +284,21 @@ async function flushPendingDeckSave() {
   if (d) { try { await idbPutDeck(d); } catch {} }
 }
 
+const mediaInFlight = new Map();
+
 async function resolveMediaUrl(mid) {
   if (caches.mediaUrlCache.has(mid)) return caches.mediaUrlCache.get(mid);
-  const blob = await idbGetMedia(mid);
-  if (!blob) return '';
-  const url = URL.createObjectURL(blob);
-  caches.mediaUrlCache.set(mid, url); return url;
+  if (mediaInFlight.has(mid)) return mediaInFlight.get(mid);
+  const p = idbGetMedia(mid).then(blob => {
+    if (!blob) return '';
+    const url = URL.createObjectURL(blob);
+    caches.mediaUrlCache.set(mid, url);
+    return url;
+  }).finally(() => {
+    mediaInFlight.delete(mid);
+  });
+  mediaInFlight.set(mid, p);
+  return p;
 }
 
 function wrapTablesInCard(cardEl) {
@@ -306,6 +315,8 @@ function wrapTablesInCard(cardEl) {
 function hydrateCardImages(cardEl) {
   if (cardEl.getElementsByTagName('img').length) {
     cardEl.querySelectorAll('img[data-mid]').forEach(async img => {
+      img.decoding = 'async';
+      if (!img.getAttribute('loading')) img.loading = 'lazy';
       if (!img.getAttribute('src')) {
         const url = await resolveMediaUrl(img.dataset.mid);
         if (url) img.src = url;
@@ -548,7 +559,7 @@ function scheduleSaveProg(force = false) {
     markDeckCloudDirty(state.activeUser?.id, deckId);
     appHooks.markSyncDirty();
     appHooks.scheduleBackgroundSync();
-  }, 200);
+  }, 450);
 }
 
 function recordDailyActivity(ok, isSrs = false) {

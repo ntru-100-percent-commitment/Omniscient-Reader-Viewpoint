@@ -604,7 +604,7 @@ export async function startGlobalFsrsSession() {
   const shown = await launchVirtualSession({
     mode: 'srs_global',
     scope: 'global',
-    title: '🔁 SRS toàn bộ môn',
+    title: 'SRS toàn bộ môn',
     targetItems: picked,
     totalDue: sorted.length,
     blindHeaders: false,

@@ -1,5 +1,6 @@
 /* === [js/dashboard.js — Page 2 Dashboard, topic tree rows/checkboxes, mock test launcher & heatmap] === */
 import { HM_WEEKS, lsKey } from './config.js';
+import { icon } from './icons.js';
 import { state, caches, appHooks } from './state.js';
 import { $, escHtml, toDateKey, fmtDMY, toast, shuffleArray, sortBilingual, showConfirmDialog } from './utils.js';
 import { getStudyDayDate } from './clock.js';
@@ -171,7 +172,7 @@ function renderDashboard() {
           const stateBadges = [
             cRes.isSkipped ? `<span class="topic-badge topic-badge-skip">BỎ QUA</span>` : '',
             cRes.isDone && cRes.isAuto ? `<span class="topic-badge topic-badge-auto">AUTO</span>` : '',
-            cRes.diagPass ? `<span class="topic-badge topic-badge-diag">⚡ ĐẠT KS</span>` : '',
+            cRes.diagPass ? `<span class="topic-badge topic-badge-diag">${icon('bolt', 'ic-sm')} ĐẠT KS</span>` : '',
             cst.kgCount > 0 ? `<span class="topic-badge topic-badge-kg">${cst.kgCount} KG</span>` : '',
             cst.dueSrs > 0 ? `<span class="topic-badge topic-badge-srs">${cst.dueSrs} SRS đến hạn</span>` : ''
           ].filter(Boolean).join('');
@@ -208,7 +209,7 @@ function renderDashboard() {
       hasKids ? `<span class="topic-badge topic-badge-rollup">${mRes.doneKids || 0}/${mRes.activeKidsTotal || 0} mục nhỏ</span>` : '',
       mRes.isSkipped ? `<span class="topic-badge topic-badge-skip">BỎ QUA</span>` : '',
       mRes.isDone && mRes.isAuto ? `<span class="topic-badge topic-badge-auto">AUTO</span>` : '',
-      mRes.diagPass ? `<span class="topic-badge topic-badge-diag">⚡ ĐẠT KS</span>` : '',
+      mRes.diagPass ? `<span class="topic-badge topic-badge-diag">${icon('bolt', 'ic-sm')} ĐẠT KS</span>` : '',
       st.kgCount > 0 ? `<span class="topic-badge topic-badge-kg">${st.kgCount} KG</span>` : '',
       st.dueSrs > 0 ? `<span class="topic-badge topic-badge-srs">${st.dueSrs} SRS đến hạn</span>` : ''
     ].filter(Boolean).join('');

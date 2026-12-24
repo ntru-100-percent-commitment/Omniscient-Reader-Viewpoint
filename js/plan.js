@@ -1,5 +1,6 @@
 /* === [js/plan.js — StudyPlan, DeckPlan, resolveDeckPlan, computeNodeStatus, deck_stats & pace bars] === */
 import { lsKey } from './config.js';
+import { icon } from './icons.js';
 import { state, caches, appHooks } from './state.js';
 import { $, escHtml, fmtDMY, toast } from './utils.js';
 import { getStudyDayKey, studyDayDiff, addDaysToDateKey } from './clock.js';
@@ -574,9 +575,11 @@ function getPaceMetricsFromStats(studyPlan = null) {
   const allDoneTs = [];
   const aggDaily = new Map();
   const globalDailyMap = new Map();
+  const deckSnaps = new Map();
   state.allDecksMeta.forEach(meta => {
     const snap = getLiveDeckStatSnapshot(meta.id, plan);
     if (!snap) return;
+    deckSnaps.set(meta.id, snap);
     globalTotalMcqs += snap.total;
     globalAnsweredMcqs += snap.answered;
     Object.keys(snap.dailyTotals).forEach(day => {
@@ -628,43 +631,40 @@ function getPaceMetricsFromStats(studyPlan = null) {
     globalKgCount, globalKgDeckCount,
     globalDueRe, globalReWaiting,
     globalTriageOpen,
-    globalTotalMcqs, globalAnsweredMcqs, globalDailyMap,
+    globalTotalMcqs, globalAnsweredMcqs, globalDailyMap, deckSnaps,
     todayMcqs, avg7Mcqs, doneIn14d, velocity14PerWeek, requiredPerWeek
   };
 }
 
-function renderLibraryPaceCommandBar() {
+function renderLibraryPaceCommandBar(precomputed = null) {
   const container = $('lib-pace-metrics') || $('lib-pace-bar');
   if (!container) return;
-  const m = getPaceMetricsFromStats();
+  const m = precomputed || getPaceMetricsFromStats();
   const aheadOrOn = m.velocity14PerWeek >= m.requiredPerWeek;
   const topicsPct = m.activeTotalTopics > 0 ? Math.min(100, Math.round((m.activeDoneTopics / m.activeTotalTopics) * 100)) : 0;
   container.innerHTML = `
     <div class="lib-prog-stats">
       <div class="lib-prog-cell" title="Target: ${escHtml(fmtDMY(m.plan.examDate))}">
         <span class="lib-pace-k">Countdown</span>
-        <strong class="lib-pace-v">${m.daysLeft}d</strong>
+        <div class="lib-pace-v"><strong class="lib-pace-main">${m.daysLeft}d</strong></div>
       </div>
       <div class="lib-prog-cell">
         <span class="lib-pace-k">Topics</span>
-        <strong class="lib-pace-v">${m.activeDoneTopics} / ${m.activeTotalTopics} (${topicsPct}%)</strong>
+        <div class="lib-pace-v"><strong class="lib-pace-main">${m.activeDoneTopics} / ${m.activeTotalTopics}</strong> <span class="lib-pace-sub">(${topicsPct}%)</span></div>
       </div>
       <div class="lib-prog-cell">
         <span class="lib-pace-k">Pace</span>
-        <strong class="lib-pace-v${aheadOrOn ? ' pace-ok' : ' pace-warn'}">${m.velocity14PerWeek.toFixed(1)}/${m.requiredPerWeek.toFixed(1)} /wk</strong>
+        <div class="lib-pace-v${aheadOrOn ? ' pace-ok' : ' pace-warn'}"><strong class="lib-pace-main">${m.velocity14PerWeek.toFixed(1)}/${m.requiredPerWeek.toFixed(1)}</strong> <span class="lib-pace-sub">/wk</span></div>
       </div>
       <div class="lib-prog-cell">
         <span class="lib-pace-k">7d Avg</span>
-        <strong class="lib-pace-v">${Math.round(m.avg7Mcqs)}/${m.plan.targetMcqsPerDay} MCQs</strong>
+        <div class="lib-pace-v"><strong class="lib-pace-main">${Math.round(m.avg7Mcqs)}/${m.plan.targetMcqsPerDay}</strong> <span class="lib-pace-sub">MCQs</span></div>
       </div>
-    </div>
-    <div class="lib-prog-bar-wrap" aria-label="Topics completed: ${topicsPct}%">
-      <div class="lib-prog-bar-fill" style="width:${topicsPct}%;"></div>
     </div>
   `;
   const triageBtn = $('lib-triage-btn');
   if (triageBtn) {
-    triageBtn.textContent = `⚑ ${m.globalTriageOpen}`;
+    triageBtn.innerHTML = `${icon('flag')} ${m.globalTriageOpen}`;
     triageBtn.classList.toggle('is-active', m.globalTriageOpen > 0);
     triageBtn.classList.toggle('is-muted', m.globalTriageOpen <= 0);
   }
@@ -684,17 +684,17 @@ function renderDashboardPaceStrip() {
     : (effPlan.hasOverrides ? `<span class="dash-plan-badge custom">Kế hoạch riêng</span>` : '');
   el.innerHTML = `
     <div class="dash-pace-items">
-      <span>⏳ Còn <strong>${m.daysLeft} ngày</strong></span>
+      <span>${icon('countdown', 'ic-lg')} Còn <strong>${m.daysLeft} ngày</strong></span>
       <span class="dash-pace-sep">·</span>
-      <span>📝 Hôm nay: <strong>${m.todayMcqs}</strong> câu</span>
+      <span>${icon('note', 'ic-lg')} Hôm nay: <strong>${m.todayMcqs}</strong> câu</span>
       <span class="dash-pace-sep">·</span>
-      <span>📚 Môn này: <strong>${doneT}/${totT}</strong> chủ đề</span>
+      <span>${icon('books', 'ic-lg')} Môn này: <strong>${doneT}/${totT}</strong> chủ đề</span>
       <span class="dash-pace-sep">·</span>
-      <span>🔁 SRS đến hạn: <strong>${deckDue}</strong></span>
+      <span>${icon('srs-due', 'ic-lg')} SRS đến hạn: <strong>${deckDue}</strong></span>
     </div>
     <div class="dash-pace-actions">
       ${planBadge}
-      <button type="button" id="dash-open-plan-btn" class="dash-pace-plan-btn">⚙ Kế hoạch</button>
+      <button type="button" id="dash-open-plan-btn" class="dash-pace-plan-btn">${icon('settings')} Kế hoạch</button>
     </div>
   `;
 }

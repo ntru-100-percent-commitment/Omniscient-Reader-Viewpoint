@@ -1,5 +1,6 @@
 /* === [js/diagnostic.js — Optional Diagnostic Sprint stratified sampler & triage summary] === */
 import { state, caches, appHooks } from './state.js';
+import { icon } from './icons.js';
 import { $, escHtml, toast, shuffleArray } from './utils.js';
 import { getDeckTopicTree } from './parser.js';
 import { saveProgRecord } from './storage.js';
@@ -327,7 +328,7 @@ function finishDiagnosticSprint() {
 
   const sum = $('exam-summary');
   sum.innerHTML = `
-    <h3>⚡ Tóm tắt Khảo sát nhanh: ${totalGradableOk}/${totalGradable} câu (${overallPct}%)</h3>
+    <h3>${icon('bolt', 'ic-lg')} Tóm tắt Khảo sát nhanh: ${totalGradableOk}/${totalGradable} câu (${overallPct}%)</h3>
     <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">
       Đã lưu trực tiếp vào tiến độ chính.${stampedKeys.length ? ` Đã gắn <strong>diagPassedAt</strong> cho ${stampedKeys.length} mục đạt ≥80% (tự động hoàn thành khi sạch KG).` : ''}
     </div>
@@ -339,7 +340,7 @@ function finishDiagnosticSprint() {
     </div>
     ${state.diagState.weakNodeKeys.length
       ? `<button type="button" id="diag-drill-weak-btn" class="diag-weak-drill-btn">Luyện sâu các phần yếu (Basic Study) →</button>`
-      : `<div style="font-weight:700;color:var(--ok);">🎉 Tất cả phần khảo sát đều đạt ≥ 80%!</div>`}
+      : `<div style="font-weight:700;color:var(--ok);">${icon('party', 'ic-lg')} Tất cả phần khảo sát đều đạt ≥ 80%!</div>`}
   `;
   sum.classList.remove('hidden');
   $('diag-drill-weak-btn')?.addEventListener('click', () => {

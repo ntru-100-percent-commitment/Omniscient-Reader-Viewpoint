@@ -1,5 +1,6 @@
 /* === [js/sync.js — Supabase guards, User profiles, field-level deck_edits merge & Cloud Library] === */
 import { SANDBOX_MODE, LS_PREFIX, lsKey, SUPABASE_URL, SUPABASE_KEY, DEVICE_ID, PATCH_FIELDS, NB_CLOUD_SVG_SM } from './config.js';
+import { icon } from './icons.js';
 import { state, caches, appHooks } from './state.js';
 import { $, escHtml, toast, showPromptDialog, slugify, deepCloneSafe } from './utils.js';
 import { buildSearchIndex, ingestRawContent } from './parser.js';
@@ -63,18 +64,28 @@ async function sbUploadMedia(mid, blob) {
 }
 
 function updateUserPills() {
-  const lbl = state.activeUser ? `👤 ${state.activeUser.name}` : '👤 Chọn hồ sơ';
-  document.querySelectorAll('[data-switch-user]').forEach(b => { b.textContent = lbl; });
+  const name = state.activeUser ? state.activeUser.name : 'Chọn hồ sơ';
+  const html = `${icon('user')} ${escHtml(name)}`;
+  document.querySelectorAll('[data-switch-user]').forEach(b => { b.innerHTML = html; });
 }
 
-function setSyncStatus(state, text) {
+function setSyncStatus(syncState, text, customIconKey = null) {
   document.querySelectorAll('[data-sync-btn]').forEach(btn => {
     btn.classList.remove('sync-dirty', 'sync-ok', 'sync-busy');
-    if (state === 'dirty') { btn.classList.add('sync-dirty'); btn.textContent = text || '🔄 Đồng bộ •'; }
-    else if (state === 'busy') { btn.classList.add('sync-busy'); btn.textContent = text || '⏳ Đang đồng bộ...'; }
-    else if (state === 'ok') { btn.classList.add('sync-ok'); btn.textContent = text || '✅ Đã đồng bộ'; }
-    else if (state === 'offline') { btn.textContent = text || '⚠️ Offline'; }
-    else { btn.textContent = text || '🔄 Đồng bộ'; }
+    if (syncState === 'dirty') {
+      btn.classList.add('sync-dirty');
+      btn.innerHTML = `${icon(customIconKey || 'sync')} ${escHtml(text || 'Đồng bộ •')}`;
+    } else if (syncState === 'busy') {
+      btn.classList.add('sync-busy');
+      btn.innerHTML = `${icon(customIconKey || 'sync-busy')} ${escHtml(text || 'Đang đồng bộ...')}`;
+    } else if (syncState === 'ok') {
+      btn.classList.add('sync-ok');
+      btn.innerHTML = `${icon(customIconKey || 'sync-ok')} ${escHtml(text || 'Đã đồng bộ')}`;
+    } else if (syncState === 'offline') {
+      btn.innerHTML = `${icon(customIconKey || 'warning')} ${escHtml(text || 'Offline')}`;
+    } else {
+      btn.innerHTML = `${icon(customIconKey || 'sync')} ${escHtml(text || 'Đồng bộ')}`;
+    }
   });
 }
 
@@ -198,7 +209,7 @@ function renderUsersPage() {
     return `
       <div class="nb-card ${pastel} nb-card-clickable${isCur ? ' nb-card-active' : ''}" data-pick-user="${escHtml(u.id)}">
         <div class="nb-card-top">
-          <div class="nb-avatar-box">${escHtml(nbInitials(u.name))}</div>
+          <div class="nb-avatar-box">${icon('avatar-default', 'ic-avatar')}</div>
           ${badge}
         </div>
         <h3 class="nb-card-title">${escHtml(u.name)}</h3>
@@ -678,7 +689,7 @@ async function syncDeckWithSupabase(deckId, { silent = false } = {}) {
     return { ok: true, pulledEdits, pushedEdits };
   } catch (err) {
     console.error('Sync error:', err);
-    setSyncStatus('dirty', '⚠️ Lỗi đồng bộ');
+    setSyncStatus('dirty', 'Lỗi đồng bộ', 'warning');
     if (!silent) toast('Lỗi đồng bộ Supabase — kiểm tra mạng hoặc bảng SQL');
     return { ok: false, error: err };
   } finally {

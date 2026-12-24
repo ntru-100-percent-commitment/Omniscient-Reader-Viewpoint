@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cd-reader-v6.0.1';
+const CACHE_NAME = 'cd-reader-v6.0.2';
 const SANDBOX_BYPASS_CACHE = false;
 const ASSETS = [
   './',
@@ -10,6 +10,7 @@ const ASSETS = [
   './css/study.css',
   './css/overrides.css',
   './js/config.js',
+  './js/icons.js',
   './js/state.js',
   './js/clock.js',
   './js/fsrs.js',

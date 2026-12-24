@@ -133,8 +133,8 @@
         </div>
       </div>
       <div class="nb-nav-actions">
-        <button class="nb-btn nb-btn-sm user-pill" data-switch-user title="Đổi người dùng">👤 Người dùng</button>
-        <button class="nb-btn nb-btn-sm sync-btn" data-sync-btn title="Đồng bộ dữ liệu với Supabase">🔄 Đồng bộ</button>
+        <button class="nb-btn nb-btn-sm user-pill" data-switch-user title="Đổi người dùng"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-user"/></svg> Người dùng</button>
+        <button class="nb-btn nb-btn-sm sync-btn" data-sync-btn title="Đồng bộ dữ liệu với Supabase"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-sync"/></svg> Đồng bộ</button>
         <label class="theme-switch" title="Sáng / Tối" aria-label="Toggle Day/Night Theme">
           <input type="checkbox" class="theme-switch__checkbox" data-toggle-theme>
           <div class="theme-switch__container">
@@ -168,8 +168,8 @@
           <div class="lib-progress-head">
             <h3 class="lib-progress-title">Tiến độ học tập</h3>
             <div class="lib-pace-actions">
-              <button type="button" id="lib-triage-btn" class="nb-btn nb-btn-sm lib-triage-btn is-muted" title="Textbook Triage queue">⚑ 0</button>
-              <button type="button" id="lib-open-plan-btn" class="nb-btn nb-btn-primary nb-btn-sm lib-plan-btn">⚙ Kế hoạch</button>
+              <button type="button" id="lib-triage-btn" class="nb-btn nb-btn-sm lib-triage-btn is-muted" title="Textbook Triage queue"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-flag"/></svg> 0</button>
+              <button type="button" id="lib-open-plan-btn" class="nb-btn nb-btn-primary nb-btn-sm lib-plan-btn"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-settings"/></svg> Kế hoạch</button>
             </div>
           </div>
           <div id="lib-pace-metrics" class="lib-pace-metrics"></div>
@@ -316,8 +316,8 @@
   <div class="dash-nav-strip">
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
       <button id="dash-back-lib-btn" class="brutal-btn">← Thư viện</button>
-      <button class="brutal-btn user-pill" data-switch-user title="Đổi người dùng">👤 Người dùng</button>
-      <button class="brutal-btn sync-btn" data-sync-btn title="Đồng bộ dữ liệu với Supabase">🔄 Đồng bộ</button>
+      <button class="brutal-btn user-pill" data-switch-user title="Đổi người dùng"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-user"/></svg> Người dùng</button>
+      <button class="brutal-btn sync-btn" data-sync-btn title="Đồng bộ dữ liệu với Supabase"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-sync"/></svg> Đồng bộ</button>
     </div>
     <div class="dash-ui-controls">
       <div class="ui-size-group" title="Cỡ giao diện Menu">
@@ -444,7 +444,7 @@
       </div>
 
       <div class="panel diag-panel" id="diag-panel">
-        <h3>⚡ Khảo sát nhanh (Diagnostic)</h3>
+        <h3><svg class="ic ic-lg" aria-hidden="true" focusable="false"><use href="#ic-bolt"/></svg> Khảo sát nhanh (Diagnostic)</h3>
         <div class="exam-form">
           <div class="form-row" style="justify-content:space-between;">
             <label style="font-weight:700;">Cỡ mẫu:</label>
@@ -480,20 +480,20 @@
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
             <input type="checkbox" id="diag-unanswered-only" checked> Chỉ lấy câu chưa làm
           </label>
-          <button type="button" id="diag-start-btn" class="diag-start-btn">⚡ Bắt đầu khảo sát</button>
+          <button type="button" id="diag-start-btn" class="diag-start-btn"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-bolt"/></svg> Bắt đầu khảo sát</button>
         </div>
       </div>
 
       <div class="panel" id="heatmap-panel">
         <div class="hm-head">
-          <h3>📅 Lịch sử học tập</h3>
+          <h3><svg class="ic ic-lg" aria-hidden="true" focusable="false"><use href="#ic-calendar"/></svg> Lịch sử học tập</h3>
           <div class="hm-scope-group">
             <button data-hm-scope="all" class="active">Tất cả</button>
             <button data-hm-scope="deck">Bộ đề này</button>
           </div>
         </div>
         <div class="hm-meta">
-          <span>🔥 Chuỗi: <strong id="hm-streak">0</strong> ngày</span>
+          <span><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-flame"/></svg> Chuỗi: <strong id="hm-streak">0</strong> ngày</span>
           <span>Hôm nay: <strong id="hm-today">0</strong> câu</span>
         </div>
         <div class="hm-grid-wrap">
@@ -547,7 +547,7 @@
     <div class="rail-row between">
       <button id="rail-back-btn">← Chủ đề</button>
       <div style="display:flex;gap:6px;align-items:center;">
-        <button class="sync-btn" data-sync-btn title="Đồng bộ với Supabase">🔄 Đồng bộ</button>
+        <button class="sync-btn" data-sync-btn title="Đồng bộ với Supabase"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-sync"/></svg> Đồng bộ</button>
         <label class="theme-switch" title="Sáng / Tối" aria-label="Toggle Day/Night Theme">
         <input type="checkbox" class="theme-switch__checkbox" data-toggle-theme>
         <div class="theme-switch__container">
@@ -646,7 +646,7 @@
           <span id="fontsize-val">16px</span>
         </div>
         <div class="btn-grid">
-          <button id="tool-shuffle" title="Trộn thứ tự đáp án A/B/C/D trong từng câu trắc nghiệm">🔀 Trộn đáp án</button>
+          <button id="tool-shuffle" title="Trộn thứ tự đáp án A/B/C/D trong từng câu trắc nghiệm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-shuffle"/></svg> Trộn đáp án</button>
           <button id="tool-reset-wrong">Reset câu sai</button>
           <button id="tool-export">Xuất dữ liệu ▾</button>
           <button id="tool-import">Nhập dữ liệu</button>
@@ -789,7 +789,7 @@
   <button data-hl="hl-p" title="Hồng (#F3A6C8)"><span class="swatch" style="background:#F3A6C8"></span></button>
   <button data-hl="hl-b" title="Xanh (#95C8F3)"><span class="swatch" style="background:#95C8F3"></span></button>
   <button data-hl="hl-cloze" title="Ẩn chữ">Ẩn chữ</button>
-  <button data-hl="clear" title="Xóa định dạng vùng chọn">🧹</button>
+  <button data-hl="clear" title="Xóa định dạng vùng chọn"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-clear-format"/></svg></button>
   <button data-hl="close" title="Đóng">✕</button>
 </div>
 
@@ -826,9 +826,9 @@
 <!-- Study Plan Settings Modal (Global #library Defaults) -->
 <div id="study-plan-modal" class="modal-overlay hidden" style="z-index:215;">
   <form id="study-plan-form" class="nb-win-card" style="max-width:460px;">
-    <div class="nb-win-head"><span>⚙ Kế hoạch ôn thi chung (04:00 AM Clock)</span></div>
+    <div class="nb-win-head"><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-settings"/></svg> Kế hoạch ôn thi chung (04:00 AM Clock)</span></div>
     <div class="nb-win-content">
-      <p class="nb-win-desc">Thiết lập ngày thi BSNT &amp; ngưỡng mặc định chung. Mỗi môn có thể ghi đè riêng trong <code>⚙ Kế hoạch</code> trên Dashboard (không ghi đè <code>doneAt</code> đã chốt).</p>
+      <p class="nb-win-desc">Thiết lập ngày thi BSNT &amp; ngưỡng mặc định chung. Mỗi môn có thể ghi đè riêng trong <code><svg class="ic ic-sm" aria-hidden="true" focusable="false"><use href="#ic-settings"/></svg> Kế hoạch</code> trên Dashboard (không ghi đè <code>doneAt</code> đã chốt).</p>
       <div class="plan-form-grid">
         <div class="plan-field plan-field-full">
           <label for="plan-exam-date">Ngày thi BSNT (YYYY-MM-DD)</label>
@@ -863,7 +863,7 @@
 <!-- Per-Subject Deck Plan Modal (#dashboard) -->
 <div id="deck-plan-modal" class="modal-overlay hidden" style="z-index:216;">
   <form id="deck-plan-form" class="nb-win-card" style="max-width:460px;">
-    <div class="nb-win-head"><span>⚙ Kế hoạch môn — <span id="dplan-deck-title"></span></span></div>
+    <div class="nb-win-head"><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-settings"/></svg> Kế hoạch môn — <span id="dplan-deck-title"></span></span></div>
     <div class="nb-win-content">
       <div class="plan-form-grid">
         <div class="plan-field-full">

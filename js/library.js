@@ -1,6 +1,7 @@
 /* === [js/library.js — Hash router, decks metadata refresh & Page 1 Library cards] === */
 import { state, appHooks } from './state.js';
-import { $, escHtml } from './utils.js';
+import { icon } from './icons.js';
+import { $, escHtml, fmtDMY } from './utils.js';
 import { idbGetAllDecks } from './storage.js';
 import { loadStudyPlan, getLiveDeckStatSnapshot, getPaceMetricsFromStats, renderLibraryPaceCommandBar } from './plan.js';
 import { updateUserPills, updateSyncHamsterPopup, fetchUsersList, renderUsersPage, syncDeckWithSupabase, renderCloudCatalog } from './sync.js';
@@ -74,7 +75,9 @@ async function handleRoute() {
   } else {
     updateSyncHamsterPopup(false);
     document.body.classList.add('nb-surface');
-    $('page-library').classList.add('active'); renderLibraryPaceCommandBar(); renderLibrary(); renderCloudCatalog();
+    $('page-library').classList.add('active');
+    const libMetrics = getPaceMetricsFromStats();
+    renderLibraryPaceCommandBar(libMetrics); renderLibrary(libMetrics); renderCloudCatalog();
     if (state.syncDirty && state.activeUser && state.currentDeck && navigator.onLine && !state.syncInFlight) {
       syncDeckWithSupabase(state.currentDeck.meta.id, { silent: true });
     }
@@ -92,10 +95,32 @@ async function refreshDecksMeta() {
   $('open-merge-btn').classList.toggle('hidden', state.allDecksMeta.length === 0);
 }
 
-function renderLibraryOverview() {
+function selectDefaultLibHeatmapCell(todayKey) {
+  const grid = $('lib-hm-grid');
+  const detail = $('lib-hm-detail');
+  if (!grid || !detail) return;
+  const cells = [...grid.querySelectorAll('.hm-cell:not(.future)')];
+  if (!cells.length) return;
+  const todayCell = todayKey ? cells.find(c => c.dataset.day === todayKey) : null;
+  let chosen = (todayCell && Number(todayCell.dataset.n) > 0) ? todayCell : null;
+  if (!chosen) {
+    for (let i = cells.length - 1; i >= 0; i--) {
+      if (Number(cells[i].dataset.n) > 0) { chosen = cells[i]; break; }
+    }
+  }
+  if (!chosen) chosen = todayCell || cells[cells.length - 1];
+  grid.querySelectorAll('.hm-cell.selected').forEach(c => c.classList.remove('selected'));
+  chosen.classList.add('selected');
+  const n = Number(chosen.dataset.n) || 0;
+  const ok = Number(chosen.dataset.ok) || 0;
+  const srs = Number(chosen.dataset.srs) || 0;
+  detail.textContent = `${fmtDMY(chosen.dataset.day)} · ${n} MCQs · ${n ? Math.round((ok / n) * 100) : 0}% · SRS ${srs}`;
+}
+
+function renderLibraryOverview(precomputed = null) {
   const hmPanel = $('lib-global-heatmap');
   if (!hmPanel) return;
-  const m = getPaceMetricsFromStats();
+  const m = precomputed || getPaceMetricsFromStats();
   const hmRes = appHooks.renderHeatmapInto(hmPanel, m.globalDailyMap, {
     pageOffset: state.libHmPageOffset,
     gridEl: $('lib-hm-grid'),
@@ -103,6 +128,7 @@ function renderLibraryOverview() {
     todayEl: $('lib-hm-today'),
     nextBtn: $('lib-hm-next')
   });
+  selectDefaultLibHeatmapCell(m.todayKey);
   let activeDays = 0;
   m.globalDailyMap.forEach(v => { if (v && Number(v.n) > 0) activeDays++; });
   if ($('lib-hm-total')) $('lib-hm-total').textContent = String(m.globalTotalMcqs);
@@ -136,17 +162,17 @@ function renderLibraryOverview() {
   }
 }
 
-function renderLibrary() {
-  renderLibraryOverview();
+function renderLibrary(precomputed = null) {
+  const m = precomputed || getPaceMetricsFromStats();
+  renderLibraryOverview(m);
   const grid = $('deck-grid');
   if (!state.allDecksMeta.length) {
     grid.innerHTML = '<div class="nb-card nb-card-white"><div class="nb-card-meta">Chưa có bộ đề nào trong máy. Hãy tải từ Kho Online hoặc upload file ở trên.</div></div>';
     return;
   }
-  const plan = loadStudyPlan();
   const deckBg = ['nb-card-white', 'nb-card-p0', 'nb-card-p1', 'nb-card-p2', 'nb-card-p3', 'nb-card-p4'];
   grid.innerHTML = state.allDecksMeta.map((d, idx) => {
-    const snap = getLiveDeckStatSnapshot(d.id, plan);
+    const snap = m.deckSnaps?.get(d.id) || getLiveDeckStatSnapshot(d.id, m.plan);
     const doneT = snap ? snap.doneTopics : 0;
     const totT = snap ? snap.activeTotalTopics : d.sectionsCount;
     const pct = (snap && snap.total > 0) ? Math.round((snap.answered / snap.total) * 100) : 0;
@@ -163,10 +189,10 @@ function renderLibrary() {
       <div class="nb-card-meta">${d.count} CÂU HỎI · LƯU OFFLINE</div>
       <div class="deck-stat-pills">
         ${isExcl ? `<span class="deck-stat-pill excluded-pill">Ngoài mục tiêu BSNT</span>` : ''}
-        ${hasCustom ? `<span class="deck-stat-pill custom-plan-pill">⚙ Kế hoạch riêng</span>` : ''}
+        ${hasCustom ? `<span class="deck-stat-pill custom-plan-pill">${icon('settings', 'ic-sm')} Kế hoạch riêng</span>` : ''}
         <span class="deck-stat-pill${!isExcl && totT > 0 && doneT >= totT ? ' done-ok' : ''}">${doneT}/${totT} chủ đề</span>
         <span class="deck-stat-pill">${pct}% câu</span>
-        ${due > 0 ? `<span class="deck-stat-pill srs-due">🔁 ${due} SRS</span>` : ''}
+        ${due > 0 ? `<span class="deck-stat-pill srs-due">${icon('srs-repeat', 'ic-sm')} ${due} SRS</span>` : ''}
       </div>
       <div class="nb-card-foot">
         <button class="nb-btn nb-btn-primary nb-btn-sm" style="flex:1;" data-open-deck="${escHtml(d.id)}">MỞ →</button>

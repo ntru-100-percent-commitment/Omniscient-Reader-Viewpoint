@@ -1,5 +1,6 @@
 /* === [js/main.js — App bootstrap, appHooks wiring, DOM event delegation & Service Worker] === */
 import { SANDBOX_MODE, lsKey } from './config.js';
+import { initIconSprite } from './icons.js';
 import { state, caches, appHooks } from './state.js';
 import { $, normVN, stripHtml, fmtDMY, toast, showPromptDialog, showConfirmDialog } from './utils.js';
 import { seedTomorrowFsrsCard } from './fsrs.js';
@@ -22,6 +23,76 @@ import { saveExamDraft } from './mock-history.js';
 const STUDY_CHECKPOINT_INTERVAL_MS = 45000;
 const STUDY_CHECKPOINT_ANSWERS = 10;
 let studyAnswersSinceCheckpoint = 0;
+
+const KG_AI_MAX_CHARS = 3899;
+const KG_AI_PROMPT_HEADER =
+`Tôi sai câu sau do hổng kiến thức (Knowledge Gap). Dựa chặt vào nguồn trong notebook (thiếu/mâu thuẫn nguồn phải nêu rõ, không tự suy diễn), hãy khái quát mảng kiến thức tôi đang yếu và dạy lại theo hướng high-yield, tối đa hiệu suất thi:
+1. CHẨN ĐOÁN LỖ HỔNG: Gọi tên chính xác chủ đề/cơ chế cốt lõi câu này kiểm tra và điểm dễ hiểu nhầm.
+2. HỆ THỐNG KIẾN THỨC HIGH-YIELD: Tóm gọn toàn bộ trọng tâm ăn điểm của mảng này (cơ chế, tiêu chuẩn chẩn đoán, phân độ, chỉ định/chống chỉ định, ngoại lệ kinh điển; ưu tiên bảng phân biệt các cặp dễ nhầm).
+3. GIẢI MÃ CÂU HỎI: Chốt đáp án đúng + từ khóa quyết định; giải thích bẫy từng ý sai (1 dòng/ý).
+4. CHỐT NHỚ NHANH: 2–3 nguyên tắc cốt lõi để gặp dạng tương tự chọn đúng ngay.
+DẪN NGUỒN: Ghi [Tên tài liệu — tr. X] ngay cạnh nhận định chính.`;
+
+function compressPromptWs(str) {
+  return String(str || '').replace(/[ \t]+/g, ' ').replace(/[ \t]*\n[ \t]*/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+function buildKgAiPrompt({ caseTxt = '', stemTxt = '', optsTxt = '', keyAnswerTxt = '', originLoc = '', langLabel = '', maxChars = KG_AI_MAX_CHARS }) {
+  const assemble = (cTxt, sTxt, oTxt, kTxt, locTxt, lTxt) => {
+    const qBlock = cTxt
+      ? `Ca lâm sàng:\n${cTxt}\n\nCâu hỏi:\n${sTxt}${oTxt ? '\n' + oTxt : ''}`
+      : `${sTxt}${oTxt ? '\n' + oTxt : ''}`;
+    return `${KG_AI_PROMPT_HEADER}\n\n${qBlock}\nĐáp án trong tài liệu của tôi: ${kTxt}\nVị trí câu gốc: ${locTxt}\nNgôn ngữ đang xem: ${lTxt}`;
+  };
+
+  let c = String(caseTxt || '').trim();
+  let s = String(stemTxt || '').trim();
+  let o = String(optsTxt || '').trim();
+  let k = String(keyAnswerTxt || '').trim();
+  let loc = String(originLoc || '').trim();
+  const l = String(langLabel || '').trim();
+
+  let out = assemble(c, s, o, k, loc, l);
+  if (out.length <= maxChars) return out;
+
+  c = compressPromptWs(c);
+  s = compressPromptWs(s);
+  o = compressPromptWs(o);
+  k = compressPromptWs(k);
+  loc = compressPromptWs(loc);
+  out = assemble(c, s, o, k, loc, l);
+  if (out.length <= maxChars) return out;
+
+  if (c) {
+    c = c.replace(/\s*\n\s*/g, ' ').replace(/[ \t]+/g, ' ').trim();
+    out = assemble(c, s, o, k, loc, l);
+    if (out.length <= maxChars) return out;
+
+    const baseNoCase = assemble('', s, o, k, loc, l);
+    const wrapperExtra = assemble('X', s, o, k, loc, l).length - baseNoCase.length - 1;
+    const availForCase = maxChars - baseNoCase.length - wrapperExtra;
+    if (availForCase >= 2) {
+      c = c.slice(0, availForCase - 1).trimEnd() + '…';
+      return assemble(c, s, o, k, loc, l);
+    }
+    c = '';
+    out = assemble(c, s, o, k, loc, l);
+    if (out.length <= maxChars) return out;
+  }
+
+  // Defensive fallback only when no vignette exists or non-vignette fields alone exceed budget
+  s = s.replace(/\s*\n\s*/g, ' ');
+  o = o.replace(/[ \t]+/g, ' ');
+  out = assemble('', s, o, k, loc, l);
+  if (out.length <= maxChars) return out;
+
+  if (loc.length > 60) {
+    loc = loc.slice(0, 59).trimEnd() + '…';
+    out = assemble('', s, o, k, loc, l);
+    if (out.length <= maxChars) return out;
+  }
+  return out.slice(0, maxChars - 1).trimEnd() + '…';
+}
 
 function runSilentStudyCheckpoint({ useKeepalive = false } = {}) {
   flushPendingProgSave({ onlyIfPending: true });
@@ -203,6 +274,7 @@ function initEvents() {
   });
 
   document.addEventListener('selectionchange', () => {
+    if (!isOnStudyPage()) return;
     const sel = window.getSelection(); if (!sel || !sel.rangeCount) return;
     const r = sel.getRangeAt(0), anc = r.commonAncestorContainer;
     const field = (anc.nodeType === 1 ? anc : anc.parentElement)?.closest('.editable-field');
@@ -513,7 +585,7 @@ function initEvents() {
   });
 
   let sTimer = null;
-  const triggerSearch = val => { clearTimeout(sTimer); sTimer = setTimeout(() => runSearch(val), 120); };
+  const triggerSearch = val => { clearTimeout(sTimer); sTimer = setTimeout(() => runSearch(val), 180); };
   $('search-input').addEventListener('input', e => triggerSearch(e.target.value));
   $('mob-search-input').addEventListener('input', e => { $('search-input').value = e.target.value; triggerSearch(e.target.value); });
   $('search-scope').addEventListener('change', () => runSearch($('search-input').value));
@@ -549,11 +621,16 @@ function initEvents() {
     syncTopicFilterBtnLabel();
     renderStudyPage();
   });
+  let tfSearchTimer = null;
   $('topic-filter-search').addEventListener('input', e => {
-    const q = normVN(e.target.value);
-    document.querySelectorAll('#topic-filter-list label').forEach(lbl => {
-      lbl.style.display = (!q || (lbl.dataset.tfNorm || '').includes(q)) ? '' : 'none';
-    });
+    const raw = e.target.value;
+    clearTimeout(tfSearchTimer);
+    tfSearchTimer = setTimeout(() => {
+      const q = normVN(raw);
+      document.querySelectorAll('#topic-filter-list label').forEach(lbl => {
+        lbl.style.display = (!q || (lbl.dataset.tfNorm || '').includes(q)) ? '' : 'none';
+      });
+    }, 60);
   });
   $('topic-filter-clear-btn').addEventListener('click', () => {
     caches.activeTopicFilters.clear();
@@ -854,12 +931,21 @@ function initEvents() {
           ? (parentNode ? `${parentNode.name} › ${node.name}` : node.name)
           : (secObj?.name || '');
         const localLbl = card.dataset.localLabel ? ` (${card.dataset.localLabel})` : '';
-        const originLoc = [state.currentDeck?.meta?.title, topicPath, `Câu #${eq.id}${localLbl}`].filter(Boolean).join(' › ');
+        const vMeta = isVirtualSession() ? getVirtualMeta(qId) : null;
+        const originLoc = vMeta
+          ? [vMeta.topicLabel, `Câu #${vMeta.realQId}${localLbl}`].filter(Boolean).join(' › ')
+          : [state.currentDeck?.meta?.title, topicPath, `Câu #${eq.id}${localLbl}`].filter(Boolean).join(' › ');
 
         const hasViChars = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(stemTxt);
         const langLabel = q.vi
           ? (viewingVi ? 'Tiếng Việt' : 'Tiếng Anh (bản gốc)')
           : (hasViChars ? 'Tiếng Việt' : 'Tiếng Anh (bản gốc)');
+
+        if (state.activeMode === 'kg_queue') {
+          const promptTxt = buildKgAiPrompt({ caseTxt, stemTxt, optsTxt, keyAnswerTxt, originLoc, langLabel });
+          navigator.clipboard?.writeText(promptTxt).then(() => toast(`Đã copy prompt Học với AI (${promptTxt.length.toLocaleString('vi-VN')} ký tự)`));
+          return;
+        }
 
         const promptTxt =
 `Dựa trên nguồn trong notebook, phân tích câu trắc nghiệm sau theo 4 mục (rõ ràng, không lặp ý; thiếu/mâu thuẫn nguồn phải nêu rõ, không tự suy diễn):
@@ -1111,6 +1197,7 @@ Ngôn ngữ đang xem: ${langLabel}`;
     state.floatHlTimer = setTimeout(() => evaluateSelectionForFloatHl(null), 140);
   });
   document.addEventListener('pointerdown', e => {
+    if (!isOnStudyPage()) return;
     if (!e.target.closest('.pell-bar')) {
       document.querySelectorAll('.pell-bar .pell-pop:not(.hidden)').forEach(p => p.classList.add('hidden'));
     }
@@ -1220,6 +1307,7 @@ window.addEventListener('hashchange', () => {
   handleRoute();
 });
 (async function boot() {
+  initIconSprite();
   if (SANDBOX_MODE) {
     document.body.classList.add('sandbox-mode');
     $('sandbox-banner')?.classList.remove('hidden');

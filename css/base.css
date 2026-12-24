@@ -138,7 +138,7 @@ button.active { background: var(--primary); border-color: var(--primary); color:
   transform-origin: right;
   transform: rotateX(10deg);
   transform-style: preserve-3d;
-  transition: all 150ms;
+  transition: transform 150ms, color 150ms, background-color 150ms;
 }
 .console-switch .cs-left::before {
   position: absolute;
@@ -172,7 +172,7 @@ button.active { background: var(--primary); border-color: var(--primary); color:
   transform-origin: left;
   transform: rotateX(10deg) rotateY(-45deg);
   transform-style: preserve-3d;
-  transition: all 150ms;
+  transition: transform 150ms, color 150ms, background-color 150ms;
 }
 .console-switch .cs-right::before {
   position: absolute;

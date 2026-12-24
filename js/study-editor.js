@@ -1,5 +1,6 @@
 /* === [js/study-editor.js — Highlighter, float bar, undo stack, Pell toolbar & inline card editor] === */
 import { DEVICE_ID, HL_CLASSES, MAX_UNDO_STEPS, UNDO_SESSION_KEY } from './config.js';
+import { icon } from './icons.js';
 import { state, caches, appHooks } from './state.js';
 import { $, cleanZws, toast, showConfirmDialog, deepCloneSafe } from './utils.js';
 import { updateSearchIndexEntry } from './parser.js';
@@ -9,9 +10,14 @@ import { isVirtualSession, getVirtualMeta } from './virtual-session.js';
 import { rebuildCurrentDeckMaps } from './ingest.js';
 import { getActiveAnswer, getActiveElims, setActiveElims, getEffectiveQuestion, renderStudyPage, refreshSingleCard, updateCounters, scrollToQuestionId } from './study-core.js';
 
+let floatHlShown = false;
+
 function hideFloatHighlightBar() {
+  if (!floatHlShown && !state.floatHlTimer && !state.floatHlRange) return;
   clearTimeout(state.floatHlTimer);
+  state.floatHlTimer = null;
   state.floatHlRange = null;
+  floatHlShown = false;
   const fb = $('float-hl-bar');
   if (fb) fb.classList.add('hidden');
 }
@@ -59,6 +65,7 @@ function evaluateSelectionForFloatHl(pointerEvent = null) {
   const bar = $('float-hl-bar');
   if (!bar) return;
   bar.style.visibility = 'hidden';
+  floatHlShown = true;
   bar.classList.remove('hidden');
   const barW = bar.offsetWidth || 230;
   const barH = bar.offsetHeight || 38;
@@ -104,7 +111,7 @@ function openHighlightBar(cardEl, qId) {
     <button data-hl="hl-p" title="Hồng (#F3A6C8)"><span class="swatch" style="background:#F3A6C8"></span></button>
     <button data-hl="hl-b" title="Xanh (#95C8F3)"><span class="swatch" style="background:#95C8F3"></span></button>
     <button data-hl="hl-cloze" title="Ẩn chữ">Ẩn chữ</button>
-    <button data-hl="clear" title="Xóa định dạng vùng chọn">🧹</button>
+    <button data-hl="clear" title="Xóa định dạng vùng chọn">${icon('clear-format')}</button>
     <button data-hl="close" title="Đóng">✕</button>
   `;
   cardEl.querySelector('.card-tools').prepend(bar);
@@ -113,11 +120,9 @@ function openHighlightBar(cardEl, qId) {
 
   if (state.hlObserver) state.hlObserver.disconnect();
   state.hlObserver = new IntersectionObserver(entries => {
-    for (const e of entries) {
-      if (e.isIntersecting && Math.abs(Number(e.target.dataset.idx) - state.openHlIndex) >= 2) { closeHighlightBar(); break; }
-    }
-  }, { threshold: 0.25 });
-  caches.cardElMap.forEach(el => state.hlObserver.observe(el));
+    if (entries[0] && !entries[0].isIntersecting) closeHighlightBar();
+  }, { rootMargin: '250px 0px' });
+  state.hlObserver.observe(cardEl);
 }
 
 function closeHighlightBar() {
@@ -574,8 +579,8 @@ function mountPellBar(cardEl) {
         <button type="button" class="pell-btn" data-pell="table" data-pell-arg="4x3">4×3</button>
       </div>
     </span>
-    <button type="button" class="pell-btn" data-pell="img" title="Chèn ảnh vào giải thích">🖼️</button>
-    <button type="button" class="pell-btn pell-sec" data-pell="clear" title="Xóa định dạng">🧹</button>
+    <button type="button" class="pell-btn" data-pell="img" title="Chèn ảnh vào giải thích">${icon('image')}</button>
+    <button type="button" class="pell-btn pell-sec" data-pell="clear" title="Xóa định dạng">${icon('clear-format')}</button>
     <span class="pell-pop-wrap pell-more-wrap">
       <button type="button" class="pell-btn" data-pell-pop="more" title="Thêm công cụ định dạng">⋯</button>
       <div class="pell-pop pell-pop-right pell-pop-grid hidden" data-pell-menu="more">
@@ -587,7 +592,7 @@ function mountPellBar(cardEl) {
         <button type="button" class="pell-btn" data-pell="superscript" data-pell-state="superscript" title="Chỉ số trên">x<sup>2</sup></button>
         <button type="button" class="pell-btn" data-pell="table" data-pell-arg="2x2" title="Bảng 2×2">2×2</button>
         <button type="button" class="pell-btn" data-pell="table" data-pell-arg="3x3" title="Bảng 3×3">3×3</button>
-        <button type="button" class="pell-btn" data-pell="clear" title="Xóa định dạng" style="grid-column:span 4;">🧹 Xóa định dạng</button>
+        <button type="button" class="pell-btn" data-pell="clear" title="Xóa định dạng" style="grid-column:span 4;">${icon('clear-format')} Xóa định dạng</button>
       </div>
     </span>
   `;
