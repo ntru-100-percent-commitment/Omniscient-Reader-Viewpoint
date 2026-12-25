@@ -2,7 +2,8 @@
 import { HM_WEEKS, lsKey } from './config.js';
 import { icon } from './icons.js';
 import { state, caches, appHooks } from './state.js';
-import { $, escHtml, toDateKey, fmtDMY, toast, shuffleArray, sortBilingual, showConfirmDialog } from './utils.js';
+import { $, escHtml, normVN, toDateKey, fmtDMY, toast, shuffleArray, sortBilingual, showConfirmDialog } from './utils.js';
+import { sortContentTags, getContentTagVariant, getQuestionContentTags } from './parser.js';
 import { getStudyDayDate } from './clock.js';
 import { loadProg, sumDayEntry, getDueSrsIds, getDueSrsIdsSorted, getSrsDailyUsed } from './storage.js';
 import { loadStudyPlan, resolveDeckPlan, getNodeMetaEntry, computeNodeStatus, aggregateDeckTopicCounters, renderDashboardPaceStrip } from './plan.js';
@@ -137,7 +138,7 @@ function renderDashboard() {
   renderDashboardPaceStrip();
 
   const calcStats = node => {
-    const st = agg.countersByKey.get(node.nodeKey) || { total: 0, answered: 0, ok: 0, kgCount: 0, reCount: 0, mfCount: 0, dueSrs: 0, totalAttempts: 0 };
+    const st = agg.countersByKey.get(node.nodeKey) || { total: 0, answered: 0, ok: 0, kgCount: 0, reCount: 0, mfCount: 0, dueSrs: 0, totalAttempts: 0, tagCounts: new Map() };
     const denom = st.total || 1;
     return {
       count: st.total,
@@ -145,11 +146,23 @@ function renderDashboard() {
       ok: st.ok,
       kgCount: st.kgCount,
       dueSrs: st.dueSrs,
+      tagCounts: st.tagCounts || new Map(),
       pctDone: Math.round((st.answered / denom) * 100),
       pctOk: st.answered ? Math.round((st.ok / st.answered) * 100) : 0,
       avgRep: st.answered ? (st.totalAttempts / st.answered).toFixed(1) : '0.0',
       raw: st
     };
+  };
+
+  const renderTopicTagStrip = (tagCounts, secId) => {
+    if (!tagCounts || tagCounts.size === 0) return '';
+    const ordered = sortContentTags(tagCounts.keys());
+    const pills = ordered.map(t => {
+      const cnt = tagCounts.get(t) || 0;
+      const variant = getContentTagVariant(t);
+      return `<button type="button" class="ctag-pill ctag-${variant}" data-open-topic-tag="${escHtml(secId)}" data-tag-value="${escHtml(t)}" title="Học mục này lọc theo nhãn ${escHtml(t)} (${cnt} câu)"><span class="ctag-name">${escHtml(t)}</span><span class="ctag-cnt">${cnt}</span></button>`;
+    }).join('');
+    return `<div class="topic-tag-strip">${pills}</div>`;
   };
 
   $('topic-list').innerHTML = mothers.map((m, idx) => {
@@ -173,31 +186,35 @@ function renderDashboard() {
             cRes.isSkipped ? `<span class="topic-badge topic-badge-skip">BỎ QUA</span>` : '',
             cRes.isDone && cRes.isAuto ? `<span class="topic-badge topic-badge-auto">AUTO</span>` : '',
             cRes.diagPass ? `<span class="topic-badge topic-badge-diag">${icon('bolt', 'ic-sm')} ĐẠT KS</span>` : '',
-            cst.kgCount > 0 ? `<span class="topic-badge topic-badge-kg">${cst.kgCount} KG</span>` : '',
-            cst.dueSrs > 0 ? `<span class="topic-badge topic-badge-srs">${cst.dueSrs} SRS đến hạn</span>` : ''
+            cst.kgCount > 0 ? `<span class="topic-badge topic-badge-kg" title="${cst.kgCount} Knowledge Gap">${cst.kgCount}</span>` : '',
+            cst.dueSrs > 0 ? `<span class="topic-badge topic-badge-srs" title="${cst.dueSrs} SRS đến hạn">${cst.dueSrs}</span>` : ''
           ].filter(Boolean).join('');
+          const cTagStrip = renderTopicTagStrip(cst.tagCounts, c.id);
           return `
-            <div class="sub-topic-item${rowCls}" data-open-topic="${escHtml(c.id)}">
-              <div style="min-width:0;flex:1;">
-                <div class="sub-topic-name" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                  <span>${escHtml(c.name)}</span>
-                  ${stateBadges}
+            <div class="sub-topic-item${rowCls}${cTagStrip ? ' has-ctags' : ''}" data-open-topic="${escHtml(c.id)}">
+              <div class="topic-item-row">
+                <div style="min-width:0;flex:1;">
+                  <div class="sub-topic-name" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span>${escHtml(c.name)}</span>
+                    ${stateBadges}
+                  </div>
+                  <div class="topic-stats">
+                    <span>${cst.count} câu</span>
+                    <span>Hoàn thành: <strong>${cst.pctDone}%</strong></span>
+                    <span>Chính xác: <strong>${cst.pctOk}%</strong></span>
+                    <span>Lặp lại: <strong>${cst.avgRep}x</strong></span>
+                  </div>
                 </div>
-                <div class="topic-stats">
-                  <span>${cst.count} câu</span>
-                  <span>Hoàn thành: <strong>${cst.pctDone}%</strong></span>
-                  <span>Chính xác: <strong>${cst.pctOk}%</strong></span>
-                  <span>Lặp lại: <strong>${cst.avgRep}x</strong></span>
+                <div class="topic-right-controls" data-no-open="1">
+                  <label class="topic-done-cb-wrap" title="Đánh dấu đã hoàn thành mục con">
+                    <input type="checkbox" class="topic-done-cb" data-node-key="${escHtml(c.nodeKey)}"${cRes.isDone ? ' checked' : ''}${cRes.isSkipped ? ' disabled' : ''}>
+                    <span class="topic-done-lbl">Đã xong</span>
+                  </label>
+                  <button type="button" class="topic-skip-btn${cRes.isSkipped ? ' active' : ''}" data-skip-node="${escHtml(c.nodeKey)}" title="${cRes.isSkipped ? 'Khôi phục mục con này' : 'Bỏ qua mục con này'}">${cRes.isSkipped ? '↺' : 'Bỏ qua'}</button>
+                  <span class="stage-go mono-tag">→</span>
                 </div>
               </div>
-              <div class="topic-right-controls" data-no-open="1">
-                <label class="topic-done-cb-wrap" title="Đánh dấu đã hoàn thành mục con">
-                  <input type="checkbox" class="topic-done-cb" data-node-key="${escHtml(c.nodeKey)}"${cRes.isDone ? ' checked' : ''}${cRes.isSkipped ? ' disabled' : ''}>
-                  <span class="topic-done-lbl">Đã xong</span>
-                </label>
-                <button type="button" class="topic-skip-btn${cRes.isSkipped ? ' active' : ''}" data-skip-node="${escHtml(c.nodeKey)}" title="${cRes.isSkipped ? 'Khôi phục mục con này' : 'Bỏ qua mục con này'}">${cRes.isSkipped ? '↺' : 'Bỏ qua'}</button>
-                <span class="stage-go mono-tag">→</span>
-              </div>
+              ${cTagStrip}
             </div>
           `;
         }).join('')}
@@ -210,42 +227,73 @@ function renderDashboard() {
       mRes.isSkipped ? `<span class="topic-badge topic-badge-skip">BỎ QUA</span>` : '',
       mRes.isDone && mRes.isAuto ? `<span class="topic-badge topic-badge-auto">AUTO</span>` : '',
       mRes.diagPass ? `<span class="topic-badge topic-badge-diag">${icon('bolt', 'ic-sm')} ĐẠT KS</span>` : '',
-      st.kgCount > 0 ? `<span class="topic-badge topic-badge-kg">${st.kgCount} KG</span>` : '',
-      st.dueSrs > 0 ? `<span class="topic-badge topic-badge-srs">${st.dueSrs} SRS đến hạn</span>` : ''
+      st.kgCount > 0 ? `<span class="topic-badge topic-badge-kg" title="${st.kgCount} Knowledge Gap">${st.kgCount}</span>` : '',
+      st.dueSrs > 0 ? `<span class="topic-badge topic-badge-srs" title="${st.dueSrs} SRS đến hạn">${st.dueSrs}</span>` : ''
     ].filter(Boolean).join('');
+    const mTagStrip = renderTopicTagStrip(st.tagCounts, m.id);
 
     return `
       <div class="topic-group-wrap">
-        <div class="topic-item${mRowCls}" data-open-topic="${escHtml(m.id)}">
-          <div class="topic-left">
-            ${hasKids ? `<button type="button" class="topic-toggle-btn" data-toggle-mother="${escHtml(m.id)}" aria-expanded="${isOpen ? 'true' : 'false'}" title="${isOpen ? 'Thu gọn chủ đề con' : 'Mở rộng chủ đề con'}">${isOpen ? '▾' : '▸'}</button>` : ''}
-            <div style="min-width:0;flex:1;">
-              <div class="topic-name" style="flex-wrap:wrap;gap:6px;">
-                <span class="stage-num mono-tag">STG ${String(idx + 1).padStart(2, '0')}</span>
-                <span>${escHtml(m.name)}</span>
-                ${mBadges}
-              </div>
-              <div class="topic-stats">
-                <span>${st.count} câu${hasKids ? ` · ${m.children.length} mục con` : ''}</span>
-                <span>Hoàn thành: <strong>${st.pctDone}%</strong></span>
-                <span>Chính xác: <strong>${st.pctOk}%</strong></span>
-                <span>Lặp lại: <strong>${st.avgRep}x</strong></span>
+        <div class="topic-item${mRowCls}${mTagStrip ? ' has-ctags' : ''}" data-open-topic="${escHtml(m.id)}">
+          <div class="topic-item-row">
+            <div class="topic-left">
+              ${hasKids ? `<button type="button" class="topic-toggle-btn" data-toggle-mother="${escHtml(m.id)}" aria-expanded="${isOpen ? 'true' : 'false'}" title="${isOpen ? 'Thu gọn chủ đề con' : 'Mở rộng chủ đề con'}">${isOpen ? '▾' : '▸'}</button>` : ''}
+              <div style="min-width:0;flex:1;">
+                <div class="topic-name" style="flex-wrap:wrap;gap:6px;">
+                  <span class="stage-num mono-tag">STG ${String(idx + 1).padStart(2, '0')}</span>
+                  <span>${escHtml(m.name)}</span>
+                  ${mBadges}
+                </div>
+                <div class="topic-stats">
+                  <span>${st.count} câu${hasKids ? ` · ${m.children.length} mục con` : ''}</span>
+                  <span>Hoàn thành: <strong>${st.pctDone}%</strong></span>
+                  <span>Chính xác: <strong>${st.pctOk}%</strong></span>
+                  <span>Lặp lại: <strong>${st.avgRep}x</strong></span>
+                </div>
               </div>
             </div>
+            <div class="topic-right-controls" data-no-open="1">
+              <label class="topic-done-cb-wrap" title="Đánh dấu đã hoàn thành chủ đề">
+                <input type="checkbox" class="topic-done-cb" data-node-key="${escHtml(m.nodeKey)}"${mRes.isDone ? ' checked' : ''}${mRes.isSkipped ? ' disabled' : ''}>
+                <span class="topic-done-lbl">Đã xong</span>
+              </label>
+              <button type="button" class="topic-skip-btn${mRes.isSkipped ? ' active' : ''}" data-skip-node="${escHtml(m.nodeKey)}" title="${mRes.isSkipped ? 'Khôi phục chủ đề này' : 'Bỏ qua chủ đề này'}">${mRes.isSkipped ? '↺' : 'Bỏ qua'}</button>
+              <span class="stage-go mono-tag">→</span>
+            </div>
           </div>
-          <div class="topic-right-controls" data-no-open="1">
-            <label class="topic-done-cb-wrap" title="Đánh dấu đã hoàn thành chủ đề">
-              <input type="checkbox" class="topic-done-cb" data-node-key="${escHtml(m.nodeKey)}"${mRes.isDone ? ' checked' : ''}${mRes.isSkipped ? ' disabled' : ''}>
-              <span class="topic-done-lbl">Đã xong</span>
-            </label>
-            <button type="button" class="topic-skip-btn${mRes.isSkipped ? ' active' : ''}" data-skip-node="${escHtml(m.nodeKey)}" title="${mRes.isSkipped ? 'Khôi phục chủ đề này' : 'Bỏ qua chủ đề này'}">${mRes.isSkipped ? '↺' : 'Bỏ qua'}</button>
-            <span class="stage-go mono-tag">→</span>
-          </div>
+          ${mTagStrip}
         </div>
         ${kidsHtml}
       </div>
     `;
   }).join('');
+
+  // Render content-tag pills (NTRU / CCHN / ...) at the top of "Tạo Đề Thi Thử"
+  const deckTagCounts = agg.deckTagCounts || new Map();
+  const orderedDeckTags = sortContentTags(deckTagCounts.keys());
+  const validDeckTagNorms = new Set(orderedDeckTags.map(t => normVN(t)));
+  for (const k of [...caches.examContentTags]) {
+    if (!validDeckTagNorms.has(k)) caches.examContentTags.delete(k);
+  }
+  const examCtagWrap = $('exam-ctag-wrap');
+  const examCtagPills = $('exam-ctag-pills');
+  if (examCtagWrap && examCtagPills) {
+    if (orderedDeckTags.length > 0) {
+      examCtagWrap.classList.remove('hidden');
+      const allActive = caches.examContentTags.size === 0;
+      examCtagPills.innerHTML = `<button type="button" class="ctag-pill ctag-all${allActive ? ' active' : ''}" data-exam-ctag="__all__"><span class="ctag-name">Tất cả</span><span class="ctag-cnt">${agg.total}</span></button>` +
+        orderedDeckTags.map(t => {
+          const cnt = deckTagCounts.get(t) || 0;
+          const variant = getContentTagVariant(t);
+          const normKey = normVN(t);
+          const isActive = caches.examContentTags.has(normKey);
+          return `<button type="button" class="ctag-pill ctag-${variant}${isActive ? ' active' : ''}" data-exam-ctag="${escHtml(normKey)}" aria-pressed="${isActive ? 'true' : 'false'}"><span class="ctag-name">${escHtml(t)}</span><span class="ctag-cnt">${cnt}</span></button>`;
+        }).join('');
+    } else {
+      examCtagWrap.classList.add('hidden');
+      examCtagPills.innerHTML = '';
+    }
+  }
 
   if (hasSubTopics) {
     const treeCbHtml = clsPrefix => mothers.map(m => {
@@ -292,6 +340,12 @@ function renderDashboard() {
 function getExamUnits() {
   const checkedSecs = new Set([...document.querySelectorAll('.ex-topic-cb:checked')].map(c => String(c.value)));
   const checkedTags = new Set([...document.querySelectorAll('.ex-tag-cb:checked')].map(c => c.value));
+  const useContentTags = caches.examContentTags.size > 0;
+  const matchesContentTag = q => {
+    if (!useContentTags) return true;
+    const ctags = getQuestionContentTags(q);
+    return ctags.some(t => caches.examContentTags.has(normVN(t)));
+  };
   const seenQIds = new Set();
   const seenCaseIds = new Set();
   const units = [];
@@ -300,10 +354,11 @@ function getExamUnits() {
     const inSec = (q.secs || [String(q.sec)]).some(s => checkedSecs.has(String(s)));
     if (!inSec) continue;
     if (!checkedTags.has(state.currentProg.tags[q.id] || 'untagged')) continue;
+    if (!matchesContentTag(q)) continue;
     if (q.caseId) {
       if (seenCaseIds.has(q.caseId)) continue;
       seenCaseIds.add(q.caseId);
-      const children = (caches.caseChildrenMap.get(q.caseId) || [q]).filter(c => !seenQIds.has(c.id));
+      const children = (caches.caseChildrenMap.get(q.caseId) || [q]).filter(c => !seenQIds.has(c.id) && matchesContentTag(c));
       if (!children.length) continue;
       children.forEach(c => seenQIds.add(c.id));
       units.push({ type: 'case', caseId: q.caseId, questions: children });
@@ -317,10 +372,14 @@ function getExamUnits() {
 
 function updateExamPoolHint() { $('ex-avail-hint').textContent = `(Khả dụng: ${getExamUnits().length} câu)`; }
 
-function startStudyTopic(secId) {
+function startStudyTopic(secId, prefilterTag = null) {
   clearVirtualSession();
   caches.srsSessionBase.clear(); caches.srsSessionCounted.clear();
-  state.weakDrillScope = null; state.diagState = null; state.activeMode = 'study'; state.activeTopicId = String(secId); caches.activeFilters.clear(); caches.activeTopicFilters.clear(); caches.shuffledOptOrders.clear(); appHooks.syncFilterCheckboxes(); appHooks.navigate('#study');
+  state.weakDrillScope = null; state.diagState = null; state.activeMode = 'study'; state.activeTopicId = String(secId); caches.activeFilters.clear(); caches.activeTopicFilters.clear(); caches.shuffledOptOrders.clear();
+  if (prefilterTag) {
+    caches.activeTopicFilters.set('ctag', new Set([normVN(prefilterTag)]));
+  }
+  appHooks.syncFilterCheckboxes(); appHooks.navigate('#study');
 }
 
 function startSrsMode() {

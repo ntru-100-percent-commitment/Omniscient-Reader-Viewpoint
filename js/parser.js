@@ -1,4 +1,5 @@
 /* === [js/parser.js — Deck parsers, search index, tag hierarchy & getDeckTopicTree] === */
+import { READER_STATE_TAGS, CONTENT_TAG_CANONICAL, CONTENT_TAG_ORDER, CONTENT_TAG_VARIANTS } from './config.js';
 import { state } from './state.js';
 import { cleanZws, normVN, stripHtml, slugify } from './utils.js';
 
@@ -161,6 +162,7 @@ function ingestRawContent(content, filename = '') {
   if (!deck && (txt.includes('<html') || txt.includes('question-card') || txt.includes('source-h'))) { const p = parseLegacyHTML(txt, filename); if (p && validateDeckSchema(p)) deck = p; }
   if (!deck) { const p = parseTxtCD(txt, filename); if (p && validateDeckSchema(p)) deck = p; }
   if (!deck) return { error: 'Wrong format' };
+  normalizeDeckContentTags(deck);
   return { deck, embeddedProg };
 }
 
@@ -168,6 +170,84 @@ function toTagList(val) {
   if (Array.isArray(val)) return val.map(v => typeof v === 'string' || typeof v === 'number' ? String(v).trim() : '').filter(Boolean);
   if (typeof val === 'string' || typeof val === 'number') { const s = String(val).trim(); return s ? [s] : []; }
   return [];
+}
+
+function normalizeContentTag(raw) {
+  const cleaned = cleanZws(String(raw ?? '')).replace(/\s+/g, ' ').trim();
+  if (!cleaned) return '';
+  const low = cleaned.toLowerCase();
+  if (READER_STATE_TAGS.has(low)) return '';
+  return CONTENT_TAG_CANONICAL[low] || cleaned;
+}
+
+function sortContentTags(tags) {
+  return [...tags].sort((a, b) => {
+    const ia = CONTENT_TAG_ORDER.indexOf(a);
+    const ib = CONTENT_TAG_ORDER.indexOf(b);
+    if (ia !== -1 || ib !== -1) {
+      if (ia === -1) return 1;
+      if (ib === -1) return -1;
+      return ia - ib;
+    }
+    return String(a).localeCompare(String(b), 'vi');
+  });
+}
+
+function getContentTagVariant(tag) {
+  const norm = normalizeContentTag(tag);
+  return CONTENT_TAG_VARIANTS[norm] || 'other';
+}
+
+function isPrimaryTrackTag(tag) {
+  const norm = normalizeContentTag(tag);
+  return Boolean(norm && Object.prototype.hasOwnProperty.call(CONTENT_TAG_VARIANTS, norm));
+}
+
+function getQuestionContentTags(q) {
+  if (!q || typeof q !== 'object') return [];
+  const rawList = [...toTagList(q.tags), ...toTagList(q.tag)];
+  if (!rawList.length) return [];
+  const seen = new Map();
+  for (const raw of rawList) {
+    const norm = normalizeContentTag(raw);
+    if (!norm) continue;
+    const key = normVN(norm);
+    if (!seen.has(key)) seen.set(key, norm);
+  }
+  return sortContentTags(seen.values());
+}
+
+function splitQuestionContentTags(q) {
+  const all = getQuestionContentTags(q);
+  const primary = [];
+  const extra = [];
+  for (const t of all) {
+    if (isPrimaryTrackTag(t)) primary.push(t);
+    else extra.push(t);
+  }
+  return { primary, extra };
+}
+
+function normalizeDeckContentTags(deck) {
+  if (!deck || !Array.isArray(deck.questions)) return deck;
+  for (const q of deck.questions) {
+    const normTags = getQuestionContentTags(q);
+    if (normTags.length) q.tags = normTags;
+    else if ('tags' in q) delete q.tags;
+    if ('tag' in q) delete q.tag;
+  }
+  return deck;
+}
+
+function collectDeckContentTagCounts(deck) {
+  const counts = new Map();
+  if (!deck || !Array.isArray(deck.questions)) return [];
+  for (const q of deck.questions) {
+    if (q.type === 'theory') continue;
+    const tags = getQuestionContentTags(q);
+    for (const t of tags) counts.set(t, (counts.get(t) || 0) + 1);
+  }
+  return sortContentTags(counts.keys()).map(t => [t, counts.get(t)]);
 }
 
 function splitHierarchyTag(str) {
@@ -249,11 +329,16 @@ function detectImportTagSources(deck) {
     }
   });
 
-  // 2. Scan recognized top-level tag fields on q
+  // 2. Scan recognized top-level tag fields on q (keep orthogonal exam-track tags like NTRU/CCHN separate from topic groupings)
+  const canonicalTrackSet = new Set(Object.values(CONTENT_TAG_CANONICAL));
   TOP_TAG_KEYS.forEach(k => {
-    if (inspectQs.some(q => toTagList(q[k]).length > 0)) {
-      addHierarchicalLevels(`field:${k}`, `Nhóm tag: ${k}`, q => toTagList(q[k]));
+    if (!inspectQs.some(q => toTagList(q[k]).length > 0)) return;
+    if (k === 'tags' || k === 'tag') {
+      const uniqNorm = new Set();
+      inspectQs.forEach(q => getQuestionContentTags(q).forEach(t => uniqNorm.add(t)));
+      if (uniqNorm.size > 0 && [...uniqNorm].every(t => canonicalTrackSet.has(t))) return;
     }
+    addHierarchicalLevels(`field:${k}`, `Nhóm tag: ${k}`, q => toTagList(q[k]));
   });
 
   // 3. Scan HTML / Markdown heading levels (q._headings)
@@ -335,6 +420,13 @@ function detectImportTagSources(deck) {
     const sids = Array.isArray(q.secs) && q.secs.length ? q.secs : [String(q.sec)];
     return [...new Set(sids.map(id => origSecName.get(String(id)) || String(id)).filter(Boolean))];
   }, true);
+
+  // Place explicit parentId tree first so structured Mother -> Sub-Topic decks are unmistakable
+  const origTreeIdx = sources.findIndex(s => s.isOrigTree);
+  if (origTreeIdx > 0) {
+    const [treeSrc] = sources.splice(origTreeIdx, 1);
+    sources.unshift(treeSrc);
+  }
 
   return sources;
 }
@@ -629,6 +721,14 @@ export {
   parseTxtCD,
   ingestRawContent,
   toTagList,
+  normalizeContentTag,
+  sortContentTags,
+  getContentTagVariant,
+  isPrimaryTrackTag,
+  getQuestionContentTags,
+  splitQuestionContentTags,
+  normalizeDeckContentTags,
+  collectDeckContentTagCounts,
   splitHierarchyTag,
   detectImportTagSources,
   getDeckTopicTree,

@@ -6,7 +6,7 @@ import { $, escHtml, fmtDMY, toast } from './utils.js';
 import { getStudyDayKey, studyDayDiff, addDaysToDateKey } from './clock.js';
 import { normalizeFsrsCard } from './fsrs.js';
 import { getEffectiveReCooldown } from './re-queue.js';
-import { getDeckTopicTree } from './parser.js';
+import { getDeckTopicTree, splitQuestionContentTags } from './parser.js';
 import { idbGetDeck, idbPutDeckStat, idbPutProgress, loadProgAsync, normalizeProgObj, progressStoreKey, saveProgRecord, scheduleSaveProg, sumDayEntry, getDueSrsIds } from './storage.js';
 
 function defaultStudyPlan() {
@@ -186,7 +186,8 @@ function aggregateDeckTopicCounters(deck, prog) {
   const register = node => {
     countersByKey.set(node.nodeKey, {
       key: node.nodeKey, id: node.id, total: 0, answered: 0, ok: 0,
-      kgCount: 0, reCount: 0, mfCount: 0, dueSrs: 0, totalAttempts: 0
+      kgCount: 0, reCount: 0, mfCount: 0, dueSrs: 0, totalAttempts: 0,
+      tagCounts: new Map()
     });
     const ids = node.sectionIds ? [...node.sectionIds] : [String(node.id)];
     ids.forEach(sid => {
@@ -199,6 +200,7 @@ function aggregateDeckTopicCounters(deck, prog) {
   tree.mothers.forEach(m => { register(m); m.children.forEach(register); });
 
   let total = 0, answered = 0, ok = 0, kgCount = 0, reCount = 0, dueRe = 0, mfCount = 0, dueSrs = 0, triageOpenCount = 0, lastStudiedAt = 0;
+  const deckTagCounts = new Map();
   const mfDueAts = [];
   const mfDueMeta = [];
   const reDueMeta = [];
@@ -242,6 +244,11 @@ function aggregateDeckTopicCounters(deck, prog) {
     }
 
     const qSecs = Array.isArray(q.secs) && q.secs.length ? q.secs : [String(q.sec)];
+    const contentTags = splitQuestionContentTags(q).primary;
+    for (let tIdx = 0; tIdx < contentTags.length; tIdx++) {
+      const ct = contentTags[tIdx];
+      deckTagCounts.set(ct, (deckTagCounts.get(ct) || 0) + 1);
+    }
     const hitKeys = qSecs.length > 1 ? new Set() : null;
     for (let i = 0; i < qSecs.length; i++) {
       const targets = rawSecToNodes.get(String(qSecs[i]));
@@ -258,6 +265,10 @@ function aggregateDeckTopicCounters(deck, prog) {
         if (tag === 'kg') st.kgCount++;
         else if (tag === 're') st.reCount++;
         else if (tag === 'mf') { st.mfCount++; if (isDue) st.dueSrs++; }
+        for (let tIdx = 0; tIdx < contentTags.length; tIdx++) {
+          const ct = contentTags[tIdx];
+          st.tagCounts.set(ct, (st.tagCounts.get(ct) || 0) + 1);
+        }
       }
     }
   });
@@ -280,7 +291,7 @@ function aggregateDeckTopicCounters(deck, prog) {
     }
   });
 
-  return { tree, countersByKey, total, answered, ok, kgCount, reCount, dueRe, mfCount, dueSrs, triageOpenCount, mfDueAts, mfDueMeta, reDueMeta, lastStudiedAt };
+  return { tree, countersByKey, deckTagCounts, total, answered, ok, kgCount, reCount, dueRe, mfCount, dueSrs, triageOpenCount, mfDueAts, mfDueMeta, reDueMeta, lastStudiedAt };
 }
 
 function evaluateTopicsFromSummary(topicsSummary, topicMeta, studyPlan) {

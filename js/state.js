@@ -63,6 +63,7 @@ export const caches = {
   mediaUrlCache: new Map(),
   activeFilters: new Set(),
   activeTopicFilters: new Map(),
+  examContentTags: new Set(),
   expandedMotherIds: new Set(),
   shuffledOptOrders: new Map(),
   cardShuffleOverrides: new Map(),

@@ -432,6 +432,12 @@ function initEvents() {
     });
   });
   $('topic-list').addEventListener('click', e => {
+    const tagPill = e.target.closest('[data-open-topic-tag]');
+    if (tagPill) {
+      e.stopPropagation();
+      startStudyTopic(tagPill.dataset.openTopicTag, tagPill.dataset.tagValue);
+      return;
+    }
     if (e.target.closest('.topic-done-cb-wrap') || e.target.closest('.topic-done-cb')) {
       e.stopPropagation();
       return;
@@ -519,6 +525,26 @@ function initEvents() {
   $('diag-unanswered-only')?.addEventListener('change', () => updateDiagPoolHint(true));
   $('diag-start-btn')?.addEventListener('click', startDiagnosticSprint);
 
+  $('exam-ctag-pills')?.addEventListener('click', e => {
+    const btn = e.target.closest('[data-exam-ctag]');
+    if (!btn) return;
+    const val = btn.dataset.examCtag;
+    if (val === '__all__') {
+      caches.examContentTags.clear();
+    } else if (caches.examContentTags.has(val)) {
+      caches.examContentTags.delete(val);
+    } else {
+      caches.examContentTags.add(val);
+    }
+    const allBtn = $('exam-ctag-pills').querySelector('[data-exam-ctag="__all__"]');
+    if (allBtn) allBtn.classList.toggle('active', caches.examContentTags.size === 0);
+    $('exam-ctag-pills').querySelectorAll('[data-exam-ctag]:not([data-exam-ctag="__all__"])').forEach(p => {
+      const on = caches.examContentTags.has(p.dataset.examCtag);
+      p.classList.toggle('active', on);
+      p.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    updateExamPoolHint();
+  });
   $('ex-sel-all').addEventListener('click', () => { document.querySelectorAll('.ex-topic-cb, .ex-mother-cb').forEach(c => c.checked = true); updateExamPoolHint(); });
   $('ex-sel-none').addEventListener('click', () => { document.querySelectorAll('.ex-topic-cb, .ex-mother-cb').forEach(c => c.checked = false); updateExamPoolHint(); });
   $('exam-topics-list').addEventListener('change', e => {

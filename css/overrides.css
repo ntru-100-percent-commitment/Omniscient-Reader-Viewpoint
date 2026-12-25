@@ -2885,3 +2885,239 @@ body.dark .lib-hm-stat-box {
 .nb-card {
   contain: layout style;
 }
+
+/* === [CONTENT TAG SYSTEM: NTRU (RED) / CCHN (GREEN) & TOPIC LOWER STRIP] === */
+.topic-item,
+.sub-topic-item {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+.topic-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.topic-tag-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--border);
+  cursor: default;
+}
+body.retro-ui .topic-tag-strip {
+  border-top: 1.5px dashed var(--brutal-border);
+}
+
+/* Shared Content-Tag Pill (Dashboard topic strip + Mock Exam filter bar) */
+.ctag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: calc(2px * var(--ui-scale)) calc(8px * var(--ui-scale));
+  border-radius: 5px;
+  border: 1.5px solid var(--brutal-border);
+  font-family: 'Space Mono', monospace;
+  font-size: calc(11px * var(--ui-scale));
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform .08s ease, box-shadow .08s ease, background .12s ease, color .12s ease;
+}
+body.retro-ui .ctag-pill {
+  box-shadow: 1.5px 1.5px 0 var(--brutal-border);
+}
+.ctag-pill:hover {
+  transform: translate(-1px, -1px);
+}
+.ctag-pill:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+.ctag-pill .ctag-cnt {
+  font-size: 0.9em;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.08);
+}
+body.dark .ctag-pill .ctag-cnt {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* NTRU — Red */
+.ctag-pill.ctag-ntru {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-color: #dc2626;
+}
+body.retro-ui .ctag-pill.ctag-ntru {
+  box-shadow: 1.5px 1.5px 0 #991b1b;
+}
+.ctag-pill.ctag-ntru:hover,
+.ctag-pill.ctag-ntru.active {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #991b1b;
+}
+.ctag-pill.ctag-ntru:hover .ctag-cnt,
+.ctag-pill.ctag-ntru.active .ctag-cnt {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+body.dark .ctag-pill.ctag-ntru {
+  background: rgba(220, 38, 38, 0.2);
+  color: #fca5a5;
+  border-color: #f87171;
+}
+body.dark .ctag-pill.ctag-ntru:hover,
+body.dark .ctag-pill.ctag-ntru.active {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #fca5a5;
+}
+
+/* CCHN — Green */
+.ctag-pill.ctag-cchn {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #16a34a;
+}
+body.retro-ui .ctag-pill.ctag-cchn {
+  box-shadow: 1.5px 1.5px 0 #166534;
+}
+.ctag-pill.ctag-cchn:hover,
+.ctag-pill.ctag-cchn.active {
+  background: #16a34a;
+  color: #ffffff;
+  border-color: #166534;
+}
+.ctag-pill.ctag-cchn:hover .ctag-cnt,
+.ctag-pill.ctag-cchn.active .ctag-cnt {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+body.dark .ctag-pill.ctag-cchn {
+  background: rgba(22, 163, 74, 0.2);
+  color: #86efac;
+  border-color: #4ade80;
+}
+body.dark .ctag-pill.ctag-cchn:hover,
+body.dark .ctag-pill.ctag-cchn.active {
+  background: #16a34a;
+  color: #ffffff;
+  border-color: #86efac;
+}
+
+/* All / Other Pills in Mock Exam bar */
+.ctag-pill.ctag-all.active,
+.ctag-pill.ctag-other.active {
+  background: var(--text);
+  color: var(--surface);
+  border-color: var(--text);
+}
+.ctag-pill.ctag-all.active .ctag-cnt,
+.ctag-pill.ctag-other.active .ctag-cnt {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Mock Exam top content-tag bar */
+.exam-ctag-wrap {
+  padding: 8px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}
+body.retro-ui .exam-ctag-wrap {
+  border: 2px solid var(--brutal-border);
+  border-radius: 7px;
+}
+.exam-ctag-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+  font-weight: 700;
+  font-size: calc(12.5px * var(--ui-scale));
+}
+.exam-ctag-hint {
+  font-weight: 500;
+  font-size: calc(11px * var(--ui-scale));
+  color: var(--text-muted);
+}
+.exam-ctag-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* #study Question Card Content-Tag Badges */
+.q-ctags {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.q-ctag-pill,
+.tf-ctag-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1.5px solid var(--brutal-border);
+  font-family: 'Space Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  background: var(--surface-2);
+  color: var(--text);
+}
+.q-ctag-pill.ctag-ntru,
+.tf-ctag-badge.ctag-ntru {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-color: #dc2626;
+}
+body.dark .q-ctag-pill.ctag-ntru,
+body.dark .tf-ctag-badge.ctag-ntru {
+  background: rgba(220, 38, 38, 0.22);
+  color: #fca5a5;
+  border-color: #f87171;
+}
+.q-ctag-pill.ctag-cchn,
+.tf-ctag-badge.ctag-cchn {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #16a34a;
+}
+body.dark .q-ctag-pill.ctag-cchn,
+body.dark .tf-ctag-badge.ctag-cchn {
+  background: rgba(22, 163, 74, 0.22);
+  color: #86efac;
+  border-color: #4ade80;
+}
+
+/* Figure item with optional caption (preserves .q-fig-img click-to-lightbox) */
+.q-fig-item {
+  margin: 0;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 100%;
+}
+.q-fig-cap {
+  font-size: calc(12px * var(--ui-scale));
+  color: var(--text-muted);
+  font-style: italic;
+  line-height: 1.35;
+}

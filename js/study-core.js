@@ -1,9 +1,9 @@
 /* === [js/study-core.js — Study/SRS/Exam/Diagnostic rendering, filters, search, clock & commitAnswer] === */
-import { FIRST_CHUNK_SIZE, CHUNK_SIZE, FACET_NOISE_KEYS, FACET_EXTRA_TOP_KEYS, FACET_PATH_KEYS } from './config.js';
+import { FIRST_CHUNK_SIZE, CHUNK_SIZE, FACET_NOISE_KEYS, FACET_EXTRA_TOP_KEYS, FACET_PATH_KEYS, CONTENT_TAG_CANONICAL } from './config.js';
 import { icon } from './icons.js';
 import { state, caches, appHooks } from './state.js';
 import { $, cleanZws, normVN, stripHtml, normPlainText, escHtml, toast, shuffleArray, sortBilingual } from './utils.js';
-import { getDeckTopicTree, toTagList, questionInSection } from './parser.js';
+import { getDeckTopicTree, toTagList, questionInSection, splitQuestionContentTags, sortContentTags, getContentTagVariant } from './parser.js';
 import { idbGetAllDecks, hydrateCardImages, scheduleSaveProg, flushPendingProgSave, recordDailyActivity, getDueSrsIdsSorted, incrementSrsDaily, getSrsDailyUsed, getGlobalSrsDailyUsed } from './storage.js';
 import { selectDeck } from './ingest.js';
 import { loadStudyPlan, resolveDeckPlan } from './plan.js';
@@ -255,6 +255,22 @@ function getQuestionFilterFacets(q, activeNode, secNameMap = null) {
     if (secVals.length) facets.push({ groupId: 'sub', groupLabel: 'Chủ đề', values: secVals });
   }
 
+  const { primary: primaryTags, extra: extraTags } = splitQuestionContentTags(q);
+  if (primaryTags.length) {
+    facets.push({
+      groupId: 'ctag',
+      groupLabel: 'Nhãn đề thi (NTRU/CCHN)',
+      values: primaryTags.map(t => ({ key: normVN(t), label: t }))
+    });
+  }
+  if (extraTags.length) {
+    facets.push({
+      groupId: 'etag',
+      groupLabel: 'Nhãn bổ sung',
+      values: extraTags.map(t => ({ key: normVN(t), label: t }))
+    });
+  }
+
   if (q.classification && typeof q.classification === 'object') {
     Object.keys(q.classification).forEach(k => {
       const kl = k.toLowerCase();
@@ -278,12 +294,12 @@ function getQuestionFilterFacets(q, activeNode, secNameMap = null) {
   }
 
   FACET_EXTRA_TOP_KEYS.forEach(k => {
-    if (q[k] === undefined) return;
+    if (k === 'tags' || k === 'tag' || q[k] === undefined) return;
     const list = toTagList(q[k]);
     if (list.length) {
       facets.push({
         groupId: 'field:' + k,
-        groupLabel: k === 'tags' ? 'Tags' : `Tag: ${k}`,
+        groupLabel: `Tag: ${k}`,
         values: [...new Set(list)].map(t => ({ key: normVN(t), label: t }))
       });
     }
@@ -295,7 +311,7 @@ function getQuestionFilterFacets(q, activeNode, secNameMap = null) {
 function syncTopicFilterBtnLabel() {
   let count = 0;
   caches.activeTopicFilters.forEach(set => { count += set.size; });
-  $('topic-filter-drop-btn').textContent = count > 0 ? `Theo chủ đề (${count}) ▾` : 'Theo chủ đề ▾';
+  $('topic-filter-drop-btn').textContent = count > 0 ? `Chủ đề & Nhãn (${count}) ▾` : 'Theo chủ đề ▾';
 }
 
 function populateTopicFilterMenu(baseList, activeNode) {
@@ -309,7 +325,11 @@ function populateTopicFilterMenu(baseList, activeNode) {
     return;
   }
   const secNameMap = new Map();
-  (state.currentDeck?.sections || []).forEach(s => secNameMap.set(String(s.id), s.name));
+  const allSecNamesNorm = new Set();
+  (state.currentDeck?.sections || []).forEach(s => {
+    secNameMap.set(String(s.id), s.name);
+    allSecNamesNorm.add(normVN(s.name));
+  });
   const groupOrder = [];
   const groupsMap = new Map();
   const nonTheory = baseList.filter(q => q.type !== 'theory');
@@ -329,10 +349,15 @@ function populateTopicFilterMenu(baseList, activeNode) {
     });
   });
 
-  // Drop redundant single-value tag facets that match 100% of questions identically (unless it's 'sub')
+  // Drop redundant topic/subtopic mirrors and single-value facets that duplicate the active node
+  const MIRROR_TOPIC_GROUPS = new Set(['cls:topic', 'cls:topics', 'cls:subtopic', 'cls:subtopics', 'field:topic', 'field:topics', 'field:subtopic', 'field:subtopics']);
   const visibleGroups = groupOrder.filter(g => {
     if (g.items.size === 0) return false;
-    if (g.id === 'sub') return g.items.size >= 1;
+    if (g.id === 'sub' || g.id === 'ctag' || g.id === 'etag') return g.items.size >= 1;
+    if (MIRROR_TOPIC_GROUPS.has(g.id.toLowerCase())) {
+      const vals = [...g.items.values()];
+      if (vals.every(v => allSecNamesNorm.has(normVN(v.label)))) return false;
+    }
     if (g.items.size === 1) {
       const only = [...g.items.values()][0];
       if (activeNode && normVN(only.label) === normVN(activeNode.name)) return false;
@@ -350,12 +375,22 @@ function populateTopicFilterMenu(baseList, activeNode) {
 
   let totalItems = 0;
   const html = visibleGroups.map(g => {
-    const items = [...g.items.values()];
+    let items = [...g.items.values()];
+    if (g.id === 'ctag') {
+      const ordered = sortContentTags(items.map(it => it.label));
+      const byLbl = new Map(items.map(it => [it.label, it]));
+      items = ordered.map(lbl => byLbl.get(lbl)).filter(Boolean);
+    } else if (g.id === 'etag') {
+      items.sort((a, b) => String(a.label).localeCompare(String(b.label), 'vi'));
+    }
     totalItems += items.length;
     const selSet = caches.activeTopicFilters.get(g.id);
     return `<div class="tf-group-head">${escHtml(g.label)}</div>` + items.map(it => {
       const checked = selSet && selSet.has(it.key) ? ' checked' : '';
-      return `<label data-tf-norm="${escHtml(normVN(it.label))}"><input type="checkbox" class="topic-flt-cb" data-tf-group="${escHtml(g.id)}" value="${escHtml(it.key)}"${checked}><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;">${escHtml(it.label)}</span><span class="tf-item-cnt">${it.count}</span></label>`;
+      const lblHtml = g.id === 'ctag'
+        ? `<span class="tf-ctag-badge ctag-${getContentTagVariant(it.label)}">${escHtml(it.label)}</span>`
+        : `<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;">${escHtml(it.label)}</span>`;
+      return `<label data-tf-norm="${escHtml(normVN(it.label))}"><input type="checkbox" class="topic-flt-cb" data-tf-group="${escHtml(g.id)}" value="${escHtml(it.key)}"${checked}>${lblHtml}<span class="tf-item-cnt">${it.count}</span></label>`;
     }).join('');
   }).join('');
 
@@ -364,6 +399,15 @@ function populateTopicFilterMenu(baseList, activeNode) {
   searchEl.classList.toggle('hidden', totalItems <= 10);
   if (totalItems <= 10) searchEl.value = '';
   syncTopicFilterBtnLabel();
+  if (state.activeMode === 'study' && !state.weakDrillScope) {
+    const lbls = [];
+    ['ctag', 'etag'].forEach(gid => {
+      const sel = caches.activeTopicFilters.get(gid);
+      const grp = groupsMap.get(gid);
+      if (sel && grp) sel.forEach(k => { const it = grp.items.get(k); if (it) lbls.push(it.label); });
+    });
+    setStudyModeStatus(lbls.length ? `Lọc: ${lbls.join(' + ')}` : '');
+  }
 }
 
 function questionMatchesTopicFilters(q, activeNode) {
@@ -468,17 +512,24 @@ function renderStudyPage() {
     }));
   } else {
     activeNode = state.currentDeckTree?.nodeById?.get(String(state.activeTopicId)) || state.currentDeckTree?.mothers?.[0] || null;
+    const ctagFilterSet = caches.activeTopicFilters.get('ctag');
+    const etagFilterSet = caches.activeTopicFilters.get('etag');
+    const activeTagLabels = [
+      ...(ctagFilterSet ? [...ctagFilterSet].map(k => CONTENT_TAG_CANONICAL[k] || k.toUpperCase()) : []),
+      ...(etagFilterSet ? [...etagFilterSet] : [])
+    ];
+    const ctagStatus = activeTagLabels.length ? `Lọc: ${activeTagLabels.join(' + ')}` : '';
     if (activeNode) {
       state.activeTopicId = String(activeNode.id);
       const parentNode = activeNode.parentId ? state.currentDeckTree.nodeById.get(activeNode.parentId) : null;
       $('study-title').textContent = parentNode ? `${parentNode.name} › ${activeNode.name}` : activeNode.name;
-      setStudyModeStatus('');
+      setStudyModeStatus(ctagStatus);
       list = sortBilingual(state.currentDeck.questions.filter(q => questionInSection(q, activeNode.id)));
     } else {
       const sec = state.currentDeck.sections.find(s => String(s.id) === String(state.activeTopicId)) || state.currentDeck.sections[0];
       state.activeTopicId = String(sec.id);
       $('study-title').textContent = sec.name;
-      setStudyModeStatus('');
+      setStudyModeStatus(ctagStatus);
       list = sortBilingual(state.currentDeck.questions.filter(q => questionInSection(q, sec.id)));
     }
   }
@@ -682,8 +733,15 @@ function renderUnitSlice(start, end) {
 function renderFigureImgs(arr) {
   if (!Array.isArray(arr) || !arr.length) return '';
   return `<div class="q-figures">` + arr.map(item => {
-    const src = typeof item === 'string' ? item : (item.src || item.url || '');
-    return src ? `<img class="q-fig-img" src="${escHtml(src)}" loading="lazy" decoding="async">` : '';
+    const isObj = item && typeof item === 'object';
+    const src = typeof item === 'string' ? item : (item?.src || item?.url || '');
+    if (!src) return '';
+    const alt = isObj && item.alt ? String(item.alt) : '';
+    const cap = isObj && item.caption ? String(item.caption) : '';
+    const imgHtml = `<img class="q-fig-img" src="${escHtml(src)}"${alt ? ` alt="${escHtml(alt)}"` : ''} loading="lazy" decoding="async">`;
+    return cap
+      ? `<figure class="q-fig-item">${imgHtml}<figcaption class="q-fig-cap">${escHtml(cap)}</figcaption></figure>`
+      : imgHtml;
   }).join('') + `</div>`;
 }
 
@@ -828,6 +886,10 @@ function buildCardElement(rawQ, listIdx, opts = {}) {
   const reStatusHtml = (vMeta && vMeta.reStatusText)
     ? `<span class="re-status-pill${reStatusCls}">${escHtml(vMeta.reStatusText)}</span>`
     : '';
+  const qContentTags = isBlindUnrevealed ? [] : splitQuestionContentTags(q).primary;
+  const contentTagPillsHtml = qContentTags.length
+    ? `<span class="q-ctags">${qContentTags.map(t => `<span class="q-ctag-pill ctag-${getContentTagVariant(t)}">${escHtml(t)}</span>`).join('')}</span>`
+    : '';
   const rateBoxHtml = (() => {
     if (state.activeMode === 'srs' && ans) {
       if (!caches.srsSessionBase.has(q.id)) {
@@ -908,6 +970,7 @@ function buildCardElement(rawQ, listIdx, opts = {}) {
     <div class="card-header">
       <div class="card-head-left">
         <span class="card-num">${cardTitle}</span>
+        ${contentTagPillsHtml}
         ${originPillHtml}
         ${reStatusHtml}
       </div>

@@ -2,7 +2,7 @@
 import { lsKey } from './config.js';
 import { state, caches, appHooks } from './state.js';
 import { $, normVN, escHtml, toast, showConfirmDialog } from './utils.js';
-import { buildSearchIndex, updateSearchIndexEntry, ingestRawContent, detectImportTagSources, getDeckTopicTree, computeGroupCounts, applyGroupingSelection } from './parser.js';
+import { buildSearchIndex, updateSearchIndexEntry, ingestRawContent, detectImportTagSources, getDeckTopicTree, computeGroupCounts, applyGroupingSelection, collectDeckContentTagCounts } from './parser.js';
 import { idbPutDeck, idbGetDeck, idbPutDeckStat, flushPendingDeckSave, loadProgAsync, progressStoreKey, saveProgRecord, scheduleSaveProg, smartMergeProgress } from './storage.js';
 import { loadStudyPlan, reconcileWriteOnceDoneAt, buildDeckStatsRecord } from './plan.js';
 import { markSyncDirty, scheduleBackgroundSync, recordSharedEditPatch, syncDeckWithSupabase } from './sync.js';
@@ -103,11 +103,15 @@ function openNextPendingIngest() {
   const { deck, sources } = state.pendingIngest;
   const totalQ = deck.questions.filter(q => q.type !== 'theory').length;
   const extraTagCount = sources.filter(s => !s.isOriginal && !s.isOrigTree).length;
+  const contentTags = collectDeckContentTagCounts(deck);
+  const ctagSummary = contentTags.length
+    ? ` · Nhãn câu hỏi: ${contentTags.map(([t, c]) => `${t} (${c})`).join(', ')}`
+    : '';
   const qNote = state.ingestQueue.length ? ` (còn ${state.ingestQueue.length} file trong hàng đợi)` : '';
   $('group-modal-title').textContent = `Chọn Chủ đề mẹ / Chủ đề con — ${deck.meta.title}`;
   $('group-modal-desc').textContent = extraTagCount > 0
-    ? `Phát hiện ${extraTagCount} nhóm tag và ${deck.sections.length} chương gốc (${totalQ} câu hỏi)${qNote}. Các tag còn lại vẫn được giữ để lọc trong mục "Theo chủ đề" khi học.`
-    : `Bộ đề gồm ${deck.sections.length} chương gốc (${totalQ} câu hỏi)${qNote}. Chọn các nhóm muốn nạp:`;
+    ? `Phát hiện ${deck.sections.length} chương gốc (${totalQ} câu hỏi)${ctagSummary}${qNote}. Chủ đề & chủ đề con tách biệt hoàn toàn với nhãn câu hỏi (NTRU/CCHN).`
+    : `Bộ đề gồm ${deck.sections.length} chương gốc (${totalQ} câu hỏi)${ctagSummary}${qNote}. Chọn các chủ đề muốn nạp:`;
   const defaultIdx = Math.max(0, sources.findIndex(s => s.isOrigTree || s.id === 'sec_hier_l1'));
   $('grp-source-list').innerHTML = sources.map((s, idx) => `
     <label class="radio-opt">
@@ -147,6 +151,7 @@ async function selectDeck(id) {
     idbPutDeckStat(st).catch(() => {});
   }
   caches.expandedMotherIds.clear();
+  caches.examContentTags.clear();
   state.examState = null; state.srsState = null; state.diagState = null;
   caches.shuffledOptOrders.clear(); caches.cardShuffleOverrides.clear();
   localStorage.setItem(lsKey('last_deck'), d.meta.id);

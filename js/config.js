@@ -22,6 +22,10 @@ export const PATCH_FIELDS = ['q', 'html', 'opts', 'correct', 'multiSelect', 'tfA
 export const FACET_NOISE_KEYS = new Set(['confidence', 'score', 'reason', 'reasoning', 'rationale', 'explanation', 'id', 'model', 'prompt', 'raw', 'notes', 'timestamp', '_ts', 'ts', 'createdat', 'updatedat', 'date', 'time']);
 export const FACET_EXTRA_TOP_KEYS = ['tags', 'tag', 'topics', 'topic', 'subtopics', 'subtopic', 'categories', 'category', 'system', 'systems', 'organ', 'organs', 'domain', 'domains', 'subject', 'subjects', 'chapter', 'chapters', 'module', 'modules', 'unit', 'units', 'group', 'groups', 'difficulty', 'level', 'bloom', 'skill', 'skills', 'specialty', 'label', 'labels', 'keywords'];
 export const FACET_PATH_KEYS = new Set(['hierarchy', 'path', 'levels', 'breadcrumb', 'breadcrumbs']);
+export const READER_STATE_TAGS = new Set(['kg', 'mf', 're', 'untagged', 'knowledge gap', 'memory failure', 'reasoning error']);
+export const CONTENT_TAG_CANONICAL = { ntru: 'NTRU', cchn: 'CCHN' };
+export const CONTENT_TAG_ORDER = ['NTRU', 'CCHN'];
+export const CONTENT_TAG_VARIANTS = { NTRU: 'ntru', CCHN: 'cchn' };
 
 export const NB_CLOUD_SVG_SM = `<svg class="nb-cloud-ico nb-cloud-ico-sm" viewBox="0 0 320 215" aria-hidden="true"><use href="#nb-cloud-shape" transform="translate(3, 12)" fill="#000000" stroke="#000000" stroke-width="6" stroke-linejoin="round"></use><g clip-path="url(#nb-cloud-clip)"><use href="#nb-cloud-shape" fill="#FFFFFF"></use><use href="#nb-cloud-shape" fill="none" stroke="#000000" stroke-width="35" stroke-linejoin="round"></use><use href="#nb-cloud-shape" fill="none" stroke="#A2D9F7" stroke-width="25" stroke-linejoin="round"></use></g><use href="#nb-cloud-shape" fill="none" stroke="#000000" stroke-width="6" stroke-linejoin="round"></use></svg>`;
 
